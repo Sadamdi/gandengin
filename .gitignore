@@ -1,0 +1,31 @@
+node_modules/
+dist/
+build/
+coverage/
+*.log
+.dart_tool/
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Rahasia dan berkas lokal
+.env
+.env.*
+!.env.example
+*.local.*
+docs/local/
+*.pem
+*.key
+*.jks
+*.keystore
+key.properties
+client_secret*.json
+google-services.json
+.claude/settings.local.json
+
+# Hasil kerja mentah
+agents/work/**/source/
+agents/work/**/outputs/
