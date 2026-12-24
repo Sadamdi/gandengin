@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Token palsu server tiruan, lihat backend/src/mock"
+regexTarget = "secret"
+regexes = ['''^token-tiruan$''']
