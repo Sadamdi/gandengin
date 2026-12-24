@@ -39,7 +39,7 @@ Dicek 24 Desember 2026: belum dipakai sebagai nama pengguna GitHub, repo GitHub,
 1. Siapa dua atau tiga afiliator yang bisa diwawancara? Semua masalah di brief masih bersumber dari berita, belum dari pengguna.
 2. Program afiliasi apa yang ditampilkan? Registri OpenAffiliate berisi program global, dan pencarian "indonesia" di sana memberi 0 hasil.
 3. Apakah video ikut versi lomba? Usulan: hanya potong, gabung, dan teks dengan template tetap.
-4. Siapa yang memegang aplikasi, server dan agent, desain, serta proposal dan video?
+4. Apakah semua setuju dengan [pembagian tugas](../lomba/PEMBAGIAN_TUGAS.md)?
 5. Apakah desainer termasuk anggota tim terdaftar? Guidebook melarang pihak luar mengerjakan rancangan antarmuka utama.
 
 ## Pertanyaan wawancara

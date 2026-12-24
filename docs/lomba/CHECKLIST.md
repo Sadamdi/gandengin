@@ -15,6 +15,8 @@ Sumber: guidebook Software Development Tech League GDGoC IPB 2026/27. Semua jam 
 
 ## Usulan jadwal kerja
 
+Tugas per orang ada di [pembagian tugas](PEMBAGIAN_TUGAS.md).
+
 | Tanggal | Hasil yang harus ada |
 |---|---|
 | 24-25 Des | Cakupan dan pembagian peran disetujui; wawancara dijadwalkan |
