@@ -97,5 +97,5 @@ Kode berlisensi [MIT](LICENSE). Sumber pihak ketiga dicatat di [ATTRIBUTIONS](do
 - [Brainstorming](docs/product/BRAINSTORMING.md) dan [ringkasan produk](docs/product/BRIEF.md)
 - [Arsitektur](docs/ARCHITECTURE.md), [kontrak API](docs/API_CONTRACT.md), [sambungan MCP](docs/MCP_CONNECTORS.md)
 - [Brief desain](docs/design/DESIGN_BRIEF.md) dan [referensi UI/UX](docs/design/UI_UX_REFERENCES.md)
-- [Jadwal dan syarat lomba](docs/lomba/CHECKLIST.md)
+- [Pembagian tugas](docs/lomba/PEMBAGIAN_TUGAS.md) dan [jadwal serta syarat lomba](docs/lomba/CHECKLIST.md)
 - [Aturan kerja](AGENTS.md) dan [repo referensi](agents/references/REPOS.md)
