@@ -5,7 +5,13 @@ import { pino } from 'pino';
 import { pinoHttp } from 'pino-http';
 import type { Env } from './config/env';
 import { errorHandler, notFound } from './middleware/errorHandler';
+import { mockRoutes } from './mock/mock.routes';
+import { MockStore } from './mock/mock.store';
 import { healthRoutes } from './modules/health/health.routes';
+import { SampleProgramRepository } from './modules/programs/programs.repository';
+import { programRoutes } from './modules/programs/programs.routes';
+import { samplePrograms } from './modules/programs/programs.sample';
+import { ProgramService } from './modules/programs/programs.service';
 
 export function createApp(env: Env) {
   const app = express();
@@ -21,7 +27,13 @@ export function createApp(env: Env) {
   app.use(cors({ origin: env.CORS_ORIGINS }));
   app.use(express.json({ limit: '1mb' }));
 
+  const programs = new ProgramService(new SampleProgramRepository(samplePrograms));
+
   app.use('/api/v1/health', healthRoutes);
+  app.use('/api/v1/programs', programRoutes(programs));
+
+  // Dipasang paling akhir, jadi modul asli di atas otomatis menggantikan tiruannya.
+  if (env.MOCK_API) app.use('/api/v1', mockRoutes(new MockStore(samplePrograms)));
 
   app.use(notFound);
   app.use(errorHandler);

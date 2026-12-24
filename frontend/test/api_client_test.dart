@@ -37,4 +37,19 @@ void main() {
     );
     expect(api.get('/x'), failsWith('NETWORK'));
   });
+
+  test('mengirim token dan isi permintaan', () async {
+    late http.Request sent;
+    final api = ApiClient(
+      baseUrl: 'http://uji',
+      client: MockClient((request) async {
+        sent = request;
+        return http.Response('{"success":true,"data":null}', 200);
+      }),
+    )..token = 'abc';
+    await api.patch('/proposals/1', {'version': 2});
+    expect(sent.method, 'PATCH');
+    expect(sent.headers['authorization'], 'Bearer abc');
+    expect(sent.body, '{"version":2}');
+  });
 }

@@ -25,37 +25,58 @@ class ApiClient {
   final http.Client _client;
   final String baseUrl;
 
-  Future<Object?> get(String path) =>
-      _send(() => _client.get(Uri.parse('$baseUrl$path')));
+  /// Diisi setelah login. Simpan salinannya di penyimpanan aman, bukan di log.
+  String? token;
 
-  Future<Object?> post(String path, Map<String, Object?> body) => _send(
-    () => _client.post(
-      Uri.parse('$baseUrl$path'),
-      headers: {'content-type': 'application/json'},
-      body: jsonEncode(body),
-    ),
-  );
+  Future<Object?> get(String path, {Map<String, String>? query}) =>
+      _send('GET', path, query: query);
+
+  Future<Object?> post(String path, [Map<String, Object?>? body]) =>
+      _send('POST', path, body: body);
+
+  Future<Object?> patch(String path, Map<String, Object?> body) =>
+      _send('PATCH', path, body: body);
+
+  Future<Object?> delete(String path) => _send('DELETE', path);
 
   void close() => _client.close();
 
-  Future<Object?> _send(Future<http.Response> Function() request) async {
+  Future<Object?> _send(
+    String method,
+    String path, {
+    Map<String, String>? query,
+    Map<String, Object?>? body,
+  }) async {
+    final uri = Uri.parse('$baseUrl$path').replace(queryParameters: query);
+    final request = http.Request(method, uri);
+    if (token case final token?) {
+      request.headers['authorization'] = 'Bearer $token';
+    }
+    if (body != null) {
+      request.headers['content-type'] = 'application/json';
+      request.body = jsonEncode(body);
+    }
+
     final http.Response response;
     try {
-      response = await request().timeout(_timeout);
+      response = await _client
+          .send(request)
+          .then(http.Response.fromStream)
+          .timeout(_timeout);
     } on TimeoutException {
       throw const ApiException('TIMEOUT', 'Server terlalu lama menjawab.');
     } on http.ClientException {
       throw const ApiException('NETWORK', 'Tidak bisa terhubung ke server.');
     }
 
-    Object? body;
+    Object? envelope;
     try {
-      body = jsonDecode(utf8.decode(response.bodyBytes));
+      envelope = jsonDecode(utf8.decode(response.bodyBytes));
     } on FormatException {
-      body = null;
+      envelope = null;
     }
-    if (body case {'success': true, 'data': final data}) return data;
-    if (body case {
+    if (envelope case {'success': true, 'data': final data}) return data;
+    if (envelope case {
       'success': false,
       'error': {'code': final String code, 'message': final String message},
     }) {

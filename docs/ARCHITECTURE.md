@@ -1,6 +1,6 @@
 # Usulan arsitektur
 
-Yang sudah berjalan hanya kerangka: server dengan `GET /api/v1/health` dan aplikasi dengan empat layar penanda. Bagian lain di dokumen ini adalah rencana untuk diputuskan dan dibangun tim.
+Yang sudah berjalan hanya kerangka: pencarian program dengan data contoh, dan server tiruan untuk endpoint lain. Bagian lain di dokumen ini adalah rencana untuk diputuskan dan dibangun tim.
 
 ```mermaid
 flowchart LR
@@ -41,4 +41,4 @@ flowchart LR
 
 ## Yang belum dipilih
 
-Model AI, database, tempat deploy, dan alat render video. Catat pilihan beserta alasannya di `agents/knowledge/proyek.md`.
+Alat render video. Usulan model AI, database, dan tempat deploy ada di [pilihan teknologi](TECH_STACK.md).
