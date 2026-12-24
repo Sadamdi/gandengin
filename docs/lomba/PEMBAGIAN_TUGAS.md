@@ -1,77 +1,77 @@
 # Pembagian tugas
 
-Usulan 24 Desember 2026. Peran disusun dari proyek publik tiap anggota, jadi boleh ditukar. Sepakati paling lambat 25 Desember, lalu ubah kalimat ini menjadi "Disetujui".
+Peran diperbarui 24 Desember 2026 sesuai keahlian yang disampaikan Adam. Tanggal masih usulan sampai disepakati tim.
 
-| Anggota | Peran utama | Cadangan untuk |
+| Anggota | Peran utama | Ikut membantu |
 |---|---|---|
-| @Sadamdi | Ketua, agent dan persetujuan | Server |
-| @faturrahman82 | Aplikasi Flutter | Desain |
-| @addid-cloud | Server: proposal, email, cek klaim | Aplikasi |
-| @imshinye | Desain, wawancara, poster | Proposal dan video |
+| @Sadamdi (Adam) | Seluruh backend dan agent, ketua | Frontend |
+| @faturrahman82 (Maulvi) | Frontend Flutter, alur utama | Uji APK dan video |
+| @addid-cloud (Adid) | Frontend Flutter, tema dan layar pendukung | Desain grafis |
+| @imshinye (Alyaa) | Desain grafis: Figma, logo, poster | Wawancara dan proposal |
 
-Cadangan mengambil alih jika pemegang utama berhalangan.
+Backend dipegang satu orang, jadi tugas nonkode dibagi ke anggota lain. Frontend memakai server tiruan sejak hari pertama dan tidak perlu menunggu backend.
 
-## @Sadamdi
+## @Sadamdi: backend
 
-- [ ] 25 Des: tetapkan model AI, database, dan tempat deploy
-- [ ] 25 Des: tulis kontrak API bersama @faturrahman82 dan @addid-cloud
-- [ ] 28 Des: agent bisa mencari program lewat MCP OpenAffiliate dan menjelaskan pilihannya
-- [ ] 30 Des: gerbang persetujuan berjalan di server, termasuk membatalkan persetujuan jika isi berubah
-- [ ] 31 Des: riwayat tool tersimpan dan bisa dibaca aplikasi
-- [ ] 3 Jan: server aktif di internet
+- [ ] 25 Des: sahkan [kontrak API](../API_CONTRACT.md) dan [pilihan teknologi](../TECH_STACK.md)
+- [ ] 27 Des: login akun demo dan database berjalan
+- [ ] 28 Des: agent mencari program lewat MCP OpenAffiliate dan menjelaskan pilihannya
+- [ ] 29 Des: agent menyusun proposal dan draf email dari data program
+- [ ] 30 Des: gerbang persetujuan dan pengiriman email berjalan, termasuk mode demo tanpa akun Gmail
+- [ ] 1 Jan: agent menyusun naskah dan menandai klaim berisiko
+- [ ] 2 Jan: server aktif di internet
 - [ ] 4 Jan: tim sudah terdaftar dan Rp79.000 sudah dibayar
 - [ ] 6 Jan siang: kumpulkan semua karya
 
-## @faturrahman82
+Urutan pengurangan jika terlambat: video sederhana, lalu sambungan Gmail sungguhan (pakai mode demo), lalu penyusunan naskah oleh AI (cek klaim tetap ada). Gerbang persetujuan tidak boleh dikurangi.
 
-- [ ] 26 Des: layar Cari produk berjalan dengan data contoh
-- [ ] 28 Des: layar Cari produk dan Detail program tersambung ke server
-- [ ] 30 Des: layar Proposal dan Persetujuan tersambung ke server
-- [ ] 1 Jan: layar Studio dan Beranda selesai
-- [ ] 2 Jan: desain dari Figma diterapkan, termasuk keadaan kosong, memuat, dan gagal
+## @faturrahman82: alur utama aplikasi
+
+- [ ] 26 Des: Cari produk dan Detail program berjalan dengan server tiruan
+- [ ] 28 Des: Proposal dan email berjalan dengan server tiruan
+- [ ] 30 Des: Persetujuan berjalan, termasuk saat isi berubah setelah diajukan
+- [ ] 1 Jan: semua layar di atas tersambung ke server asli
 - [ ] 3 Jan: APK diuji di HP sungguhan
 - [ ] 5 Jan: APK rilis bertanda tangan ada di GitHub Releases
+- [ ] 5 Jan: rekam video demo 90 detik sampai 3 menit
 
-Mulai dengan komponen Material bawaan. Jangan menunggu desain selesai.
+## @addid-cloud: tema dan layar pendukung
 
-## @addid-cloud
+- [ ] 26 Des: login dan Beranda berjalan dengan server tiruan
+- [ ] 28 Des: tema Flutter mengikuti warna, huruf, dan jarak dari Figma
+- [ ] 30 Des: Studio konten berjalan dengan server tiruan
+- [ ] 1 Jan: Riwayat agent dan Akun terhubung selesai, lalu tersambung ke server asli
+- [ ] 2 Jan: keadaan kosong, memuat, dan gagal seragam di semua layar
+- [ ] 5 Jan: edit video demo
 
-- [ ] 26 Des: data contoh program Indonesia siap, fiktif dan diberi label
-- [ ] 28 Des: proposal dan draf email tersusun dari data program
-- [ ] 30 Des: email terkirim lewat akun uji, hanya setelah disetujui
-- [ ] 30 Des: mode demo tanpa akun Gmail siap dipakai juri
-- [ ] 1 Jan: naskah dan cek klaim berisiko selesai, lengkap dengan aturan rujukannya
-- [ ] 3 Jan: akun demo siap
-- [ ] 4 Jan: semua bagian proposal digabung dan diformat sesuai guidebook
+## @imshinye: desain grafis
 
-## @imshinye
-
-- [ ] 26 Des: wawancara 2-3 afiliator, lalu catat hasilnya tanpa nama dan kontak
-- [ ] 28 Des: 6 layar prioritas 1 dan gaya visual selesai di Figma
+- [ ] 26 Des: gaya visual dan layar Cari produk selesai di Figma, supaya frontend bisa mulai
+- [ ] 28 Des: 6 layar prioritas 1 selesai
 - [ ] 31 Des: 2 layar prioritas 2, logo, dan ikon selesai
 - [ ] 3 Jan: 3-6 tangkapan layar untuk lampiran proposal
-- [ ] 4 Jan: naskah video demo
+- [ ] 4 Jan: proposal digabung dan diformat sesuai guidebook
 - [ ] 5 Jan: poster 1080 x 1350 piksel dengan QR Code
 
-Bahannya ada di [brief desain](../design/DESIGN_BRIEF.md), [referensi UI/UX](../design/UI_UX_REFERENCES.md), dan [pertanyaan wawancara](../product/BRAINSTORMING.md#pertanyaan-wawancara).
+Bahannya ada di [brief desain](../design/DESIGN_BRIEF.md) dan [referensi UI/UX](../design/UI_UX_REFERENCES.md).
 
 ## Dikerjakan bersama
 
 | Tanggal | Kegiatan | Penanggung jawab |
 |---|---|---|
 | 25 Des | Sepakati peran, batas fitur, dan kontrak API | @Sadamdi |
+| 27 Des | Wawancara 2-3 afiliator dengan [pertanyaan ini](../product/BRAINSTORMING.md#pertanyaan-wawancara), catat tanpa nama dan kontak | @imshinye dan @addid-cloud |
 | 31 Des | Coba alur utama dari awal sampai akhir, lalu putuskan video sederhana jadi atau tidak | @Sadamdi |
+| 2-3 Jan | Tiap anggota menulis bagian proposal tentang pekerjaannya | @imshinye |
 | 3 Jan | Bekukan fitur, setelah itu hanya perbaikan | @Sadamdi |
-| 2-4 Jan | Tiap anggota menulis bagian proposal tentang pekerjaannya | @addid-cloud |
-| 5 Jan | Rekam video demo 90 detik sampai 3 menit | @faturrahman82 |
-| 5 Jan | Tiap anggota mengisi Surat Orisinalitas dan catatan pemakaian AI | @Sadamdi |
+| 5 Jan | Isi Surat Orisinalitas dan [catatan pemakaian AI](../AI_DISCLOSURE.md) | @Sadamdi |
 
-Jika lolos final, tiap anggota harus bisa menjelaskan kodenya sendiri. Penguasaan teknis bernilai 25 dari 100.
+Jika lolos final, tiap anggota harus bisa menjelaskan bagiannya sendiri. Penguasaan teknis bernilai 25 dari 100.
 
 ## Cara kerja
 
-1. Satu tugas satu cabang, lalu buka PR kecil. Jangan menunggu satu fitur besar selesai.
-2. PR diperiksa satu anggota lain. @faturrahman82 dan @addid-cloud saling memeriksa. PR gerbang persetujuan diperiksa @addid-cloud.
-3. Tulis kabar singkat di grup tiap malam: yang selesai, yang dikerjakan besok, dan yang menghambat.
-4. Kalau terhambat lebih dari dua jam, langsung minta bantuan.
-5. Tugas yang terlambat dua hari dibahas untuk dikecilkan atau dipindahkan.
+1. Satu tugas satu cabang, lalu buka PR kecil.
+2. @faturrahman82 dan @addid-cloud saling memeriksa PR frontend. PR backend diperiksa @addid-cloud.
+3. Perubahan kontrak API dikabarkan ke grup sebelum digabung.
+4. Tulis kabar singkat di grup tiap malam: yang selesai, yang dikerjakan besok, dan yang menghambat.
+5. Kalau terhambat lebih dari dua jam, langsung minta bantuan.

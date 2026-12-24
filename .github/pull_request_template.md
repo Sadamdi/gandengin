@@ -7,7 +7,7 @@
 ## Daftar periksa
 - [ ] `pnpm check` lulus (backend)
 - [ ] `flutter analyze` dan `flutter test` lulus (frontend)
-- [ ] Perubahan endpoint ditulis di `docs/API_CONTRACT.md`
+- [ ] Perubahan endpoint: `pnpm contract` dijalankan dan `docs/API_CONTRACT.md` diperbarui
 - [ ] Aksi keluar (email, unggah, hapus) tidak bisa jalan tanpa persetujuan pengguna
 - [ ] Data contoh bersifat sintetis dan diberi label
 - [ ] Tidak ada rahasia dan tidak ada baris atribusi AI

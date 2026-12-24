@@ -7,6 +7,7 @@ Guidebook mengizinkan AI sebagai alat bantu untuk brainstorming, dokumentasi, de
 | Tanggal | Alat | Dipakai untuk | Diperiksa oleh |
 |---|---|---|---|
 | 24 Des 2026 | Claude | Riset, usulan ide, draf dokumen, dan kerangka awal frontend, backend, serta CI | Belum diperiksa tim |
+| 24 Des 2026 | Claude | Draf kontrak API, server tiruan, contoh fitur pencarian program, serta usulan teknologi dan database | Belum diperiksa tim |
 
 ## Asal struktur
 

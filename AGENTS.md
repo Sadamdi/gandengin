@@ -15,7 +15,7 @@ Sumber aturan tunggal untuk orang dan AI yang bekerja di repo ini.
 3. Rahasia tidak boleh masuk git, log, APK, atau prompt.
 4. Data contoh wajib sintetis dan diberi label. Jangan mengarang hasil survei, uji, atau angka komisi.
 5. Fitur yang belum jadi harus terlihat belum jadi, di aplikasi maupun dokumen.
-6. Kontrak API ditulis di `docs/API_CONTRACT.md` sebelum kodenya diubah.
+6. Kontrak API diubah di `backend/src/contract/` lebih dulu, lalu jalankan `pnpm contract` dan perbarui `docs/API_CONTRACT.md`.
 7. Kode dan aset luar hanya dipakai bila lisensinya mengizinkan, lalu dicatat di `docs/ATTRIBUTIONS.md`.
 8. Jangan menambahkan baris atribusi AI di commit atau PR. Pemakaian AI dicatat jujur di `docs/AI_DISCLOSURE.md`.
 
@@ -24,7 +24,11 @@ Sumber aturan tunggal untuk orang dan AI yang bekerja di repo ini.
 - `frontend/lib/core`: tema, router, klien API, widget bersama.
 - `frontend/lib/features/<nama>`: satu folder per fitur.
 - `backend/src/modules/<nama>`: route, controller, service, dan repository per fitur. Route tidak memuat logika bisnis.
+- `backend/src/contract`: skema dan daftar endpoint, sumber tunggal kontrak API.
+- `backend/src/mock`: data tiruan. Jangan menaruh logika asli di sini.
 - `backend/src/lib` dan `middleware`: dipakai bersama.
+
+Ikuti `docs/TEMPLATE_FITUR.md` saat membuat fitur baru.
 
 ## Cek sebelum selesai
 
