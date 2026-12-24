@@ -10,21 +10,22 @@ Status per 24 Desember 2026. Label **Diputuskan** berarti sudah dipilih Adam. La
 | Cakupan | Gabungan: cari produk, rancang proposal, kirim email, buat konten, sampai edit video | Diputuskan |
 | Akses akun | Lewat MCP yang diizinkan pengguna | Diputuskan |
 | Bentuk repo | Satu repo berisi frontend, backend, docs, dan agents | Diputuskan |
-| Nama produk | Tularin | Usulan |
+| Nama produk | Gandengin | Diputuskan |
 | Teknologi | Flutter untuk Android, Express + TypeScript untuk server | Usulan |
 | Batas fitur versi lomba | Lihat [BRIEF.md](BRIEF.md) | Usulan |
 
 ## Nama
 
-**Tularin** berasal dari *getok tular*, istilah Jawa untuk promosi dari mulut ke mulut. Artinya dekat dengan kerja afiliator: menularkan rekomendasi.
+**Gandengin** berarti mengajak bekerja bersama. Artinya berlaku untuk dua hal di produk ini: afiliator dengan brand, dan manusia dengan AI.
 
-Dicek 24 Desember 2026: nama pengguna GitHub dan paket npm `tularin` belum dipakai, dan pencarian repositori GitHub tidak menemukan nama itu. Domain `tularin.com` tampak sudah dipakai pihak lain. Merek dagang dan Play Store belum dicek.
+Dicek 24 Desember 2026: belum dipakai sebagai nama pengguna GitHub, repo GitHub, atau paket npm. Domain `gandengin.com` dan `gandengin.id` belum terdaftar, dan pencarian Play Store tidak memberi hasil. Namanya mirip Gandeng Tangan, layanan pinjaman untuk UMKM. Merek dagang belum dicek.
 
-| Alternatif | Arti | Catatan |
-|---|---|---|
-| Getok Tular | Promosi dari mulut ke mulut | Paling jelas, tetapi "getok" juga dipakai untuk "getok harga" |
-| Gandeng | Bekerja bersama | Cocok dengan tema kolaborasi, nama GitHub sudah dipakai |
-| Blantik | Makelar ternak dalam bahasa Jawa | Dekat dengan makna perantara, bisa berkesan negatif |
+| Nama yang tidak dipilih | Alasan |
+|---|---|
+| Tularin | Domain `.com` sudah dipakai, dan bisa terdengar seperti penyakit menular |
+| Getok Tular | Lebih panjang dan terasa tradisional |
+| Titipcuan | Terdengar seperti aplikasi investasi |
+| Racunin | Artinya bisa terkesan negatif |
 
 ## Ide yang tidak dilanjutkan
 

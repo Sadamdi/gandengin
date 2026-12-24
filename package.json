@@ -1,13 +1,13 @@
 {
-  "name": "tularin",
+  "name": "gandengin",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Tularin: asisten agen AI untuk afiliator",
+  "description": "Gandengin: asisten agen AI untuk afiliator",
   "packageManager": "pnpm@10.33.0",
   "engines": { "node": ">=22" },
   "scripts": {
-    "dev:backend": "pnpm --filter @tularin/backend dev",
+    "dev:backend": "pnpm --filter @gandengin/backend dev",
     "build": "pnpm -r run build",
     "lint": "pnpm -r run lint",
     "type-check": "pnpm -r run type-check",

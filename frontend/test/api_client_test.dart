@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:tularin/core/api/api_client.dart';
+import 'package:gandengin/core/api/api_client.dart';
 
 ApiClient clientFor(String body, [int status = 200]) => ApiClient(
   baseUrl: 'http://uji',

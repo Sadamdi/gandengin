@@ -1,4 +1,4 @@
-# Aturan kerja Tularin
+# Aturan kerja Gandengin
 
 Sumber aturan tunggal untuk orang dan AI yang bekerja di repo ini.
 

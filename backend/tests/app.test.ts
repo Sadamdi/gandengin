@@ -14,7 +14,7 @@ describe('kerangka API', () => {
   it('menjawab health', async () => {
     const res = await request(app).get('/api/v1/health');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ success: true, data: { status: 'ok', service: 'tularin-backend' } });
+    expect(res.body).toEqual({ success: true, data: { status: 'ok', service: 'gandengin-backend' } });
   });
 
   it('memakai format galat yang sama untuk alamat yang tidak ada', async () => {

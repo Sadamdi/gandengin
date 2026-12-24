@@ -2,4 +2,4 @@ import 'package:flutter/material.dart';
 
 import 'app.dart';
 
-void main() => runApp(const TularinApp());
+void main() => runApp(const GandenginApp());

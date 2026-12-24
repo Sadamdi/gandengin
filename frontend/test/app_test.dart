@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tularin/app.dart';
+import 'package:gandengin/app.dart';
 
 void main() {
   testWidgets('keempat tab membuka layar yang benar', (tester) async {
-    await tester.pumpWidget(const TularinApp());
+    await tester.pumpWidget(const GandenginApp());
     await tester.pumpAndSettle();
 
     const tabs = {

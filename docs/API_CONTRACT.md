@@ -20,7 +20,7 @@ Kode galat: `VALIDATION` 400, `UNAUTHORIZED` 401, `FORBIDDEN` 403, `NOT_FOUND` 4
 
 | Metode | Alamat | Jawaban |
 |---|---|---|
-| GET | `/health` | `{ "status": "ok", "service": "tularin-backend" }` |
+| GET | `/health` | `{ "status": "ok", "service": "gandengin-backend" }` |
 
 ## Direncanakan
 

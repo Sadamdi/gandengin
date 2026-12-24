@@ -4,14 +4,14 @@ import 'package:go_router/go_router.dart';
 import 'core/router.dart';
 import 'core/theme/app_theme.dart';
 
-class TularinApp extends StatefulWidget {
-  const TularinApp({super.key});
+class GandenginApp extends StatefulWidget {
+  const GandenginApp({super.key});
 
   @override
-  State<TularinApp> createState() => _TularinAppState();
+  State<GandenginApp> createState() => _GandenginAppState();
 }
 
-class _TularinAppState extends State<TularinApp> {
+class _GandenginAppState extends State<GandenginApp> {
   late final GoRouter _router = createRouter();
 
   @override
@@ -23,7 +23,7 @@ class _TularinAppState extends State<TularinApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'Tularin',
+      title: 'Gandengin',
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
       routerConfig: _router,

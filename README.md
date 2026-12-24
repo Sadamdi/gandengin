@@ -1,8 +1,8 @@
-# Tularin
+# Gandengin
 
 Asisten agen AI untuk afiliator yang bekerja dari HP: mencari produk, merancang proposal, mengirim email setelah disetujui, dan menyiapkan konten.
 
-Karya tim `pecut-eyay` untuk Tech League GDGoC IPB 2026/27, cabang Software Development. Tularin masih nama usulan.
+Karya tim `pecut-eyay` untuk Tech League GDGoC IPB 2026/27, cabang Software Development.
 
 > **Status 24 Desember 2026:** kerangka awal. Server baru punya pemeriksaan kesehatan dan aplikasi baru punya empat layar penanda. Fitur di bawah belum dibuat.
 
@@ -81,7 +81,7 @@ curl http://localhost:4000/api/v1/health
 ```
 
 ```json
-{ "success": true, "data": { "status": "ok", "service": "tularin-backend" } }
+{ "success": true, "data": { "status": "ok", "service": "gandengin-backend" } }
 ```
 
 ## Akun demo
