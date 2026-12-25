@@ -47,7 +47,10 @@ export async function checkClaims(
       if (unexplained.length) {
         throw new ToolRejection(`Tulis kutipan untuk aturan yang dilanggar: ${unexplained.join(', ')}.`);
       }
-      for (const { sceneId, quote, ruleId } of findings) {
+      for (const { sceneId, quote, ruleId, reason, suggestion } of findings) {
+        if (/\bprogram_\d/.test(`${reason} ${suggestion}`)) {
+          throw new ToolRejection('Jangan menulis kode aturan di alasan atau saran.');
+        }
         const scene = byScene.get(sceneId);
         if (!scene) throw new ToolRejection(`Adegan ${sceneId} tidak ada.`);
         if (!byRule.has(ruleId)) throw new ToolRejection(`Aturan ${ruleId} tidak ada.`);
