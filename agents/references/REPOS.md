@@ -1,8 +1,8 @@
 # Repo referensi
 
-Dibaca 24 Desember 2026 dari README dan data GitHub. Kodenya belum dijalankan, kecuali layanan OpenAffiliate yang sudah dicoba. Lisensi bisa berubah, jadi cek lagi sebelum memakai.
+Dibaca 24 Desember 2026 dari README dan data GitHub. Kodenya belum dijalankan, kecuali satu registri program yang sudah dicoba. Lisensi bisa berubah, jadi cek lagi sebelum memakai.
 
-## Dari Adam
+## Dari tim
 
 | Repo | Lisensi | Isi | Pakai untuk |
 |---|---|---|---|

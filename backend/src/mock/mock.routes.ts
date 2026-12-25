@@ -1,40 +1,17 @@
-import { Router, type RequestHandler } from 'express';
+import { Router } from 'express';
 import {
   approvalQuerySchema,
   decisionRequestSchema,
-  loginRequestSchema,
   proposalUpdateSchema,
   runRequestSchema,
   scriptUpdateSchema,
 } from '../contract/schemas';
 import { sendData } from '../lib/apiResponse';
-import { AppError } from '../lib/errors';
 import { parse } from '../lib/parse';
 import type { MockStore } from './mock.store';
 
-const user = { id: 'usr_demo', name: 'Pengguna Demo', email: 'demo@example.com' };
-const TOKEN = 'token-tiruan';
-
-const requireToken: RequestHandler = (req, _res, next) => {
-  if (req.headers.authorization !== `Bearer ${TOKEN}`) {
-    throw new AppError('UNAUTHORIZED', 'Silakan masuk dulu.');
-  }
-  next();
-};
-
 export function mockRoutes(store: MockStore): Router {
   const r = Router();
-
-  r.post('/auth/login', (req, res) => {
-    const { email, password } = parse(loginRequestSchema, req.body);
-    if (email !== user.email || password !== 'demo') {
-      throw new AppError('UNAUTHORIZED', 'Email atau kata sandi salah.');
-    }
-    sendData(res, { token: TOKEN, user });
-  });
-
-  r.use(requireToken);
-  r.get('/me', (_req, res) => sendData(res, user));
 
   r.post('/runs', (req, res) => sendData(res, store.startRun(parse(runRequestSchema, req.body)), 202));
   r.get('/runs', (_req, res) => sendData(res, { items: store.listRuns() }));
@@ -65,10 +42,10 @@ export function mockRoutes(store: MockStore): Router {
   r.post('/scripts/:id/check', (req, res) => sendData(res, store.checkScript(req.params.id)));
 
   r.get('/connections', (_req, res) => sendData(res, { items: [store.connection] }));
-  r.post('/connections/gmail/authorize', (_req, res) =>
-    sendData(res, { authorizeUrl: 'https://example.com/izin-gmail-tiruan' }),
+  r.post('/connections/email/authorize', (_req, res) =>
+    sendData(res, { authorizeUrl: 'https://example.com/izin-email-tiruan' }),
   );
-  r.delete('/connections/gmail', (_req, res) => sendData(res, store.disconnect()));
+  r.delete('/connections/email', (_req, res) => sendData(res, store.disconnect()));
 
   return r;
 }

@@ -1,6 +1,6 @@
 # Usulan arsitektur
 
-Yang sudah berjalan hanya kerangka: pencarian program dengan data contoh, dan server tiruan untuk endpoint lain. Bagian lain di dokumen ini adalah rencana untuk diputuskan dan dibangun tim.
+Yang sudah berjalan: login, database, penyimpanan berkas, dan pencarian program dengan data contoh. Endpoint lain masih dijawab server tiruan. Bagian lain di dokumen ini adalah rencana untuk diputuskan dan dibangun tim.
 
 ```mermaid
 flowchart LR
@@ -11,9 +11,11 @@ flowchart LR
   Gerbang -->|ya| Antre["Antrean persetujuan"]
   Antre --> HP
   HP -->|"pengguna setuju"| MCP
-  MCP --> Program["OpenAffiliate"]
-  MCP --> Gmail["Gmail"]
+  MCP --> Program["Registri program"]
+  MCP --> Email["Layanan email"]
   API --> DB[("Database")]
+  API --> Berkas[("Penyimpanan berkas")]
+  HP -.->|"tanpa internet"| Lokal["Model ringan di HP"]
   API --> Render["Pekerja video"]
 ```
 
@@ -22,8 +24,23 @@ flowchart LR
 | Pilihan | Kelebihan | Kekurangan |
 |---|---|---|
 | **A. Agent di server, HP sebagai pengendali (usulan)** | Kunci API tidak ada di APK, mudah dideploy dan dicatat | Butuh internet |
-| B. Agent dan model di HP | Data tetap di HP | Berat, kualitas bahasa Indonesia belum diuji, waktu tinggal 13 hari |
+| B. Agent dan model di HP | Data tetap di HP | Berat, dan model kecil sering salah saat memilih tool |
 | C. Agent mengendalikan aplikasi lain lewat layar | Demo menarik | Rapuh dan izinnya sangat luas |
+
+Model ringan di HP tetap dipakai sebagai pelengkap, bukan pengganti agent. Lihat [AI lokal](AI_LOKAL.md).
+
+## Alamat publik
+
+```mermaid
+flowchart LR
+  HP["Aplikasi"] -->|"alamat tetap"| Gerbang["Gerbang publik"]
+  Gerbang -->|"alamat berubah-ubah"| Terowongan["Terowongan HTTPS"]
+  Terowongan --> API["Server"]
+  API -->|"menyimpan alamat terbaru"| DB[("Database")]
+  DB -->|"dibaca akun khusus"| Gerbang
+```
+
+Server tidak membuka port ke internet. Alamat terowongan berganti tiap dinyalakan ulang, jadi server menyimpan alamat terbarunya dan gerbang membacanya. Gerbang memakai akun database yang hanya bisa membaca satu tabel itu.
 
 ## Aturan keselamatan
 
@@ -41,4 +58,4 @@ flowchart LR
 
 ## Yang belum dipilih
 
-Alat render video. Usulan model AI, database, dan tempat deploy ada di [pilihan teknologi](TECH_STACK.md).
+Alat render video.

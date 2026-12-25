@@ -1,29 +1,29 @@
 # Pembagian tugas
 
-Peran diperbarui 24 Desember 2026 sesuai keahlian yang disampaikan Adam. Tanggal masih usulan sampai disepakati tim.
+Diperbarui 25 Desember 2026. Tanggal masih usulan sampai disepakati tim.
 
 | Anggota | Peran utama | Ikut membantu |
 |---|---|---|
-| @Sadamdi (Adam) | Seluruh backend dan agent, ketua | Frontend |
-| @faturrahman82 (Maulvi) | Frontend Flutter, alur utama | Uji APK dan video |
-| @addid-cloud (Adid) | Frontend Flutter, tema dan layar pendukung | Desain grafis |
-| @imshinye (Alyaa) | Desain grafis: Figma, logo, poster | Wawancara dan proposal |
+| @Sadamdi | Seluruh backend dan agent, ketua | Frontend |
+| @faturrahman82 | Frontend Flutter, alur utama | Uji APK dan video |
+| @addid-cloud | Frontend Flutter, tema dan layar pendukung | Desain grafis |
+| @imshinye | Desain grafis: Figma, logo, poster | Wawancara dan proposal |
 
 Backend dipegang satu orang, jadi tugas nonkode dibagi ke anggota lain. Frontend memakai server tiruan sejak hari pertama dan tidak perlu menunggu backend.
 
 ## @Sadamdi: backend
 
-- [ ] 25 Des: sahkan [kontrak API](../API_CONTRACT.md) dan [pilihan teknologi](../TECH_STACK.md)
-- [ ] 27 Des: login akun demo dan database berjalan
-- [ ] 28 Des: agent mencari program lewat MCP OpenAffiliate dan menjelaskan pilihannya
+- [x] 25 Des: [pilihan teknologi](../TECH_STACK.md) disahkan, login dan database berjalan, server aktif di internet
+- [ ] 26 Des: periksa [kontrak API](../API_CONTRACT.md) dan kode yang dibantu AI sampai bisa menjelaskannya
+- [ ] 28 Des: agent mencari program lewat registri MCP dan menjelaskan pilihannya
 - [ ] 29 Des: agent menyusun proposal dan draf email dari data program
-- [ ] 30 Des: gerbang persetujuan dan pengiriman email berjalan, termasuk mode demo tanpa akun Gmail
+- [ ] 30 Des: gerbang persetujuan dan pengiriman email berjalan, termasuk mode demo tanpa akun email asli
 - [ ] 1 Jan: agent menyusun naskah dan menandai klaim berisiko
-- [ ] 2 Jan: server aktif di internet
+- [ ] 2 Jan: bantu [AI lokal](../AI_LOKAL.md) kalau alur utama sudah selesai
 - [ ] 4 Jan: tim sudah terdaftar dan Rp79.000 sudah dibayar
 - [ ] 6 Jan siang: kumpulkan semua karya
 
-Urutan pengurangan jika terlambat: video sederhana, lalu sambungan Gmail sungguhan (pakai mode demo), lalu penyusunan naskah oleh AI (cek klaim tetap ada). Gerbang persetujuan tidak boleh dikurangi.
+Urutan pengurangan jika terlambat: AI lokal, lalu video sederhana, lalu sambungan email sungguhan (pakai mode demo), lalu penyusunan naskah oleh AI (cek klaim tetap ada). Gerbang persetujuan tidak boleh dikurangi.
 
 ## @faturrahman82: alur utama aplikasi
 
@@ -31,6 +31,8 @@ Urutan pengurangan jika terlambat: video sederhana, lalu sambungan Gmail sungguh
 - [ ] 28 Des: Proposal dan email berjalan dengan server tiruan
 - [ ] 30 Des: Persetujuan berjalan, termasuk saat isi berubah setelah diajukan
 - [ ] 1 Jan: semua layar di atas tersambung ke server asli
+- [ ] 27 Des: coba unduh dan jalankan satu model ringan di HP sungguhan, maksimal tiga jam ([langkah](../AI_LOKAL.md#uji-kelayakan))
+- [ ] 2 Jan: tombol "Rapikan tanpa internet" di Studio, kalau uji 27 Des lolos
 - [ ] 3 Jan: APK diuji di HP sungguhan
 - [ ] 5 Jan: APK rilis bertanda tangan ada di GitHub Releases
 - [ ] 5 Jan: rekam video demo 90 detik sampai 3 menit

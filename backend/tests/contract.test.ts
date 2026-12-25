@@ -101,8 +101,8 @@ describe('kontrak API', () => {
     expect(checked.findings).toHaveLength(0);
 
     await call('get', '/connections');
-    await call('post', '/connections/gmail/authorize');
-    await call('delete', '/connections/gmail');
+    await call('post', '/connections/email/authorize');
+    await call('delete', '/connections/email');
 
     expect([...seen].sort()).toEqual(endpoints.map((e) => `${e.method} ${e.path}`).sort());
   });

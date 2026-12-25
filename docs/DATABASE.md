@@ -1,6 +1,6 @@
 # Rancangan database
 
-Usulan awal untuk PostgreSQL. Belum ada tabel yang dibuat. Bentuk datanya mengikuti [kontrak API](API_CONTRACT.md).
+Tabelnya dibuat oleh `backend/db/migrations/`. Jalankan `pnpm --filter @gandengin/backend db:migrate` setelah menarik perubahan. Bentuk datanya mengikuti [kontrak API](API_CONTRACT.md).
 
 ```mermaid
 erDiagram
@@ -68,4 +68,4 @@ erDiagram
 - Hanya satu persetujuan `pending` untuk tiap proposal (indeks unik parsial).
 - Perubahan memakai `where id = ... and version = ...`. Jika tidak ada baris yang berubah, jawab `CONFLICT`.
 - Setiap kueri data pribadi menyertakan `user_id`. Data milik orang lain dijawab `NOT_FOUND`.
-- Program dari OpenAffiliate tidak disalin ke database. Yang disimpan cukup `program_id`.
+- Program dari registri tidak disalin ke database. Yang disimpan cukup `program_id`.

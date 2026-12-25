@@ -45,6 +45,6 @@ export const endpoints: Endpoint[] = [
   { method: 'post', path: '/scripts/{id}/check', summary: 'Periksa klaim berisiko', auth: true, status: 200, data: s.scriptSchema, errors: own },
 
   { method: 'get', path: '/connections', summary: 'Akun terhubung', auth: true, status: 200, data: list(s.connectionSchema), errors: ['UNAUTHORIZED'] },
-  { method: 'post', path: '/connections/gmail/authorize', summary: 'Mulai izin Gmail', auth: true, status: 200, data: s.authorizeSchema, errors: ['UNAUTHORIZED'] },
-  { method: 'delete', path: '/connections/gmail', summary: 'Putuskan Gmail', auth: true, status: 200, data: s.connectionSchema, errors: ['UNAUTHORIZED'] },
+  { method: 'post', path: '/connections/email/authorize', summary: 'Mulai izin email', auth: true, status: 200, data: s.authorizeSchema, errors: ['UNAUTHORIZED'] },
+  { method: 'delete', path: '/connections/email', summary: 'Putuskan email', auth: true, status: 200, data: s.connectionSchema, errors: ['UNAUTHORIZED'] },
 ];
