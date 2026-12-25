@@ -1,0 +1,26 @@
+import 'package:flutter/material.dart' show DateUtils;
+
+const _months = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', //
+  'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+];
+
+String formatDay(DateTime time, {DateTime? now}) {
+  final today = DateUtils.dateOnly(now ?? DateTime.now());
+  final days = today.difference(DateUtils.dateOnly(time)).inDays;
+  return switch (days) {
+    0 => 'Hari ini',
+    1 => 'Kemarin',
+    _ when time.year == today.year => '${time.day} ${_months[time.month - 1]}',
+    _ => '${time.day} ${_months[time.month - 1]} ${time.year}',
+  };
+}
+
+String formatClock(DateTime time) =>
+    '${'${time.hour}'.padLeft(2, '0')}.${'${time.minute}'.padLeft(2, '0')}';
+
+/// Jam untuk hari ini, tanggal untuk hari lain.
+String formatWhen(DateTime time) {
+  final day = formatDay(time);
+  return day == 'Hari ini' ? formatClock(time) : day;
+}

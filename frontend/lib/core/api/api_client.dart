@@ -8,6 +8,11 @@ import '../config/app_config.dart';
 class ApiException implements Exception {
   const ApiException(this.code, this.message);
 
+  /// Kalimat yang aman ditampilkan untuk galat apa pun.
+  static String describe(Object error) => error is ApiException
+      ? error.message
+      : 'Terjadi kesalahan di aplikasi. Coba lagi.';
+
   final String code;
   final String message;
 
@@ -25,14 +30,20 @@ class ApiClient {
   final http.Client _client;
   final String baseUrl;
 
-  /// Diisi setelah login. Simpan salinannya di penyimpanan aman, bukan di log.
+  /// Diisi [Session] setelah masuk.
   String? token;
+
+  /// Dipanggil saat server menolak sesi yang sedang dipakai.
+  void Function()? onSessionRejected;
 
   Future<Object?> get(String path, {Map<String, String>? query}) =>
       _send('GET', path, query: query);
 
-  Future<Object?> post(String path, [Map<String, Object?>? body]) =>
-      _send('POST', path, body: body);
+  Future<Object?> post(
+    String path, [
+    Map<String, Object?>? body,
+    Duration timeout = _timeout,
+  ]) => _send('POST', path, body: body, timeout: timeout);
 
   Future<Object?> patch(String path, Map<String, Object?> body) =>
       _send('PATCH', path, body: body);
@@ -46,10 +57,12 @@ class ApiClient {
     String path, {
     Map<String, String>? query,
     Map<String, Object?>? body,
+    Duration timeout = _timeout,
   }) async {
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: query);
     final request = http.Request(method, uri);
-    if (token case final token?) {
+    final sentToken = token;
+    if (sentToken case final token?) {
       request.headers['authorization'] = 'Bearer $token';
     }
     if (body != null) {
@@ -62,10 +75,10 @@ class ApiClient {
       response = await _client
           .send(request)
           .then(http.Response.fromStream)
-          .timeout(_timeout);
+          .timeout(timeout);
     } on TimeoutException {
       throw const ApiException('TIMEOUT', 'Server terlalu lama menjawab.');
-    } on http.ClientException {
+    } on Exception {
       throw const ApiException('NETWORK', 'Tidak bisa terhubung ke server.');
     }
 
@@ -80,6 +93,9 @@ class ApiClient {
       'success': false,
       'error': {'code': final String code, 'message': final String message},
     }) {
+      if (code == 'UNAUTHORIZED' && sentToken != null && sentToken == token) {
+        onSessionRejected?.call();
+      }
       throw ApiException(code, message);
     }
     throw const ApiException('BAD_RESPONSE', 'Jawaban server tidak dikenali.');

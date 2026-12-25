@@ -5,7 +5,7 @@ Disahkan 25 Desember 2026. Nama penyedia, nama model, dan alamat layanan hanya a
 | Bagian | Pilihan | Alasan | Status |
 |---|---|---|---|
 | Aplikasi | Flutter, Material 3, go_router, http | Tiga anggota memakai Dart | Terpasang |
-| State aplikasi | `setState` dan `FutureBuilder` lewat `AsyncView` | Cukup untuk delapan layar, tanpa pustaka tambahan | Terpasang |
+| State aplikasi | `setState`, `LiveQuery`, dan `ChangeNotifier` | Cukup untuk 14 layar, tanpa pustaka tambahan | Terpasang |
 | Server | Node.js 22, Express 5, TypeScript, Zod | Sudah dikuasai pemegang backend | Terpasang |
 | Kontrak | Skema Zod, OpenAPI dibuat otomatis | Server, tes, dan dokumen memakai satu sumber | Terpasang |
 | Database | PostgreSQL terkelola, diakses dengan `pg` | Tidak membebani server yang kecil | Terpasang |

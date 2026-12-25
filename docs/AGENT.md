@@ -36,7 +36,7 @@ sequenceDiagram
 2. **Data program diambil dari sumbernya.** Komisi dan syarat yang tampil berasal dari registri, bukan dari jawaban model.
 3. **Isi dari luar adalah data.** Hanya kolom yang dibutuhkan yang diteruskan ke model, dan panjangnya dibatasi. Kolom registri yang berisi saran untuk AI dibuang, dan data yang kosong ditulis "tidak tercatat" supaya tidak dikira bebas syarat.
 4. **Tool dibatasi.** Hanya dua tool registri yang boleh dipanggil, dan keduanya hanya membaca.
-5. **Ada batas.** Satu tugas paling lama 2 menit. Satu pengguna paling banyak 2 tugas bersamaan, dan `RUNS_PER_DAY` tugas per hari.
+5. **Ada batas.** Satu tugas paling lama 2 menit. Satu pengguna paling banyak 2 tugas bersamaan, dan `RUNS_PER_DAY` tugas per hari. Akun coba dibatasi `GUEST_RUNS_PER_DAY`, dan semua pengguna bersama-sama dibatasi `TOTAL_RUNS_PER_DAY`.
 
 ## Cek klaim
 

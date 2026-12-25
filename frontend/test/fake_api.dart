@@ -1,14 +1,67 @@
 import 'dart:convert';
 
 import 'package:gandengin/core/api/api_client.dart';
+import 'package:gandengin/core/app_scope.dart';
+import 'package:gandengin/core/session/session.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-/// Klien API untuk tes. [respond] menerima permintaan dan mengembalikan `data`.
-ApiClient fakeApi(Object? Function(http.Request request) respond) => ApiClient(
-  baseUrl: 'http://uji',
-  client: MockClient((request) async {
-    final body = jsonEncode({'success': true, 'data': respond(request)});
-    return http.Response.bytes(utf8.encode(body), 200);
-  }),
-);
+/// Jawaban galat dari server palsu.
+class ApiFailure {
+  const ApiFailure(this.status, this.code, this.message);
+
+  final int status;
+  final String code;
+  final String message;
+}
+
+typedef Responder = Object? Function(String route, Map<String, Object?> body);
+
+class MemoryTokenStore implements TokenStore {
+  MemoryTokenStore([this.token]);
+
+  String? token;
+
+  @override
+  Future<String?> read() async => token;
+  @override
+  Future<void> write(String value) async => token = value;
+  @override
+  Future<void> clear() async => token = null;
+}
+
+/// Server palsu. [respond] menerima "METODE /alamat" dan mengembalikan isi `data`
+/// atau [ApiFailure]. Semua permintaan dicatat di [requests].
+class FakeServer {
+  FakeServer(this.respond, {String? token}) : tokens = MemoryTokenStore(token);
+
+  Responder respond;
+  final MemoryTokenStore tokens;
+  final requests = <String>[];
+
+  late final services = AppServices(
+    tokens: tokens,
+    api: ApiClient(baseUrl: 'http://uji', client: MockClient(_handle)),
+  );
+
+  Future<http.Response> _handle(http.Request request) async {
+    final url = request.url;
+    final route =
+        '${request.method} ${url.path}${url.hasQuery ? '?${url.query}' : ''}';
+    requests.add(route);
+    final body = request.body.isEmpty
+        ? <String, Object?>{}
+        : jsonDecode(request.body) as Map<String, Object?>;
+    final result = respond(route, body);
+    if (result is ApiFailure) {
+      return _json(result.status, {
+        'success': false,
+        'error': {'code': result.code, 'message': result.message},
+      });
+    }
+    return _json(200, {'success': true, 'data': result});
+  }
+
+  http.Response _json(int status, Object body) =>
+      http.Response.bytes(utf8.encode(jsonEncode(body)), status);
+}

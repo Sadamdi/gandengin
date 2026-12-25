@@ -1,11 +1,11 @@
 # Status dan keputusan
 
-Diperbarui 25 Desember 2026.
+Diperbarui 26 Desember 2026.
 
 ## Status
 
-- Selesai: kerangka aplikasi dan server, kontrak API, server tiruan, contoh fitur pencarian program, login, database, penyimpanan berkas, server publik, agent dengan tiga tugas, registri program lewat MCP, persetujuan, email mode demo, dan cek klaim.
-- Belum dibuat: akun email asli, video, AI lokal, layar aplikasi selain Cari produk, dan desain akhir.
+- Selesai: server dan agent, registri program lewat MCP, persetujuan, cek klaim, daftar akun dan akun coba, desain, serta semua layar aplikasi.
+- Belum dibuat: akun email asli (server masih simulasi, aplikasi bisa membuka aplikasi email HP), video, dan AI lokal.
 
 ## Keputusan
 
@@ -18,5 +18,8 @@ Diperbarui 25 Desember 2026.
 | 25 Des 2026 | [Pilihan teknologi](../../docs/TECH_STACK.md) disahkan | Disetujui ketua |
 | 25 Des 2026 | Alamat, kunci, nama penyedia, dan persona AI hanya ada di env | Aturan ketua |
 | 25 Des 2026 | [AI lokal](../../docs/AI_LOKAL.md) sebagai mode pelengkap di HP | Permintaan ketua; pola yang sama sudah pernah dipakai |
+| 26 Des 2026 | Desain dibuat di FigCraft, bukan Figma. Berkasnya ada di `design/` | Permintaan ketua |
+| 26 Des 2026 | Seluruh layar dikerjakan lebih dulu, lalu dipoles anggota lain | Waktu mepet, permintaan ketua |
+| 26 Des 2026 | Warna jingga hanya untuk hal yang menunggu keputusan pengguna | Supaya kendali manusia terlihat di setiap layar |
 
 Batas fitur masih usulan. Pindahkan ke tabel ini setelah tim setuju.

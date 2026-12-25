@@ -1,0 +1,305 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/app_scope.dart';
+import '../../core/config/app_config.dart';
+import '../../core/format.dart';
+import '../../core/session/session.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/widgets/busy_button.dart';
+import '../../core/widgets/live_query.dart';
+import '../../core/widgets/pieces.dart';
+import 'avatar.dart';
+
+class AccountPage extends StatelessWidget {
+  const AccountPage({super.key});
+
+  Future<bool> _confirmLogout(BuildContext context, User? user) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Keluar dari akun?'),
+          content: Text(
+            user?.isGuest ?? false
+                ? 'Akun coba tidak punya kata sandi. Setelah keluar, isinya tidak bisa dibuka lagi.'
+                : 'Pekerjaanmu tetap tersimpan dan bisa dibuka lagi setelah masuk.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Batal'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Keluar'),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+
+  @override
+  Widget build(BuildContext context) {
+    final services = AppScope.of(context);
+    final text = context.text;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Akun')),
+      body: LiveQuery<User?>(
+        load: (services) async {
+          await services.session.ensureUser();
+          return services.session.user;
+        },
+        builder: (context, user, _) => ListView(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+          children: [
+            if (user != null) _Profile(user),
+            const SizedBox(height: 24),
+            Text('Email pengirim', style: text.titleLarge),
+            const SizedBox(height: 10),
+            const _EmailMode(),
+            const SizedBox(height: 24),
+            Text('Tampilan', style: text.titleLarge),
+            const SizedBox(height: 10),
+            const _ThemePicker(),
+            const SizedBox(height: 12),
+            _Row(
+              icon: Icons.history_rounded,
+              label: 'Riwayat agent',
+              onTap: () => context.push('/riwayat'),
+            ),
+            _Row(
+              icon: Icons.description_rounded,
+              label: 'Lisensi huruf dan pustaka',
+              onTap: () => showLicensePage(
+                context: context,
+                applicationName: 'Gandengin',
+                applicationVersion: AppConfig.version,
+              ),
+            ),
+            const SizedBox(height: 16),
+            BusyButton(
+              label: 'Keluar',
+              icon: Icons.logout_rounded,
+              look: ButtonLook.outlined,
+              onPressed: () async {
+                if (await _confirmLogout(context, user)) {
+                  await services.session.logout();
+                }
+              },
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Gandengin ${AppConfig.version}',
+              textAlign: TextAlign.center,
+              style: text.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Profile extends StatelessWidget {
+  const _Profile(this.user);
+
+  final User user;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Row(
+      children: [
+        Container(
+          width: 60,
+          height: 60,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: c.primary,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: ExcludeSemantics(
+            child: Text(
+              initialOf(user.name),
+              style: context.text.titleLarge!.copyWith(
+                color: c.onPrimary,
+                fontSize: 26,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(user.name, style: context.text.titleLarge),
+              Text(
+                user.isGuest
+                    ? 'Akun coba, dihapus ${formatDay(user.expiresAt!)}'
+                    : user.email,
+                style: context.text.bodyMedium,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Server baru punya mode simulasi. Kartu ini menjelaskan artinya dengan jujur.
+class _EmailMode extends StatelessWidget {
+  const _EmailMode();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    Widget line(IconData icon, String label, {bool allowed = false}) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: allowed ? c.primary : c.muted),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              label,
+              style: context.text.bodyMedium!.copyWith(color: c.ink),
+            ),
+          ),
+        ],
+      ),
+    );
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                Text('Mode simulasi', style: context.text.titleMedium),
+                const Tag('Belum terhubung', icon: Icons.link_off_rounded),
+              ],
+            ),
+            const SizedBox(height: 8),
+            line(
+              Icons.check_rounded,
+              'Mencatat email yang kamu setujui',
+              allowed: true,
+            ),
+            line(
+              Icons.check_rounded,
+              'Membuka aplikasi emailmu dengan isi yang sudah terisi',
+              allowed: true,
+            ),
+            line(
+              Icons.block_rounded,
+              'Tidak mengirim apa pun ke brand sendiri',
+            ),
+            line(Icons.block_rounded, 'Tidak bisa membaca kotak masukmu'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ThemePicker extends StatelessWidget {
+  const _ThemePicker();
+
+  static const _options = [
+    (ThemeMode.system, 'Ikut HP', Icons.smartphone_rounded),
+    (ThemeMode.light, 'Terang', Icons.light_mode_rounded),
+    (ThemeMode.dark, 'Gelap', Icons.dark_mode_rounded),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final setting = AppScope.of(context).theme;
+    final c = context.colors;
+    return ValueListenableBuilder(
+      valueListenable: setting,
+      builder: (context, current, _) => Card(
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: Row(
+            children: [
+              for (final (mode, label, icon) in _options)
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: mode == current,
+                    inMutuallyExclusiveGroup: true,
+                    child: InkWell(
+                      onTap: () => setting.choose(mode),
+                      borderRadius: BorderRadius.circular(12),
+                      child: AnimatedContainer(
+                        duration: Motion.standard,
+                        constraints: const BoxConstraints(minHeight: 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: mode == current ? c.primarySoft : null,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              icon,
+                              size: 18,
+                              color: mode == current ? c.primary : c.muted,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                label,
+                                style: context.text.titleSmall!.copyWith(
+                                  color: mode == current ? c.primary : c.muted,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({required this.icon, required this.label, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(14),
+    child: SizedBox(
+      height: 56,
+      child: Row(
+        children: [
+          Icon(icon, size: 22),
+          const SizedBox(width: 12),
+          Expanded(child: Text(label, style: context.text.titleMedium)),
+          Icon(Icons.chevron_right_rounded, color: context.colors.muted),
+        ],
+      ),
+    ),
+  );
+}

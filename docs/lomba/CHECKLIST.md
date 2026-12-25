@@ -20,7 +20,7 @@ Tugas per orang ada di [pembagian tugas](PEMBAGIAN_TUGAS.md).
 | Tanggal | Hasil yang harus ada |
 |---|---|
 | 24-25 Des | Cakupan dan pembagian peran disetujui; wawancara dijadwalkan |
-| 26-28 Des | Agent bisa mencari program; layar utama selesai di Figma |
+| 26-28 Des | Agent bisa mencari program; layar utama selesai didesain |
 | 29-31 Des | Proposal, persetujuan, dan kirim email tersambung |
 | 1-2 Jan | Naskah dan cek klaim; video hanya jika P0 selesai |
 | 3 Jan | Uji penuh di HP, server aktif, fitur dibekukan |

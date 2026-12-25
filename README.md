@@ -4,23 +4,33 @@ Asisten agen AI untuk afiliator yang bekerja dari HP: mencari produk, merancang 
 
 Karya tim `pecut-eyay` untuk Tech League GDGoC IPB 2026/27, cabang Software Development.
 
-> **Status 24 Desember 2026:** kerangka awal. Backend sudah berjalan: login, agent, proposal, persetujuan, naskah, dan cek klaim. Pengiriman email masih mode demo, dan tiga layar lain masih penanda.
+> **Versi 0.2.0, 26 Desember 2026.** Alur dari mencari program sampai menyetujui email dan menyiapkan naskah sudah berjalan di aplikasi. Pengiriman email dari server masih simulasi.
 
-## Fitur utama (rencana)
+![Alur proposal sampai terkirim](design/render/Alur%203.png)
 
-1. Cari dan bandingkan program afiliasi sesuai niche.
-2. Rancang proposal kerja sama dari data program.
-3. Kirim email lewat akun pengguna, hanya setelah disetujui.
-4. Susun naskah dan tandai klaim yang berisiko melanggar aturan.
-5. Rakit video sederhana, jika empat fitur pertama selesai.
+## Fitur utama
+
+1. **Cari program.** Agent mencari program afiliasi, menampilkan langkah dan alat yang dipakai, lalu menjelaskan alasannya.
+2. **Proposal.** Agent menulis draf dari data program. Pengguna mengubahnya.
+3. **Persetujuan.** Email tidak keluar sebelum pengguna menggeser kait. Kalau isinya berubah, izinnya batal.
+4. **Studio.** Naskah video per adegan, dengan tanda pada kalimat yang berisiko melanggar aturan.
+5. **Mode baca.** Naskah berjalan di layar selama merekam, sesuai lama videonya.
 
 Rinciannya ada di [ringkasan produk](docs/product/BRIEF.md).
+
+## Memasang di HP
+
+1. Unduh APK terbaru dari [GitHub Releases](https://github.com/Sadamdi/gandengin/releases/latest). Pilih `arm64` untuk hampir semua HP, atau `arm32` untuk HP lama.
+2. Buka berkasnya dan izinkan pemasangan dari peramban.
+3. Tekan **Coba tanpa daftar**, atau buat akun.
+
+Perlu Android 7 ke atas dan internet.
 
 ## Teknologi
 
 | Bagian | Teknologi |
 |---|---|
-| Aplikasi | Flutter 3.47.8, go_router 18, http 1 |
+| Aplikasi | Flutter 3.47.8, go_router 18, http 1, flutter_secure_storage 11 |
 | Server | Node.js 22, TypeScript 6, Express 5, Zod 4 |
 | Database | PostgreSQL, `pg` 8 |
 | Berkas | Penyimpanan berprotokol S3 |
@@ -52,6 +62,8 @@ Salin `backend/.env.example` menjadi `backend/.env`.
 | `AI_PERSONA_FILE` | kosong | Berkas instruksi agent di luar repo, bentuknya di `backend/persona.example.md` |
 | `PROGRAM_MCP_URL` | kosong | Registri program lewat MCP. Kalau kosong, hanya data contoh |
 | `RUNS_PER_DAY` | `100` | Batas tugas agent per pengguna per hari |
+| `GUEST_RUNS_PER_DAY` | `20` | Batas yang sama untuk akun coba |
+| `TOTAL_RUNS_PER_DAY` | `800` | Batas tugas semua pengguna per hari |
 | `STORAGE_*` | kosong | Penyimpanan berkas |
 
 Variabel khusus server produksi dijelaskan di `backend/.env.example`.
@@ -95,7 +107,7 @@ pnpm check
 cd frontend && flutter analyze && flutter test
 ```
 
-APK belum dirilis. Cara pasangnya akan ditulis di sini setelah ada di GitHub Releases.
+Cara menerbitkan APK ada di [panduan rilis](docs/RELEASE.md).
 
 ## Contoh pemakaian
 
@@ -118,7 +130,7 @@ Alur lengkapnya ada di [kontrak API](docs/API_CONTRACT.md).
 
 ## Akun demo
 
-Tanpa `DATABASE_URL`, server menerima `demo@example.com` dengan kata sandi `demo`. Dengan database, akunnya mengikuti `DEMO_EMAIL` dan `DEMO_PASSWORD`. Semua datanya sintetis.
+Tanpa `DATABASE_URL`, server menerima `demo@example.com` dengan kata sandi `demo`. Dengan database, akunnya mengikuti `DEMO_EMAIL` dan `DEMO_PASSWORD`, atau pakai tombol **Coba tanpa daftar** di aplikasi. Data program berlabel "Contoh" fiktif.
 
 ## Lisensi dan ucapan terima kasih
 
@@ -128,8 +140,9 @@ Kode berlisensi [MIT](LICENSE). Sumber pihak ketiga dicatat di [ATTRIBUTIONS](do
 
 - [Brainstorming](docs/product/BRAINSTORMING.md) dan [ringkasan produk](docs/product/BRIEF.md)
 - [Arsitektur](docs/ARCHITECTURE.md), [rancangan agent](docs/AGENT.md), [pilihan teknologi](docs/TECH_STACK.md), [database](docs/DATABASE.md), [sambungan MCP](docs/MCP_CONNECTORS.md), [AI lokal](docs/AI_LOKAL.md)
-- [Pasang di server](docs/DEPLOY.md)
+- [Pasang di server](docs/DEPLOY.md) dan [rilis APK](docs/RELEASE.md)
 - [Kontrak API](docs/API_CONTRACT.md) dan [template fitur](docs/TEMPLATE_FITUR.md)
-- [Brief desain](docs/design/DESIGN_BRIEF.md) dan [referensi UI/UX](docs/design/UI_UX_REFERENCES.md)
+- [Arah desain](docs/design/ARAH_DESAIN.md), [berkas desain](design/README.md), [brief](docs/design/DESIGN_BRIEF.md), dan [referensi UI/UX](docs/design/UI_UX_REFERENCES.md)
+- [Rencana versi 0.2](docs/product/RENCANA_APLIKASI.md)
 - [Pembagian tugas](docs/lomba/PEMBAGIAN_TUGAS.md) dan [jadwal serta syarat lomba](docs/lomba/CHECKLIST.md)
 - [Aturan kerja](AGENTS.md) dan [repo referensi](agents/references/REPOS.md)

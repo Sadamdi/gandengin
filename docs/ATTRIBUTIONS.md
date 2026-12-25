@@ -4,9 +4,14 @@ Guidebook mewajibkan sumber kutipan, data, aset, dan pustaka dicantumkan. Tambah
 
 | Nama | Dipakai untuk | Lisensi | Lokasi |
 |---|---|---|---|
-| Flutter, go_router, http, flutter_lints | Aplikasi | BSD-3-Clause | `frontend/pubspec.yaml` |
+| Flutter, go_router, http, flutter_secure_storage, shared_preferences, url_launcher, wakelock_plus, flutter_lints | Aplikasi | BSD-3-Clause | `frontend/pubspec.yaml` |
 | Express, cors, helmet, pino, pino-http, Zod, pg, aws4fetch, @modelcontextprotocol/sdk | Server | MIT | `backend/package.json`, `deploy/gateway/package.json` |
 | Data program afiliasi dari registri publik open-affiliate | Pencarian program, diambil langsung saat dipakai | Cek lisensi datanya sebelum pengumpulan | [Repo registri](https://github.com/Affitor/open-affiliate) |
-| Ikon aplikasi bawaan Flutter | Sementara, harus diganti | BSD-3-Clause | `frontend/android`, `frontend/web` |
+| [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) | Huruf judul | OFL 1.1 | `frontend/assets/fonts` |
+| [Figtree](https://github.com/erikdkennedy/figtree) | Huruf isi | OFL 1.1 | `frontend/assets/fonts` |
+| [Material Icons](https://github.com/google/material-design-icons), gaya rounded | Ikon di aplikasi dan desain | Apache 2.0 | Bawaan Flutter, `design/ikon` |
+| [FigCraft](https://github.com/storytold/figcraft) | Alat menggambar desain, tidak ikut dipasang di aplikasi | Lihat repo-nya | `design/` |
+
+Logo, maskot Kait, dan ikon aplikasi digambar sendiri lewat `design/sumber/gambar.py`.
 
 Repo di `agents/references/REPOS.md` baru dibaca sebagai referensi. Belum ada kode atau isinya yang disalin ke sini.
