@@ -1,5 +1,9 @@
 import { Router, type RequestHandler } from 'express';
-import { loginRequestSchema } from '../../contract/schemas';
+import {
+  guestRequestSchema,
+  loginRequestSchema,
+  registerRequestSchema,
+} from '../../contract/schemas';
 import { sendData } from '../../lib/apiResponse';
 import { parse } from '../../lib/parse';
 import { currentUser } from '../../middleware/currentUser';
@@ -18,6 +22,18 @@ export function authRoutes(service: AuthService): Router {
   router.post('/auth/login', async (req, res) => {
     const { email, password } = parse(loginRequestSchema, req.body);
     sendData(res, await service.login(email, password, req.ip ?? ''));
+  });
+  router.post('/auth/register', async (req, res) => {
+    const input = parse(registerRequestSchema, req.body);
+    sendData(res, await service.register(input, req.ip ?? ''), 201);
+  });
+  router.post('/auth/guest', async (req, res) => {
+    const { name } = parse(guestRequestSchema, req.body ?? {});
+    sendData(res, await service.createGuest(name ?? 'Kreator', req.ip ?? ''), 201);
+  });
+  router.post('/auth/logout', requireAuth(service), async (req, res) => {
+    await service.logout(req.headers.authorization);
+    sendData(res, {});
   });
   router.get('/me', requireAuth(service), (_req, res) => {
     sendData(res, currentUser(res));

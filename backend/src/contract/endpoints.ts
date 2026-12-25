@@ -21,6 +21,9 @@ const own: ErrorCode[] = ['UNAUTHORIZED', 'NOT_FOUND'];
 export const endpoints: Endpoint[] = [
   { method: 'get', path: '/health', summary: 'Cek server', auth: false, status: 200, data: s.healthSchema, errors: [] },
   { method: 'post', path: '/auth/login', summary: 'Masuk', auth: false, status: 200, body: s.loginRequestSchema, data: s.sessionSchema, errors: ['VALIDATION', 'UNAUTHORIZED', 'RATE_LIMITED'] },
+  { method: 'post', path: '/auth/register', summary: 'Buat akun lalu masuk', auth: false, status: 201, body: s.registerRequestSchema, data: s.sessionSchema, errors: ['VALIDATION', 'CONFLICT', 'RATE_LIMITED'] },
+  { method: 'post', path: '/auth/guest', summary: 'Buat akun coba yang dihapus setelah 7 hari', auth: false, status: 201, body: s.guestRequestSchema, data: s.sessionSchema, errors: ['VALIDATION', 'RATE_LIMITED'] },
+  { method: 'post', path: '/auth/logout', summary: 'Keluar dan matikan sesi ini', auth: true, status: 200, data: z.object({}), errors: ['UNAUTHORIZED'] },
   { method: 'get', path: '/me', summary: 'Pengguna yang sedang masuk', auth: true, status: 200, data: s.userSchema, errors: ['UNAUTHORIZED'] },
 
   { method: 'get', path: '/programs', summary: 'Cari program afiliasi', auth: false, status: 200, query: s.programQuerySchema, data: list(s.programSchema), errors: ['VALIDATION'] },

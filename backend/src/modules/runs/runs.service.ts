@@ -13,6 +13,7 @@ import type { ProposalRepository } from '../proposals/proposals.repository';
 import type { ScriptRepository } from '../scripts/scripts.repository';
 import type { ScriptService } from '../scripts/scripts.service';
 import type { RunRepository } from './runs.repository';
+import { runTitle } from './runTitle';
 
 const RUN_TIMEOUT_MS = 2 * 60 * 1000;
 
@@ -33,10 +34,14 @@ export class RunService {
 
   /** Tugas dikerjakan di belakang. Aplikasi melihat kemajuannya lewat GET /runs/{id}. */
   async start(user: User, input: RunRequest): Promise<Run> {
-    if (input.kind !== 'find_programs') await this.deps.programs.get(input.programId);
-    const id = await this.deps.runs.create(user.id, input);
+    const id = await this.deps.runs.create(user.id, await this.describe(input), input);
     void this.execute(user, id, input);
     return this.deps.runs.get(user.id, id);
+  }
+
+  private async describe(input: RunRequest): Promise<string> {
+    if (input.kind === 'find_programs') return runTitle(input);
+    return runTitle(input, (await this.deps.programs.get(input.programId)).name);
   }
 
   private async execute(user: User, id: string, input: RunRequest): Promise<void> {

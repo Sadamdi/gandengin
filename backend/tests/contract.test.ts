@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { Express } from 'express';
 import request from 'supertest';
@@ -49,6 +50,11 @@ describe('kontrak API', () => {
     await call('get', '/health');
     await call('post', '/auth/login', { body: { email: 'demo@example.com', password: 'demo' } });
     await call('get', '/me');
+    const password = randomUUID();
+    const account = { name: 'Rani', email: 'Rani@example.com', password };
+    await call('post', '/auth/register', { body: account });
+    expect((await fails('post', '/auth/register', account)).status).toBe(409);
+    await call('post', '/auth/guest', { body: {} });
 
     const found: { items: { id: string }[] } = await call('get', '/programs', { query: { q: 'dapur kecil' } });
     expect(found.items.map((program) => program.id)).toEqual(['contoh-dapur-nusa']);
@@ -93,6 +99,8 @@ describe('kontrak API', () => {
     await call('post', '/connections/email/authorize');
     await call('delete', '/connections/email');
 
+    await call('post', '/auth/logout');
+    expect((await fails('get', '/me')).status).toBe(401);
     expect([...seen].sort()).toEqual(endpoints.map((e) => `${e.method} ${e.path}`).sort());
   });
 

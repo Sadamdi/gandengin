@@ -1,5 +1,6 @@
 import type { Pool } from 'pg';
 import type { Run, RunRequest, RunResult } from '../../contract/schemas';
+import type { Env } from '../../config/env';
 import { transaction } from '../../db/transaction';
 import { AppError } from '../../lib/errors';
 import { newId } from '../../lib/ids';
@@ -13,7 +14,7 @@ const toRun = (row: Row): Run => ({
   finishedAt: row.finishedAt?.toISOString() ?? null,
 });
 
-const select = `select id, kind, status, result, error_message as "errorMessage",
+const select = `select id, title, kind, status, result, error_message as "errorMessage",
     created_at as "createdAt", finished_at as "finishedAt",
     coalesce((
       select json_agg(json_build_object('id', step.id, 'title', step.title, 'tool', step.tool,
@@ -25,28 +26,41 @@ const select = `select id, kind, status, result, error_message as "errorMessage"
 export class RunRepository {
   constructor(
     private readonly pool: Pool,
-    private readonly perDay: number,
+    private readonly limits: Pick<
+      Env,
+      'RUNS_PER_DAY' | 'GUEST_RUNS_PER_DAY' | 'TOTAL_RUNS_PER_DAY'
+    >,
   ) {}
 
   /** Batas dihitung sambil mengunci pengguna, supaya permintaan bersamaan tidak lolos. */
-  async create(userId: string, input: RunRequest): Promise<string> {
+  async create(userId: string, title: string, input: RunRequest): Promise<string> {
     const id = newId('run');
     await transaction(this.pool, async (client) => {
-      await client.query('select id from users where id = $1 for update', [userId]);
-      const { rows } = await client.query<{ running: number; today: number }>(
-        `select count(*) filter (where status = 'running')::int as running, count(*)::int as today
-         from runs where user_id = $1 and created_at > now() - interval '1 day'`,
+      const owner = await client.query<{ guest: boolean }>(
+        'select expires_at is not null as guest from users where id = $1 for update',
+        [userId],
+      );
+      const { GUEST_RUNS_PER_DAY, RUNS_PER_DAY, TOTAL_RUNS_PER_DAY } = this.limits;
+      const perDay = owner.rows[0]?.guest ? GUEST_RUNS_PER_DAY : RUNS_PER_DAY;
+      const { rows } = await client.query<{ running: number; today: number; total: number }>(
+        `select count(*) filter (where user_id = $1 and status = 'running')::int as running,
+           count(*) filter (where user_id = $1)::int as today, count(*)::int as total
+         from runs where created_at > now() - interval '1 day'`,
         [userId],
       );
       if (rows[0]!.running >= MAX_RUNNING) {
         throw new AppError('RATE_LIMITED', 'Masih ada tugas yang berjalan. Tunggu sampai selesai.');
       }
-      if (rows[0]!.today >= this.perDay) {
+      if (rows[0]!.total >= TOTAL_RUNS_PER_DAY) {
+        throw new AppError('RATE_LIMITED', 'Agent sedang sangat ramai hari ini. Coba lagi besok.');
+      }
+      if (rows[0]!.today >= perDay) {
         throw new AppError('RATE_LIMITED', 'Batas tugas hari ini sudah habis. Coba lagi besok.');
       }
       await client.query(
-        `insert into runs (id, user_id, kind, status, input) values ($1, $2, $3, 'running', $4)`,
-        [id, userId, input.kind, input],
+        `insert into runs (id, user_id, kind, title, status, input)
+         values ($1, $2, $3, $4, 'running', $5)`,
+        [id, userId, input.kind, title, input],
       );
     });
     return id;

@@ -100,7 +100,7 @@ function userRoutes(
   const approvals = new ApprovalRepository(pool, env.EMAIL_FROM);
   const scripts = new ScriptRepository(pool);
   const scriptService = new ScriptService(scripts, programs, ai, persona.check_claims);
-  const runs = new RunRepository(pool, env.RUNS_PER_DAY);
+  const runs = new RunRepository(pool, env);
   const runService = new RunService({
     runs,
     programSource,
