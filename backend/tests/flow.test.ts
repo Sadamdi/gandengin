@@ -147,7 +147,7 @@ describe.skipIf(!url)('alur asli dengan database', () => {
       .filter((e) => e.auth)
       .map((e) => `${e.method} ${e.path}`)
       .filter((name) => !seen.has(name));
-    expect(untested).toEqual(['get /me', 'post /connections/email/authorize']);
+    expect(untested).toEqual(['post /auth/logout', 'get /me', 'post /connections/email/authorize']);
   }, 60_000);
 
   it('dua ketukan bersamaan hanya mengirim sekali', async () => {
@@ -187,9 +187,9 @@ describe.skipIf(!url)('alur asli dengan database', () => {
     expect(failed).toMatchObject({ status: 'failed', result: null });
     expect(failed.errorMessage).toContain('Coba ulangi');
 
-    const runs = new RunRepository(pool, 2);
+    const runs = new RunRepository(pool, testEnv({ RUNS_PER_DAY: '2' }));
     const attempts = await Promise.allSettled(
-      [1, 2, 3].map(() => runs.create(users[1], { kind: 'find_programs', niche: 'dapur' })),
+      [1, 2, 3].map(() => runs.create(users[1], 'Uji', { kind: 'find_programs', niche: 'dapur' })),
     );
     expect(attempts.filter(({ status }) => status === 'fulfilled')).toHaveLength(2);
   }, 30_000);

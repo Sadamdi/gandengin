@@ -13,6 +13,7 @@ import type {
   ScriptUpdate,
 } from '../contract/schemas';
 import { AppError } from '../lib/errors';
+import { runTitle } from '../modules/runs/runTitle';
 
 const STEP_MS = 1500;
 
@@ -61,8 +62,11 @@ export class MockStore {
 
   startRun(input: RunRequest): Run {
     const finish = this.plan(input);
+    const program =
+      input.kind === 'find_programs' ? undefined : this.programs.find(({ id }) => id === input.programId);
     const run: Run = {
       id: newId('run'),
+      title: runTitle(input, program?.name),
       kind: input.kind,
       status: 'running',
       steps: steps[input.kind].map(([title, tool], index) => ({

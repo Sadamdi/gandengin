@@ -5,6 +5,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { migrate } from '../src/db/migrate';
 import { createPool } from '../src/db/pool';
+import { RunRepository } from '../src/modules/runs/runs.repository';
 import { hashPassword } from '../src/lib/password';
 import { createTestApp, testEnv } from './helpers';
 
@@ -47,7 +48,7 @@ describe.skipIf(!url)('database', () => {
     const { body } = await login('sandi-uji');
     const me = () =>
       request(app).get('/api/v1/me').set('Authorization', `Bearer ${body.data.token}`);
-    expect((await me()).body.data).toEqual({ id, email, name: 'Uji' });
+    expect((await me()).body.data).toEqual({ id, email, name: 'Uji', expiresAt: null });
 
     const stored = await pool.query('select token_hash from sessions where user_id = $1', [id]);
     expect(stored.rows[0].token_hash).not.toBe(body.data.token);
@@ -56,10 +57,40 @@ describe.skipIf(!url)('database', () => {
     expect((await me()).status).toBe(401);
   });
 
+  it('mendaftar, keluar, dan menghapus akun coba yang kedaluwarsa', async () => {
+    const post = (path: string, body: object, token = '') =>
+      request(app).post(`/api/v1/auth/${path}`).set('Authorization', `Bearer ${token}`).send(body);
+    const me = (token: string) => request(app).get('/api/v1/me').set('Authorization', `Bearer ${token}`);
+    const password = randomUUID();
+    const account = { name: 'Rani', email: `baru-${email}`, password };
+
+    const { token, user } = (await post('register', account)).body.data;
+    expect((await post('register', account)).status).toBe(409);
+    expect((await post('register', { ...account, password: 'pendek' })).status).toBe(400);
+    expect((await me(token)).status).toBe(200);
+    await post('logout', {}, token);
+    expect((await me(token)).status).toBe(401);
+
+    const guest = (await post('guest', { name: 'Tamu' })).body.data;
+    expect(Date.parse(guest.user.expiresAt)).toBeGreaterThan(Date.now());
+    const limits = testEnv({ GUEST_RUNS_PER_DAY: '1', RUNS_PER_DAY: '5' });
+    const runs = new RunRepository(pool, limits);
+    const search = () => runs.create(guest.user.id, 'Uji', { kind: 'find_programs', niche: 'dapur' });
+    await runs.fail(await search(), 'uji');
+    await expect(search()).rejects.toThrow('Batas tugas hari ini');
+
+    await pool.query('update users set expires_at = now() where id = $1', [guest.user.id]);
+    expect((await me(guest.token)).status).toBe(401);
+    const other = (await post('guest', {})).body.data;
+    const { rowCount } = await pool.query('select 1 from users where id = $1', [guest.user.id]);
+    expect(rowCount).toBe(0);
+    await pool.query('delete from users where id = any($1)', [[user.id, other.user.id]]);
+  }, 30_000);
+
   it('membatasi percobaan masuk yang salah', async () => {
     for (let i = 0; i < 10; i++) await login('salah');
     expect((await login('sandi-uji')).status).toBe(429);
-  });
+  }, 30_000);
 
   it('menolak dua persetujuan menunggu dan dua pengiriman', async () => {
     const proposal = `prp_${id}`;

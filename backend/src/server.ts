@@ -17,7 +17,7 @@ if (!pool || !agent) {
   logger.warn('Agent asli mati. Isi DATABASE_URL, AI_*, dan AI_PERSONA_FILE untuk menyalakannya.');
 }
 if (pool && agent) {
-  new RunRepository(pool, env.RUNS_PER_DAY).failInterrupted().catch((err: unknown) => {
+  new RunRepository(pool, env).failInterrupted().catch((err: unknown) => {
     logger.error({ err }, 'Tugas lama tidak bisa ditutup');
   });
 }

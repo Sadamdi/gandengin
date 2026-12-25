@@ -12,7 +12,20 @@ export const loginRequestSchema = z.object({
   email: z.email().max(200),
   password: z.string().min(1).max(200),
 });
-export const userSchema = z.object({ id, name: z.string(), email: z.email() });
+const personName = z.string().trim().min(2).max(60);
+export const registerRequestSchema = z.object({
+  name: personName,
+  email: z.email().max(200),
+  password: z.string().min(8).max(200),
+});
+export const guestRequestSchema = z.object({ name: personName.optional() });
+export const userSchema = z.object({
+  id,
+  name: z.string(),
+  email: z.email(),
+  /** Terisi untuk akun coba: waktu akun dan semua datanya dihapus. */
+  expiresAt: time.nullable(),
+});
 export const sessionSchema = z.object({ token: z.string().min(1), user: userSchema });
 export type User = z.infer<typeof userSchema>;
 
@@ -78,6 +91,8 @@ export const runResultSchema = z.discriminatedUnion('kind', [
 ]);
 export const runSchema = z.object({
   id,
+  /** Ringkasan tugas yang siap tampil, misalnya "Mencari alat masak kos". */
+  title: z.string(),
   kind: z.enum(['find_programs', 'draft_proposal', 'draft_script']),
   status: z.enum(['running', 'succeeded', 'failed']),
   steps: z.array(runStepSchema),
@@ -183,6 +198,7 @@ export const connectionSchema = z.object({
 });
 export const authorizeSchema = z.object({ authorizeUrl: z.url() });
 
+export type RegisterRequest = z.infer<typeof registerRequestSchema>;
 export type Program = z.infer<typeof programSchema>;
 export type ProgramQuery = z.infer<typeof programQuerySchema>;
 export type RunRequest = z.infer<typeof runRequestSchema>;

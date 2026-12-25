@@ -45,6 +45,10 @@ const envSchema = z
     AI_PERSONA_FILE: z.string().optional(),
     /** Batas tugas agent per pengguna dalam 24 jam. */
     RUNS_PER_DAY: z.coerce.number().int().min(1).default(100),
+    /** Batas yang sama untuk akun coba. */
+    GUEST_RUNS_PER_DAY: z.coerce.number().int().min(1).default(20),
+    /** Batas tugas semua pengguna dalam 24 jam, supaya biaya AI tidak lepas kendali. */
+    TOTAL_RUNS_PER_DAY: z.coerce.number().int().min(1).default(800),
     /** Alamat server MCP registri program. Kalau kosong, hanya data contoh yang dipakai. */
     PROGRAM_MCP_URL: z.url().optional(),
     /** Nama pengirim yang tampil di pratinjau email. */

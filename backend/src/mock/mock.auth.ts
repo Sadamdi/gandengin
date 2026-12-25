@@ -3,22 +3,47 @@ import { hashPassword } from '../lib/password';
 import type { Account, AuthRepository } from '../modules/auth/auth.repository';
 import { hashToken } from '../modules/auth/auth.service';
 
-const user: User = { id: 'usr_demo', name: 'Pengguna Demo', email: 'demo@example.com' };
+const demo: User = {
+  id: 'usr_demo',
+  name: 'Pengguna Demo',
+  email: 'demo@example.com',
+  expiresAt: null,
+};
 
-/** Akun tiruan di memori, dipakai kalau DATABASE_URL kosong. */
+/** Akun tiruan di memori, dipakai kalau DATABASE_URL kosong. Semua akun melihat data tiruan yang sama. */
 export class MockAuthRepository implements AuthRepository {
-  private readonly passwordHash = hashPassword('demo');
-  private readonly tokens = new Set([hashToken('token-tiruan')]);
+  private readonly accounts = new Map<string, Account>();
+  private readonly sessions = new Map([[hashToken('token-tiruan'), demo.id]]);
+  private readonly ready = hashPassword('demo').then((passwordHash) => {
+    this.accounts.set(demo.email, { ...demo, passwordHash });
+  });
 
   async findAccount(email: string): Promise<Account | null> {
-    return email === user.email ? { ...user, passwordHash: await this.passwordHash } : null;
+    await this.ready;
+    return this.accounts.get(email) ?? null;
   }
 
-  async saveSession(tokenHash: string): Promise<void> {
-    this.tokens.add(tokenHash);
+  async createAccount(account: Account): Promise<boolean> {
+    await this.ready;
+    if (this.accounts.has(account.email)) return false;
+    this.accounts.set(account.email, account);
+    return true;
+  }
+
+  async saveSession(tokenHash: string, userId: string): Promise<void> {
+    this.sessions.set(tokenHash, userId);
+  }
+
+  async deleteSession(tokenHash: string): Promise<void> {
+    this.sessions.delete(tokenHash);
   }
 
   async findSessionUser(tokenHash: string): Promise<User | null> {
-    return this.tokens.has(tokenHash) ? user : null;
+    await this.ready;
+    const id = this.sessions.get(tokenHash);
+    const account = [...this.accounts.values()].find((item) => item.id === id);
+    if (!account) return null;
+    const { passwordHash: _, ...user } = account;
+    return user;
   }
 }
