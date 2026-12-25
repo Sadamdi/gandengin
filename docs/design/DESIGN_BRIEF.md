@@ -1,5 +1,7 @@
 # Brief untuk desainer
 
+> Sudah dijawab oleh [arah desain](ARAH_DESAIN.md) dan berkas di [`design/`](../../design/README.md), 26 Desember 2026. Tim desain tinggal memeriksa dan memolesnya.
+
 Guidebook melarang pihak di luar tim mengerjakan rancangan antarmuka utama. Desainer layar harus anggota tim yang terdaftar.
 
 ## Pengguna dan keadaan
@@ -30,9 +32,9 @@ Tiap layar butuh keadaan kosong, memuat, gagal, dan tanpa internet.
 
 ## Yang diserahkan
 
-- Berkas Figma dengan alur utama yang bisa diklik.
+- Berkas desain dengan alur utama yang bisa diklik.
 - Warna, huruf, jarak, dan radius sebagai variabel. Nilainya nanti masuk `frontend/lib/core/theme/app_theme.dart`.
 - Ikon aplikasi dan poster produk.
 - Daftar font, ikon, dan gambar beserta lisensinya untuk `docs/ATTRIBUTIONS.md`.
 
-Identitas visual belum dipilih. Warna hijau di kerangka hanya sementara.
+Yang masih dibutuhkan dari tim desain ada di [pembagian tugas](../lomba/PEMBAGIAN_TUGAS.md).

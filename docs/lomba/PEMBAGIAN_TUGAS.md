@@ -1,15 +1,17 @@
 # Pembagian tugas
 
-Diperbarui 25 Desember 2026. Tanggal masih usulan sampai disepakati tim.
+Diperbarui 26 Desember 2026. Tanggal masih usulan sampai disepakati tim.
+
+Semua layar, desain, dan backend versi 0.2 sudah jadi supaya tim punya waktu memoles. Tugas di bawah adalah sisanya. Coba dulu APK-nya sebelum mengambil tugas.
 
 | Anggota | Peran utama | Ikut membantu |
 |---|---|---|
 | @Sadamdi | Seluruh backend dan agent, ketua | Frontend |
 | @faturrahman82 | Frontend Flutter, alur utama | Uji APK dan video |
 | @addid-cloud | Frontend Flutter, tema dan layar pendukung | Desain grafis |
-| @imshinye | Desain grafis: Figma, logo, poster | Wawancara dan proposal |
+| @imshinye | Desain grafis: logo, maskot, poster | Wawancara dan proposal |
 
-Backend dipegang satu orang, jadi tugas nonkode dibagi ke anggota lain. Frontend memakai server tiruan sejak hari pertama dan tidak perlu menunggu backend.
+Guidebook meminta logika inti, antarmuka utama, dan arsitektur dikerjakan tim. Jadi tiap orang harus bisa menjelaskan bagiannya, bukan hanya menjalankannya. Yang dikerjakan AI dicatat di [catatan pemakaian AI](../AI_DISCLOSURE.md).
 
 ## @Sadamdi: backend
 
@@ -29,35 +31,30 @@ Urutan pengurangan jika terlambat: AI lokal, lalu video sederhana, lalu sambunga
 
 ## @faturrahman82: alur utama aplikasi
 
-- [ ] 26 Des: Cari produk dan Detail program berjalan dengan server tiruan
-- [ ] 28 Des: Proposal dan email berjalan dengan server tiruan
-- [ ] 30 Des: Persetujuan berjalan, termasuk saat isi berubah setelah diajukan
-- [ ] 1 Jan: semua layar di atas tersambung ke server asli
-- [ ] 27 Des: coba unduh dan jalankan satu model ringan di HP sungguhan, maksimal tiga jam ([langkah](../AI_LOKAL.md#uji-kelayakan))
-- [ ] 2 Jan: tombol "Rapikan tanpa internet" di Studio, kalau uji 27 Des lolos
-- [ ] 3 Jan: APK diuji di HP sungguhan
-- [ ] 5 Jan: APK rilis bertanda tangan ada di GitHub Releases
+- [ ] 27 Des: pasang APK di HP sungguhan, jalankan alur cari sampai setuju, dan catat yang janggal sebagai issue
+- [ ] 28 Des: baca `features/runs`, `features/proposals`, dan `features/approvals` sampai bisa menjelaskan cara persetujuan dikunci
+- [ ] 28 Des: coba unduh dan jalankan satu model ringan di HP sungguhan, maksimal tiga jam ([langkah](../AI_LOKAL.md#uji-kelayakan))
+- [ ] 30 Des: perbaiki temuan dari HP sungguhan
+- [ ] 3 Jan: uji penuh di minimal dua HP berbeda, termasuk HP lama
+- [ ] 5 Jan: APK terakhir terbit lewat [panduan rilis](../RELEASE.md)
 - [ ] 5 Jan: rekam video demo 90 detik sampai 3 menit
 
-## @addid-cloud: tema dan layar pendukung
+## @addid-cloud: tampilan dan layar pendukung
 
-- [ ] 26 Des: login dan Beranda berjalan dengan server tiruan
-- [ ] 28 Des: tema Flutter mengikuti warna, huruf, dan jarak dari Figma
-- [ ] 30 Des: Studio konten berjalan dengan server tiruan
-- [ ] 1 Jan: Riwayat agent dan Akun terhubung selesai, lalu tersambung ke server asli
-- [ ] 2 Jan: keadaan kosong, memuat, dan gagal seragam di semua layar
+- [ ] 27 Des: cek semua layar di mode terang dan gelap, bandingkan dengan `design/render`
+- [ ] 28 Des: baca `core/theme`, `core/widgets`, dan `features/studio` sampai bisa menjelaskan susunannya
+- [ ] 30 Des: poles Studio dan mode baca setelah dicoba merekam video sungguhan
+- [ ] 2 Jan: uji dengan ukuran huruf terbesar dan pembaca layar TalkBack
 - [ ] 5 Jan: edit video demo
 
 ## @imshinye: desain grafis
 
-- [ ] 26 Des: gaya visual dan layar Cari produk selesai di Figma, supaya frontend bisa mulai
-- [ ] 28 Des: 6 layar prioritas 1 selesai
-- [ ] 31 Des: 2 layar prioritas 2, logo, dan ikon selesai
+- [ ] 27 Des: nilai logo, maskot Kait, dan warna. Putuskan dipakai, diubah, atau diganti
+- [ ] 28 Des: haluskan logo dan maskot langsung di `design/gandengin-ui.figcraft`
+- [ ] 31 Des: 3-5 orang mencoba prototipe atau APK, catat di mana mereka bingung
 - [ ] 3 Jan: 3-6 tangkapan layar untuk lampiran proposal
 - [ ] 4 Jan: proposal digabung dan diformat sesuai guidebook
 - [ ] 5 Jan: poster 1080 x 1350 piksel dengan QR Code
-
-Bahannya ada di [brief desain](../design/DESIGN_BRIEF.md) dan [referensi UI/UX](../design/UI_UX_REFERENCES.md).
 
 ## Dikerjakan bersama
 

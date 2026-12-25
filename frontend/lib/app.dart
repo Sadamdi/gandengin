@@ -1,42 +1,61 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/api/api_client.dart';
-import 'core/api/api_scope.dart';
+import 'core/app_scope.dart';
 import 'core/router.dart';
 import 'core/theme/app_theme.dart';
 
 class GandenginApp extends StatefulWidget {
-  const GandenginApp({this.apiClient, super.key});
+  const GandenginApp({this.services, this.animateSplash = true, super.key});
 
   /// Diisi saat tes. Kosongkan untuk memakai server dari AppConfig.
-  final ApiClient? apiClient;
+  final AppServices? services;
+  final bool animateSplash;
 
   @override
   State<GandenginApp> createState() => _GandenginAppState();
 }
 
 class _GandenginAppState extends State<GandenginApp> {
-  late final GoRouter _router = createRouter();
-  late final ApiClient _api = widget.apiClient ?? ApiClient();
+  late final AppServices _services =
+      widget.services ?? AppServices(api: ApiClient());
+  late final GoRouter _router = createRouter(
+    _services.session,
+    animateSplash: widget.animateSplash,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _services.session.restore();
+    _services.theme.load();
+  }
 
   @override
   void dispose() {
     _router.dispose();
-    _api.close();
+    _services.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    return ApiScope(
-      client: _api,
-      child: MaterialApp.router(
+  Widget build(BuildContext context) => AppScope(
+    services: _services,
+    child: ValueListenableBuilder(
+      valueListenable: _services.theme,
+      builder: (_, mode, _) => MaterialApp.router(
         title: 'Gandengin',
+        debugShowCheckedModeBanner: false,
         theme: buildTheme(Brightness.light),
         darkTheme: buildTheme(Brightness.dark),
+        themeMode: mode,
+        locale: const Locale('id'),
+        supportedLocales: const [Locale('id')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         routerConfig: _router,
       ),
-    );
-  }
+    ),
+  );
 }

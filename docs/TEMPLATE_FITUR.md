@@ -15,10 +15,11 @@ features/<nama>/
 
 1. Lihat bentuk datanya di `docs/openapi.json`, lalu buat model. Isi hanya kolom yang dipakai.
 2. Buat repository. Layar tidak memanggil `ApiClient` langsung.
-3. Buat layar dengan `AsyncView` supaya keadaan memuat, gagal, dan kosong seragam.
-4. Ambil klien dengan `ApiScope.of(context)`. Tab baru didaftarkan di `core/router.dart`.
-5. Ambil warna dan huruf dari `Theme.of(context)`, bukan ditulis langsung.
-6. Buat tes dengan `test/fake_api.dart`. Uji tampilan berhasil, kosong, dan gagal. Contoh: `test/discover_page_test.dart`.
+3. Buat layar dengan `LiveQuery` supaya keadaan memuat dan gagal seragam. Keadaan kosong memakai `StateView` dengan satu langkah berikutnya.
+4. Daftarkan repository di `core/app_scope.dart` dan alamat layar di `core/router.dart`. Repository yang mengubah data memanggil `DataChanges.announce()`, supaya layar lain memuat ulang.
+5. Ambil warna dari `context.colors` dan huruf dari `context.text`. Jingga (`action`) hanya untuk hal yang menunggu keputusan pengguna, lihat [arah desain](design/ARAH_DESAIN.md).
+6. Pakai `BusyButton` untuk tombol yang memanggil server.
+7. Tambahkan tes di `test/app_test.dart` memakai `FakeServer`. Uji tampilan berhasil, kosong, dan gagal, termasuk layar 320 px dengan huruf besar.
 
 ## Modul backend
 

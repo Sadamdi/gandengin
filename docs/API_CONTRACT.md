@@ -42,6 +42,9 @@ Semua endpoint sudah dibuat. Kalau database, model AI, atau persona belum diisi,
 | GET | `/programs?q=&category=` | Cari program | | Asli |
 | GET | `/programs/{id}` | Detail program | | Asli |
 | POST | `/auth/login` | Masuk | | Asli |
+| POST | `/auth/register` | Buat akun lalu masuk | | Asli |
+| POST | `/auth/guest` | Buat akun coba yang dihapus setelah 7 hari | | Asli |
+| POST | `/auth/logout` | Keluar dan matikan sesi ini | Ya | Asli |
 | GET | `/me` | Pengguna yang sedang masuk | Ya | Asli |
 | POST | `/runs` | Beri tugas ke agent | Ya | Asli |
 | GET | `/runs` | Riwayat agent | Ya | Asli |

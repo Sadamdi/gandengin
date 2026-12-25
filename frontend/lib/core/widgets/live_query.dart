@@ -1,0 +1,96 @@
+import 'package:flutter/material.dart';
+
+import '../api/api_client.dart';
+import '../app_scope.dart';
+import 'state_view.dart';
+
+/// Memuat data, lalu memuat ulang tanpa berkedip setiap kali data berubah.
+/// Isi lama tetap tampil selama yang baru diambil.
+class LiveQuery<T> extends StatefulWidget {
+  const LiveQuery({
+    required this.load,
+    required this.builder,
+    this.queryKey,
+    super.key,
+  });
+
+  final Future<T> Function(AppServices services) load;
+  final Widget Function(BuildContext context, T data, LiveQueryState<T> query)
+  builder;
+
+  /// Berganti nilai berarti pertanyaannya berbeda, jadi isi lama dibuang.
+  final Object? queryKey;
+
+  @override
+  State<LiveQuery<T>> createState() => LiveQueryState<T>();
+}
+
+class LiveQueryState<T> extends State<LiveQuery<T>> {
+  late final AppServices _services;
+  T? _data;
+  Object? _error;
+  bool _hasData = false;
+  int _request = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _services = AppScope.of(context)..changes.addListener(refresh);
+    refresh();
+  }
+
+  @override
+  void didUpdateWidget(LiveQuery<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.queryKey != widget.queryKey) {
+      _hasData = false;
+      _error = null;
+      refresh();
+    }
+  }
+
+  @override
+  void dispose() {
+    _services.changes.removeListener(refresh);
+    super.dispose();
+  }
+
+  Future<void> refresh() async {
+    final request = ++_request;
+    try {
+      final data = await widget.load(_services);
+      if (!mounted || request != _request) return;
+      setState(() {
+        _data = data;
+        _hasData = true;
+        _error = null;
+      });
+    } catch (error) {
+      if (!mounted || request != _request) return;
+      setState(() => _error = error);
+      if (_hasData) showMessage(context, ApiException.describe(error));
+    }
+  }
+
+  void _retry() {
+    setState(() => _error = null);
+    refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_hasData) return widget.builder(context, _data as T, this);
+    if (_error case final error?) return StateView.error(error, _retry);
+    return const LoadingView();
+  }
+}
+
+void showMessage(
+  BuildContext context,
+  String message, {
+  SnackBarAction? action,
+}) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message), action: action));
+}

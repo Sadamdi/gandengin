@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../core/api/api_scope.dart';
-import '../../core/widgets/async_view.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/widgets/appear.dart';
+import '../../core/widgets/live_query.dart';
+import '../../core/widgets/mascot.dart';
+import '../../core/widgets/pieces.dart';
+import '../../core/widgets/state_view.dart';
+import '../runs/start_run.dart';
 import 'data/program.dart';
-import 'data/program_repository.dart';
+import 'program_card.dart';
 
-/// Contoh pola fitur: layar, repository, dan model yang tersambung ke API.
-/// Tampilannya sengaja polos dan diganti sesuai desain tim.
+/// Dua cara mencari: menyuruh agent, atau menelusuri daftar sendiri.
 class DiscoverPage extends StatefulWidget {
   const DiscoverPage({super.key});
 
@@ -15,66 +19,215 @@ class DiscoverPage extends StatefulWidget {
 }
 
 class _DiscoverPageState extends State<DiscoverPage> {
-  late final _repository = ProgramRepository(ApiScope.of(context));
-  late Future<List<Program>> _programs = _repository.search('');
   String _keyword = '';
+  String? _category;
 
-  void _search(String keyword) {
-    setState(() {
-      _keyword = keyword.trim();
-      _programs = _repository.search(_keyword);
-    });
-  }
+  void _search(String keyword) => setState(() {
+    _keyword = keyword.trim();
+    _category = null;
+  });
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
+  Widget build(BuildContext context) => SafeArea(
+    bottom: false,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.all(16),
-          child: TextField(
-            decoration: const InputDecoration(
-              labelText: 'Cari produk atau niche',
-              prefixIcon: Icon(Icons.search),
-              border: OutlineInputBorder(),
-            ),
-            textInputAction: TextInputAction.search,
-            onSubmitted: _search,
-          ),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+          child: Text('Cari program', style: context.text.headlineMedium),
         ),
         Expanded(
-          child: AsyncView(
-            future: _programs,
-            onRetry: () => _search(_keyword),
-            isEmpty: (programs) => programs.isEmpty,
-            emptyMessage: 'Program tidak ditemukan. Coba kata lain.',
-            builder: (context, programs) => ListView.builder(
-              itemCount: programs.length,
-              itemBuilder: (context, index) => _ProgramTile(programs[index]),
-            ),
+          child: LiveQuery<List<Program>>(
+            queryKey: _keyword,
+            load: (services) => services.programs.search(_keyword),
+            builder: _buildList,
           ),
         ),
       ],
+    ),
+  );
+
+  Widget _buildList(
+    BuildContext context,
+    List<Program> programs,
+    LiveQueryState<List<Program>> query,
+  ) {
+    final categories = {for (final program in programs) program.category};
+    final shown = [
+      for (final program in programs)
+        if (_category == null || program.category == _category) program,
+    ];
+    return RefreshIndicator(
+      onRefresh: query.refresh,
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+        itemCount: shown.length + 1 + (shown.isEmpty ? 1 : 0),
+        itemBuilder: (context, index) {
+          if (index == 0) return _header(context, categories);
+          if (shown.isEmpty) {
+            return StateView(
+              mood: Mood.confused,
+              mascotSize: 120,
+              title: _keyword.isEmpty
+                  ? 'Belum ada program'
+                  : 'Tidak ada program "$_keyword"',
+              message: 'Coba kata lain, atau suruh agent mencarikan.',
+              action: _keyword.isEmpty
+                  ? null
+                  : OutlinedButton(
+                      onPressed: () => _search(''),
+                      child: const Text('Tampilkan semua'),
+                    ),
+            );
+          }
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Appear(
+              key: ValueKey(shown[index - 1].id),
+              index: index - 1,
+              child: ProgramCard(shown[index - 1]),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _header(BuildContext context, Set<String> categories) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const _AgentInvite(),
+      const SizedBox(height: 14),
+      _KeywordField(initial: _keyword, onSubmitted: _search),
+      if (categories.length > 1) ...[
+        const SizedBox(height: 12),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          child: Row(
+            spacing: 8,
+            children: [
+              for (final category in [null, ...categories])
+                ChoiceChip(
+                  label: Text(category ?? 'Semua'),
+                  selected: _category == category,
+                  onSelected: (_) => setState(() => _category = category),
+                ),
+            ],
+          ),
+        ),
+      ],
+      const SizedBox(height: 14),
+    ],
+  );
+}
+
+class _AgentInvite extends StatelessWidget {
+  const _AgentInvite();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Material(
+      color: c.board,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => showSheet<void>(
+          context,
+          (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Mau promosi apa?', style: context.text.titleLarge),
+              const SizedBox(height: 4),
+              Text(
+                'Sebut produk, topik kontenmu, atau penontonmu.',
+                style: context.text.bodyMedium,
+              ),
+              const SizedBox(height: 16),
+              const SearchTask(),
+            ],
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Suruh agent mencari',
+                      style: context.text.titleLarge!.copyWith(
+                        color: c.onBoard,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Ia membandingkan komisi dan syarat untukmu',
+                      style: context.text.bodyMedium!.copyWith(
+                        color: c.onBoardMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Mascot(mood: Mood.ready, size: 92, onBoard: true),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
 
-class _ProgramTile extends StatelessWidget {
-  const _ProgramTile(this.program);
+class _KeywordField extends StatefulWidget {
+  const _KeywordField({required this.initial, required this.onSubmitted});
 
-  final Program program;
+  final String initial;
+  final ValueChanged<String> onSubmitted;
 
   @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      title: Text(program.name),
-      subtitle: Text(
-        [
-          'Komisi: ${program.commissionLabel}',
-          program.category,
-          if (program.isSample) 'Data contoh',
-        ].join(' · '),
-      ),
-    );
+  State<_KeywordField> createState() => _KeywordFieldState();
+}
+
+class _KeywordFieldState extends State<_KeywordField> {
+  late final _controller = TextEditingController(text: widget.initial);
+
+  @override
+  void didUpdateWidget(_KeywordField old) {
+    super.didUpdateWidget(old);
+    if (old.initial != widget.initial) _controller.text = widget.initial;
   }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: 'Telusuri program',
+    child: TextField(
+      controller: _controller,
+      textInputAction: TextInputAction.search,
+      onSubmitted: widget.onSubmitted,
+      decoration: InputDecoration(
+        hintText: 'Telusuri nama atau kategori',
+        prefixIcon: const Icon(Icons.search_rounded, size: 20),
+        suffixIcon: widget.initial.isEmpty
+            ? null
+            : IconButton(
+                tooltip: 'Hapus pencarian',
+                icon: const Icon(Icons.close_rounded),
+                onPressed: () => widget.onSubmitted(''),
+              ),
+      ),
+    ),
+  );
 }

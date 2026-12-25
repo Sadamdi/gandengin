@@ -1,6 +1,6 @@
 # Ringkasan produk
 
-Dokumen ini usulan awal untuk dibahas tim. Belum ada fitur produk yang dibuat.
+Usulan awal untuk dibahas tim. Yang sudah jadi ada di [rencana versi 0.2](RENCANA_APLIKASI.md).
 
 ## Masalah
 
