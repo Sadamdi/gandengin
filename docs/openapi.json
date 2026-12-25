@@ -311,7 +311,7 @@
                               "source": {
                                 "type": "string",
                                 "enum": [
-                                  "openaffiliate",
+                                  "registry",
                                   "sample"
                                 ]
                               },
@@ -478,7 +478,7 @@
                         "source": {
                           "type": "string",
                           "enum": [
-                            "openaffiliate",
+                            "registry",
                             "sample"
                           ]
                         },
@@ -799,7 +799,7 @@
                                               "source": {
                                                 "type": "string",
                                                 "enum": [
-                                                  "openaffiliate",
+                                                  "registry",
                                                   "sample"
                                                 ]
                                               },
@@ -1171,7 +1171,7 @@
                                                     "source": {
                                                       "type": "string",
                                                       "enum": [
-                                                        "openaffiliate",
+                                                        "registry",
                                                         "sample"
                                                       ]
                                                     },
@@ -1526,7 +1526,7 @@
                                               "source": {
                                                 "type": "string",
                                                 "enum": [
-                                                  "openaffiliate",
+                                                  "registry",
                                                   "sample"
                                                 ]
                                               },
@@ -4051,7 +4051,7 @@
                             "properties": {
                               "provider": {
                                 "type": "string",
-                                "const": "gmail"
+                                "const": "email"
                               },
                               "status": {
                                 "type": "string",
@@ -4120,9 +4120,9 @@
         }
       }
     },
-    "/connections/gmail/authorize": {
+    "/connections/email/authorize": {
       "post": {
-        "summary": "Mulai izin Gmail",
+        "summary": "Mulai izin email",
         "tags": [
           "connections"
         ],
@@ -4178,9 +4178,9 @@
         }
       }
     },
-    "/connections/gmail": {
+    "/connections/email": {
       "delete": {
-        "summary": "Putuskan Gmail",
+        "summary": "Putuskan email",
         "tags": [
           "connections"
         ],
@@ -4210,7 +4210,7 @@
                       "properties": {
                         "provider": {
                           "type": "string",
-                          "const": "gmail"
+                          "const": "email"
                         },
                         "status": {
                           "type": "string",

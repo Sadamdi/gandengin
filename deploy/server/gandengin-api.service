@@ -1,0 +1,19 @@
+[Unit]
+Description=Gandengin API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=gandengin
+WorkingDirectory=/opt/gandengin
+ExecStart=/usr/bin/env node --max-old-space-size=128 --env-file=/opt/gandengin/.env server.js
+Restart=always
+RestartSec=3
+MemoryMax=250M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

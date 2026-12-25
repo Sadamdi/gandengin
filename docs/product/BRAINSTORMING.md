@@ -1,6 +1,6 @@
 # Catatan brainstorming
 
-Status per 24 Desember 2026. Label **Diputuskan** berarti sudah dipilih Adam. Label **Usulan** masih boleh diubah tim.
+Status per 24 Desember 2026. Label **Diputuskan** berarti sudah dipilih ketua tim. Label **Usulan** masih boleh diubah tim.
 
 ## Keputusan
 
@@ -29,7 +29,7 @@ Dicek 24 Desember 2026: belum dipakai sebagai nama pengguna GitHub, repo GitHub,
 
 ## Ide yang tidak dilanjutkan
 
-- Dadap Batik: karya serupa sudah pernah juara, sehingga dilarang guidebook.
+- Karya lama anggota yang sudah pernah juara, karena dilarang guidebook.
 - Travel dan laundry: masalahnya nyata, tetapi hubungan dengan ekonomi digital kurang kuat.
 - Asisten HP untuk semua orang: terlalu umum, dan sudah ada peserta dengan asisten Android serupa.
 - Analisis saham dari berita: sudah ada produknya, dan ada risiko aturan pemberian rekomendasi.
@@ -37,7 +37,7 @@ Dicek 24 Desember 2026: belum dipakai sebagai nama pengguna GitHub, repo GitHub,
 ## Yang harus dijawab tim
 
 1. Siapa dua atau tiga afiliator yang bisa diwawancara? Semua masalah di brief masih bersumber dari berita, belum dari pengguna.
-2. Program afiliasi apa yang ditampilkan? Registri OpenAffiliate berisi program global, dan pencarian "indonesia" di sana memberi 0 hasil.
+2. Program afiliasi apa yang ditampilkan? Registri program berisi program global, dan pencarian "indonesia" di sana memberi 0 hasil.
 3. Apakah video ikut versi lomba? Usulan: hanya potong, gabung, dan teks dengan template tetap.
 4. Apakah semua setuju dengan [pembagian tugas](../lomba/PEMBAGIAN_TUGAS.md)?
 5. Apakah desainer termasuk anggota tim terdaftar? Guidebook melarang pihak luar mengerjakan rancangan antarmuka utama.

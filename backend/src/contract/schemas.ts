@@ -14,12 +14,13 @@ export const loginRequestSchema = z.object({
 });
 export const userSchema = z.object({ id, name: z.string(), email: z.email() });
 export const sessionSchema = z.object({ token: z.string().min(1), user: userSchema });
+export type User = z.infer<typeof userSchema>;
 
 // Program afiliasi
 
 export const programSchema = z.object({
   id,
-  source: z.enum(['openaffiliate', 'sample']),
+  source: z.enum(['registry', 'sample']),
   /** Wajib ditampilkan sebagai label "Contoh" di aplikasi. */
   isSample: z.boolean(),
   name: z.string(),
@@ -174,7 +175,7 @@ export const scriptUpdateSchema = z.object({
 // Akun terhubung
 
 export const connectionSchema = z.object({
-  provider: z.literal('gmail'),
+  provider: z.literal('email'),
   status: z.enum(['connected', 'disconnected']),
   mode: z.enum(['demo', 'live']),
   accountEmail: z.email().nullable(),

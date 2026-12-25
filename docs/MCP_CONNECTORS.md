@@ -4,18 +4,18 @@ Belum ada sambungan yang dibuat. MCP (Model Context Protocol) adalah cara baku a
 
 | Layanan | Untuk | Akses | Catatan |
 |---|---|---|---|
-| [OpenAffiliate](https://github.com/Affitor/open-affiliate) | Cari program | Publik tanpa kunci: `https://openaffiliate.dev/mcp` | Dicoba 24 Desember 2026 dan menjawab. Tool yang relevan: `search_programs`, `get_program`, `list_categories` |
-| Gmail | Kirim proposal | OAuth pengguna | Mulai dengan izin `gmail.send` saja |
+| Registri program afiliasi | Cari program | Publik tanpa kunci, alamatnya di `PROGRAM_MCP_URL` | Dicoba 24 Desember 2026 dan menjawab. Tool yang relevan: `search_programs`, `get_program`, `list_categories` |
+| Email | Kirim proposal | OAuth pengguna | Mulai dengan izin kirim saja, tanpa membaca kotak masuk |
 | Kalender | Tenggat konten | OAuth pengguna | Setelah alur utama selesai |
 | [Kinocut](https://github.com/KyaniteLabs/kinocut) | Edit video | Lokal di server, memakai FFmpeg | Lisensi Apache-2.0, belum dicoba |
 
 ## Program Indonesia
 
-Registri OpenAffiliate berisi program global. Untuk contoh Indonesia, siapkan data sintetis yang diberi label. Jangan mengambil data Shopee atau TikTok dengan scraping. Akses API afiliasi resmi keduanya untuk Indonesia belum dipastikan.
+Registri itu berisi program global. Untuk contoh Indonesia, siapkan data sintetis yang diberi label. Jangan mengambil data lokapasar dengan scraping. Akses API afiliasi resminya untuk Indonesia belum dipastikan.
 
-## Gmail
+## Email
 
-- Aplikasi Google yang masih mode uji dibatasi 100 pengguna uji, dan izinnya berakhir setelah 7 hari ([Google](https://support.google.com/cloud/answer/15549945)).
+- Aplikasi yang masih mode uji biasanya dibatasi jumlah pengguna dan masa izinnya. Cek aturan penyedia sebelum memilih akun uji.
 - Izin membaca kotak masuk membawa kewajiban verifikasi yang lebih berat. Karena itu versi lomba cukup mengirim.
 - Karya harus bisa diuji juri sampai 19 Januari 2027. Sediakan mode demo dengan kotak masuk simulasi yang diberi label jelas, lalu tunjukkan email sungguhan di video memakai akun uji tim.
 

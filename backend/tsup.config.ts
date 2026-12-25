@@ -6,4 +6,9 @@ export default defineConfig({
   target: 'node22',
   clean: true,
   sourcemap: true,
+  // Semua pustaka ikut dibungkus, jadi server cukup menerima satu berkas.
+  noExternal: [/.*/],
+  banner: {
+    js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);",
+  },
 });

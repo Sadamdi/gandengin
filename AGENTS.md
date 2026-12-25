@@ -15,7 +15,8 @@ Sumber aturan tunggal untuk orang dan AI yang bekerja di repo ini.
 3. Rahasia tidak boleh masuk git, log, APK, atau prompt.
 4. Data contoh wajib sintetis dan diberi label. Jangan mengarang hasil survei, uji, atau angka komisi.
 5. Fitur yang belum jadi harus terlihat belum jadi, di aplikasi maupun dokumen.
-6. Kontrak API diubah di `backend/src/contract/` lebih dulu, lalu jalankan `pnpm contract` dan perbarui `docs/API_CONTRACT.md`.
+6. Nama penyedia, nama model, alamat API, alamat server, kunci, dan persona AI hanya ditulis di env. Di kode dan dokumen, sebut fungsinya saja.
+7. Kontrak API diubah di `backend/src/contract/` lebih dulu, lalu jalankan `pnpm contract` dan perbarui `docs/API_CONTRACT.md`.
 7. Kode dan aset luar hanya dipakai bila lisensinya mengizinkan, lalu dicatat di `docs/ATTRIBUTIONS.md`.
 8. Jangan menambahkan baris atribusi AI di commit atau PR. Pemakaian AI dicatat jujur di `docs/AI_DISCLOSURE.md`.
 

@@ -286,7 +286,7 @@ export class MockStore {
 }
 
 function disconnected(): Connection {
-  return { provider: 'gmail', status: 'disconnected', mode: 'demo', accountEmail: null, scopes: [] };
+  return { provider: 'email', status: 'disconnected', mode: 'demo', accountEmail: null, scopes: [] };
 }
 
 function need<T>(items: Map<string, T>, id: string, label: string): T {

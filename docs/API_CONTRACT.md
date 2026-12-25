@@ -8,7 +8,7 @@ Sumbernya `backend/src/contract/`. Setelah mengubahnya, jalankan `pnpm contract`
 
 Dengan `MOCK_API=true`, endpoint yang belum dibuat dijawab data tiruan. Tidak ada AI yang dipanggil dan tidak ada email yang dikirim. Datanya hilang saat server dimatikan.
 
-Akun tiruan: `demo@example.com` dengan kata sandi `demo`.
+Akun tiruan: `demo@example.com` dengan kata sandi `demo`. Kalau `DATABASE_URL` diisi, pakai akun dari `db:seed`.
 
 ## Bentuk jawaban
 
@@ -41,8 +41,8 @@ Asli berarti sudah dibuat di backend. Tiruan berarti baru dijawab server tiruan.
 | GET | `/health` | Cek server | | Asli |
 | GET | `/programs?q=&category=` | Cari program | | Asli, data contoh |
 | GET | `/programs/{id}` | Detail program | | Asli, data contoh |
-| POST | `/auth/login` | Masuk | | Tiruan |
-| GET | `/me` | Pengguna yang sedang masuk | Ya | Tiruan |
+| POST | `/auth/login` | Masuk | | Asli |
+| GET | `/me` | Pengguna yang sedang masuk | Ya | Asli |
 | POST | `/runs` | Beri tugas ke agent | Ya | Tiruan |
 | GET | `/runs` | Riwayat agent | Ya | Tiruan |
 | GET | `/runs/{id}` | Langkah dan hasil agent | Ya | Tiruan |
@@ -56,8 +56,8 @@ Asli berarti sudah dibuat di backend. Tiruan berarti baru dijawab server tiruan.
 | GET, PATCH | `/scripts/{id}` | Baca dan ubah naskah | Ya | Tiruan |
 | POST | `/scripts/{id}/check` | Periksa klaim berisiko | Ya | Tiruan |
 | GET | `/connections` | Akun terhubung | Ya | Tiruan |
-| POST | `/connections/gmail/authorize` | Mulai izin Gmail | Ya | Tiruan |
-| DELETE | `/connections/gmail` | Putuskan Gmail | Ya | Tiruan |
+| POST | `/connections/email/authorize` | Mulai izin email | Ya | Tiruan |
+| DELETE | `/connections/email` | Putuskan email | Ya | Tiruan |
 
 ## Alur agent
 
