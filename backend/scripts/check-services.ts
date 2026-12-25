@@ -34,12 +34,9 @@ const checks = {
       messages: [{ role: 'user', content: 'Panggil tool cek dengan nilai "siap".' }],
       tools: [
         {
-          type: 'function',
-          function: {
-            name: 'cek',
-            description: 'Mencatat hasil pemeriksaan',
-            parameters: { type: 'object', properties: { nilai: { type: 'string' } } },
-          },
+          name: 'cek',
+          description: 'Mencatat hasil pemeriksaan',
+          parameters: { type: 'object', properties: { nilai: { type: 'string' } } },
         },
       ],
     });

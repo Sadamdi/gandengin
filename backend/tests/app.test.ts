@@ -2,13 +2,13 @@ import express from 'express';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { createApp } from '../src/app';
+import { createTestApp } from './helpers';
 import { loadEnv } from '../src/config/env';
 import { errorHandler } from '../src/middleware/errorHandler';
 import { validateBody } from '../src/middleware/validate';
 
 const env = loadEnv({ NODE_ENV: 'test', LOG_LEVEL: 'silent', CORS_ORIGINS: 'https://boleh.example' });
-const app = createApp(env);
+const app = createTestApp(env);
 
 describe('kerangka API', () => {
   it('menjawab health', async () => {

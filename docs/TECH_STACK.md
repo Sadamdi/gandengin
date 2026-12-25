@@ -11,10 +11,11 @@ Disahkan 25 Desember 2026. Nama penyedia, nama model, dan alamat layanan hanya a
 | Database | PostgreSQL terkelola, diakses dengan `pg` | Tidak membebani server yang kecil | Terpasang |
 | Login | Token acak, disimpan dalam bentuk hash | Sesi bisa dicabut dan kebocoran database tidak membuka akun | Terpasang |
 | Berkas | Penyimpanan berprotokol S3 | Video tidak memenuhi disk server | Terpasang, belum dipakai fitur |
-| Model AI | Endpoint berformat chat completions, lewat `AiClient` | Penyedia bisa diganti lewat env | Klien terpasang, agent belum |
+| Model AI | Endpoint berformat chat completions, lewat `AiClient` | Penyedia bisa diganti lewat env | Terpasang |
 | AI di HP | Model ringan yang diunduh pengguna | Merapikan teks tanpa internet | [Rencana](AI_LOKAL.md) |
-| MCP | `@modelcontextprotocol/sdk` | Pustaka resmi, lisensi MIT | Rencana |
-| Email | OAuth dengan izin kirim saja, ditambah mode demo | Juri bisa mencoba tanpa akun email | Rencana |
+| Agent | Ditulis sendiri di `modules/agent`, tanpa kerangka agent | Alurnya pendek dan penjaganya harus mudah dijelaskan | [Terpasang](AGENT.md) |
+| MCP | `@modelcontextprotocol/sdk` | Pustaka resmi, lisensi MIT | Terpasang untuk registri program |
+| Email | OAuth dengan izin kirim saja, ditambah mode demo | Juri bisa mencoba tanpa akun email | Mode demo terpasang |
 | Deploy | Server sendiri lewat terowongan HTTPS, dengan gerbang beralamat tetap | Gratis dan tidak tertidur | [Terpasang](DEPLOY.md) |
 | Rilis aplikasi | APK di GitHub Releases | Diminta guidebook | Rencana |
 
@@ -27,4 +28,4 @@ Disahkan 25 Desember 2026. Nama penyedia, nama model, dan alamat layanan hanya a
 
 ## Persona AI
 
-Persona dan instruksi utama agent tidak ditulis di kode. Simpan di berkas di luar repo, lalu isi letaknya di `AI_PERSONA_FILE`. Tambahkan variabel ini ke `config/env.ts` saat agent dibuat.
+Persona dan instruksi utama agent tidak ditulis di kode. Berkasnya disimpan di luar repo dan letaknya diisi di `AI_PERSONA_FILE`. Bentuknya ada di `backend/persona.example.md`.

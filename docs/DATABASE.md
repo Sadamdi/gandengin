@@ -43,6 +43,7 @@ erDiagram
     text proposal_id FK
     text status
     text content_hash
+    text reason
     jsonb preview
     timestamptz decided_at }
   deliveries { text id PK

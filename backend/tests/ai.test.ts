@@ -6,7 +6,7 @@ const settings = {
   AI_API_KEYS: ['kunci-1', 'kunci-2', 'kunci-3'],
   AI_MODELS: ['model-utama', 'model-cadangan'],
 };
-const ask = { messages: [{ role: 'user', content: 'halo' }] };
+const ask = { messages: [{ role: 'user', content: 'halo' }], tools: [] };
 const reply = () => Response.json({ choices: [{ message: { content: 'hai' } }] });
 
 function fakeApi(...answers: (() => Response)[]) {

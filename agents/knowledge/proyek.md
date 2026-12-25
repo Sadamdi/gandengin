@@ -4,8 +4,8 @@ Diperbarui 25 Desember 2026.
 
 ## Status
 
-- Selesai: kerangka aplikasi dan server, kontrak API, server tiruan, contoh fitur pencarian program, login, database, penyimpanan berkas, klien model AI, dan server publik.
-- Belum dibuat: agent, sambungan MCP, pengiriman email, cek klaim, AI lokal, dan desain akhir.
+- Selesai: kerangka aplikasi dan server, kontrak API, server tiruan, contoh fitur pencarian program, login, database, penyimpanan berkas, server publik, agent dengan tiga tugas, registri program lewat MCP, persetujuan, email mode demo, dan cek klaim.
+- Belum dibuat: akun email asli, video, AI lokal, layar aplikasi selain Cari produk, dan desain akhir.
 
 ## Keputusan
 

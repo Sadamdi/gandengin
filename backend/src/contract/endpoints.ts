@@ -42,9 +42,9 @@ export const endpoints: Endpoint[] = [
   { method: 'get', path: '/scripts', summary: 'Daftar naskah', auth: true, status: 200, data: list(s.scriptSchema), errors: ['UNAUTHORIZED'] },
   { method: 'get', path: '/scripts/{id}', summary: 'Detail naskah', auth: true, status: 200, data: s.scriptSchema, errors: own },
   { method: 'patch', path: '/scripts/{id}', summary: 'Ubah naskah', auth: true, status: 200, body: s.scriptUpdateSchema, data: s.scriptSchema, errors: ['VALIDATION', ...own, 'CONFLICT'] },
-  { method: 'post', path: '/scripts/{id}/check', summary: 'Periksa klaim berisiko', auth: true, status: 200, data: s.scriptSchema, errors: own },
+  { method: 'post', path: '/scripts/{id}/check', summary: 'Periksa klaim berisiko', auth: true, status: 200, data: s.scriptSchema, errors: [...own, 'CONFLICT', 'RATE_LIMITED'] },
 
   { method: 'get', path: '/connections', summary: 'Akun terhubung', auth: true, status: 200, data: list(s.connectionSchema), errors: ['UNAUTHORIZED'] },
-  { method: 'post', path: '/connections/email/authorize', summary: 'Mulai izin email', auth: true, status: 200, data: s.authorizeSchema, errors: ['UNAUTHORIZED'] },
+  { method: 'post', path: '/connections/email/authorize', summary: 'Mulai izin email', auth: true, status: 200, data: s.authorizeSchema, errors: ['UNAUTHORIZED', 'CONFLICT'] },
   { method: 'delete', path: '/connections/email', summary: 'Putuskan email', auth: true, status: 200, data: s.connectionSchema, errors: ['UNAUTHORIZED'] },
 ];

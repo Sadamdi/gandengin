@@ -4,7 +4,7 @@ Asisten agen AI untuk afiliator yang bekerja dari HP: mencari produk, merancang 
 
 Karya tim `pecut-eyay` untuk Tech League GDGoC IPB 2026/27, cabang Software Development.
 
-> **Status 24 Desember 2026:** kerangka awal. Login, database, dan pencarian program dengan data contoh sudah berjalan. Agent, email, dan naskah masih dijawab server tiruan, dan tiga layar lain masih penanda.
+> **Status 24 Desember 2026:** kerangka awal. Backend sudah berjalan: login, agent, proposal, persetujuan, naskah, dan cek klaim. Pengiriman email masih mode demo, dan tiga layar lain masih penanda.
 
 ## Fitur utama (rencana)
 
@@ -49,6 +49,9 @@ Salin `backend/.env.example` menjadi `backend/.env`.
 | `DATABASE_URL` | kosong | Alamat PostgreSQL. Kalau kosong, login memakai akun tiruan |
 | `DEMO_EMAIL`, `DEMO_PASSWORD` | kosong | Akun yang dibuat `db:seed` |
 | `AI_BASE_URL`, `AI_API_KEYS`, `AI_MODELS` | kosong | Layanan model AI. Kunci dan model boleh lebih dari satu, dipisah koma |
+| `AI_PERSONA_FILE` | kosong | Berkas instruksi agent di luar repo, bentuknya di `backend/persona.example.md` |
+| `PROGRAM_MCP_URL` | kosong | Registri program lewat MCP. Kalau kosong, hanya data contoh |
+| `RUNS_PER_DAY` | `100` | Batas tugas agent per pengguna per hari |
 | `STORAGE_*` | kosong | Penyimpanan berkas |
 
 Variabel khusus server produksi dijelaskan di `backend/.env.example`.
@@ -102,7 +105,7 @@ Cari program dari data contoh:
 curl "http://localhost:4000/api/v1/programs?q=dapur"
 ```
 
-Beri tugas ke agent. Sekarang jawabannya masih tiruan:
+Beri tugas ke agent. Contoh ini memakai token server tiruan:
 
 ```bash
 curl -X POST http://localhost:4000/api/v1/runs \
@@ -124,7 +127,7 @@ Kode berlisensi [MIT](LICENSE). Sumber pihak ketiga dicatat di [ATTRIBUTIONS](do
 ## Dokumen
 
 - [Brainstorming](docs/product/BRAINSTORMING.md) dan [ringkasan produk](docs/product/BRIEF.md)
-- [Arsitektur](docs/ARCHITECTURE.md), [pilihan teknologi](docs/TECH_STACK.md), [database](docs/DATABASE.md), [sambungan MCP](docs/MCP_CONNECTORS.md), [AI lokal](docs/AI_LOKAL.md)
+- [Arsitektur](docs/ARCHITECTURE.md), [rancangan agent](docs/AGENT.md), [pilihan teknologi](docs/TECH_STACK.md), [database](docs/DATABASE.md), [sambungan MCP](docs/MCP_CONNECTORS.md), [AI lokal](docs/AI_LOKAL.md)
 - [Pasang di server](docs/DEPLOY.md)
 - [Kontrak API](docs/API_CONTRACT.md) dan [template fitur](docs/TEMPLATE_FITUR.md)
 - [Brief desain](docs/design/DESIGN_BRIEF.md) dan [referensi UI/UX](docs/design/UI_UX_REFERENCES.md)
