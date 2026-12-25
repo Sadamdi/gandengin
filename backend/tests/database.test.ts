@@ -3,11 +3,10 @@ import { fileURLToPath } from 'node:url';
 import type { Pool } from 'pg';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createApp } from '../src/app';
-import { loadEnv } from '../src/config/env';
 import { migrate } from '../src/db/migrate';
 import { createPool } from '../src/db/pool';
 import { hashPassword } from '../src/lib/password';
+import { createTestApp, testEnv } from './helpers';
 
 const url = process.env.TEST_DATABASE_URL;
 
@@ -17,7 +16,7 @@ describe.skipIf(!url)('database', () => {
   const email = `${id}@example.com`;
   const folder = fileURLToPath(new URL('../db/migrations', import.meta.url));
   let pool: Pool;
-  let app: ReturnType<typeof createApp>;
+  let app: ReturnType<typeof createTestApp>;
 
   beforeAll(async () => {
     pool = createPool(url!);
@@ -28,7 +27,7 @@ describe.skipIf(!url)('database', () => {
       'Uji',
       await hashPassword('sandi-uji'),
     ]);
-    app = createApp(loadEnv({ NODE_ENV: 'test', LOG_LEVEL: 'silent' }), pool);
+    app = createTestApp(testEnv(), { pool });
   }, 60_000);
 
   afterAll(async () => {

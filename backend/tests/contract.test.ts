@@ -2,32 +2,21 @@ import { readFileSync } from 'node:fs';
 import type { Express } from 'express';
 import request from 'supertest';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createApp } from '../src/app';
 import { loadEnv } from '../src/config/env';
 import { endpoints } from '../src/contract/endpoints';
 import { buildOpenApi } from '../src/contract/openapi';
+import { contractCall, createTestApp, testEnv, type ContractCall } from './helpers';
 
 const seen = new Set<string>();
 let app: Express;
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
-  app = createApp(loadEnv({ NODE_ENV: 'test', LOG_LEVEL: 'silent', MOCK_API: 'true' }));
+  app = createTestApp(testEnv({ MOCK_API: 'true' }));
   return () => vi.useRealTimers();
 });
 
-/** Memanggil endpoint lalu memastikan status dan isi jawabannya sesuai kontrak. */
-async function call(method: string, path: string, params: { id?: string; query?: object; body?: object } = {}) {
-  const endpoint = endpoints.find((e) => e.method === method && e.path === path);
-  if (!endpoint) throw new Error(`${method} ${path} tidak ada di kontrak`);
-  const url = `/api/v1${path.replace('{id}', params.id ?? '')}`;
-  let req = request(app)[endpoint.method](url).query(params.query ?? {});
-  if (endpoint.auth) req = req.set('Authorization', 'Bearer token-tiruan');
-  const res = params.body ? await req.send(params.body) : await req;
-  expect(res.status, `${method} ${path}: ${res.text}`).toBe(endpoint.status);
-  seen.add(`${method} ${path}`);
-  return endpoint.data.parse(res.body.data) as never;
-}
+const call: ContractCall = (method, path, params) => contractCall(app, seen, 'token-tiruan', method, path, params);
 
 function fails(method: 'get' | 'post' | 'patch', url: string, body?: object) {
   const req = request(app)[method](`/api/v1${url}`).set('Authorization', 'Bearer token-tiruan');
@@ -141,7 +130,7 @@ describe('kontrak API', () => {
   });
 
   it('server tiruan mati secara bawaan dan ditolak di production', async () => {
-    const plain = createApp(loadEnv({ NODE_ENV: 'test', LOG_LEVEL: 'silent' }));
+    const plain = createTestApp(testEnv());
     expect((await request(plain).get('/api/v1/me')).status).toBe(404);
     expect(() => loadEnv({ NODE_ENV: 'production', MOCK_API: 'true' })).toThrow('MOCK_API');
   });

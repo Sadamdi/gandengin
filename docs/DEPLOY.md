@@ -15,7 +15,7 @@ Kalau ada migrasi baru, jalankan `db:migrate` ke database produksi sebelum memas
 ## Memasang di server baru
 
 1. Buat pengguna sistem `gandengin` dan folder `/opt/gandengin`.
-2. Isi `/opt/gandengin/.env` dari `backend/.env.example`, dengan `NODE_ENV=production`, `MOCK_API=false`, dan `HOST=127.0.0.1`. Beri izin 600.
+2. Isi `/opt/gandengin/.env` dari `backend/.env.example`, dengan `NODE_ENV=production`, `MOCK_API=false`, dan `HOST=127.0.0.1`. Beri izin 600. Salin juga berkas persona ke server dan isi letaknya di `AI_PERSONA_FILE`.
 3. Isi `/opt/gandengin/tunnel.env` dengan `TUNNEL_COMMAND`, yaitu perintah terowongan menuju port server.
 4. Salin `deploy/server/*.service` ke `/etc/systemd/system/`, lalu aktifkan keduanya.
 5. Jalankan `deploy.sh`.

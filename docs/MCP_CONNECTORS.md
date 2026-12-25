@@ -1,10 +1,10 @@
 # Rencana sambungan MCP
 
-Belum ada sambungan yang dibuat. MCP (Model Context Protocol) adalah cara baku agar agent bisa memakai alat dari layanan lain.
+Registri program sudah tersambung. Lainnya masih rencana. MCP (Model Context Protocol) adalah cara baku agar agent bisa memakai alat dari layanan lain.
 
 | Layanan | Untuk | Akses | Catatan |
 |---|---|---|---|
-| Registri program afiliasi | Cari program | Publik tanpa kunci, alamatnya di `PROGRAM_MCP_URL` | Dicoba 24 Desember 2026 dan menjawab. Tool yang relevan: `search_programs`, `get_program`, `list_categories` |
+| Registri program afiliasi | Cari program | Publik tanpa kunci, alamatnya di `PROGRAM_MCP_URL` | Terpasang. Tool yang diizinkan: `search_programs` dan `get_program` |
 | Email | Kirim proposal | OAuth pengguna | Mulai dengan izin kirim saja, tanpa membaca kotak masuk |
 | Kalender | Tenggat konten | OAuth pengguna | Setelah alur utama selesai |
 | [Kinocut](https://github.com/KyaniteLabs/kinocut) | Edit video | Lokal di server, memakai FFmpeg | Lisensi Apache-2.0, belum dicoba |

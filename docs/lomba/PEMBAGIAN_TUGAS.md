@@ -14,11 +14,13 @@ Backend dipegang satu orang, jadi tugas nonkode dibagi ke anggota lain. Frontend
 ## @Sadamdi: backend
 
 - [x] 25 Des: [pilihan teknologi](../TECH_STACK.md) disahkan, login dan database berjalan, server aktif di internet
-- [ ] 26 Des: periksa [kontrak API](../API_CONTRACT.md) dan kode yang dibantu AI sampai bisa menjelaskannya
-- [ ] 28 Des: agent mencari program lewat registri MCP dan menjelaskan pilihannya
-- [ ] 29 Des: agent menyusun proposal dan draf email dari data program
-- [ ] 30 Des: gerbang persetujuan dan pengiriman email berjalan, termasuk mode demo tanpa akun email asli
-- [ ] 1 Jan: agent menyusun naskah dan menandai klaim berisiko
+- [ ] 27 Des: baca [rancangan agent](../AGENT.md) dan kodenya sampai bisa menjelaskan tiap penjaga tanpa membuka catatan
+- [x] 28 Des: agent mencari program lewat registri MCP dan menjelaskan pilihannya
+- [x] 29 Des: agent menyusun proposal dan draf email dari data program
+- [x] 30 Des: gerbang persetujuan dan pengiriman mode demo berjalan
+- [ ] 30 Des: putuskan perlu akun email asli atau cukup mode demo
+- [ ] 30 Des: tambah minimal 10 naskah nyata ke `eval:claims`
+- [x] 1 Jan: agent menyusun naskah dan menandai klaim berisiko
 - [ ] 2 Jan: bantu [AI lokal](../AI_LOKAL.md) kalau alur utama sudah selesai
 - [ ] 4 Jan: tim sudah terdaftar dan Rp79.000 sudah dibayar
 - [ ] 6 Jan siang: kumpulkan semua karya

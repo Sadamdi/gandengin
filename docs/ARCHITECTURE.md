@@ -1,6 +1,6 @@
-# Usulan arsitektur
+# Arsitektur
 
-Yang sudah berjalan: login, database, penyimpanan berkas, dan pencarian program dengan data contoh. Endpoint lain masih dijawab server tiruan. Bagian lain di dokumen ini adalah rencana untuk diputuskan dan dibangun tim.
+Yang sudah berjalan: login, agent dengan tiga tugas, registri program lewat MCP, persetujuan, dan pengiriman mode demo. Cara kerja agent ada di [rancangan agent](AGENT.md). Email asli, video, dan model di HP masih rencana.
 
 ```mermaid
 flowchart LR

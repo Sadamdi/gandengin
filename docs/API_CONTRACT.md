@@ -6,7 +6,7 @@ Sumbernya `backend/src/contract/`. Setelah mengubahnya, jalankan `pnpm contract`
 
 ## Memakai server tiruan
 
-Dengan `MOCK_API=true`, endpoint yang belum dibuat dijawab data tiruan. Tidak ada AI yang dipanggil dan tidak ada email yang dikirim. Datanya hilang saat server dimatikan.
+Dengan `MOCK_API=true` dan tanpa pengaturan AI, tugas agent, proposal, persetujuan, dan naskah dijawab data tiruan. Tidak ada AI yang dipanggil dan tidak ada email yang dikirim. Datanya hilang saat server dimatikan.
 
 Akun tiruan: `demo@example.com` dengan kata sandi `demo`. Kalau `DATABASE_URL` diisi, pakai akun dari `db:seed`.
 
@@ -34,30 +34,30 @@ Daftar selalu berbentuk `{ "items": [] }`. Waktu memakai ISO 8601 UTC. Endpoint 
 
 ## Endpoint
 
-Asli berarti sudah dibuat di backend. Tiruan berarti baru dijawab server tiruan.
+Semua endpoint sudah dibuat. Kalau database, model AI, atau persona belum diisi, `MOCK_API=true` menjawabnya dengan data tiruan.
 
 | Metode | Alamat | Fungsi | Login | Status |
 |---|---|---|---|---|
 | GET | `/health` | Cek server | | Asli |
-| GET | `/programs?q=&category=` | Cari program | | Asli, data contoh |
-| GET | `/programs/{id}` | Detail program | | Asli, data contoh |
+| GET | `/programs?q=&category=` | Cari program | | Asli |
+| GET | `/programs/{id}` | Detail program | | Asli |
 | POST | `/auth/login` | Masuk | | Asli |
 | GET | `/me` | Pengguna yang sedang masuk | Ya | Asli |
-| POST | `/runs` | Beri tugas ke agent | Ya | Tiruan |
-| GET | `/runs` | Riwayat agent | Ya | Tiruan |
-| GET | `/runs/{id}` | Langkah dan hasil agent | Ya | Tiruan |
-| GET | `/proposals` | Daftar proposal | Ya | Tiruan |
-| GET, PATCH | `/proposals/{id}` | Baca dan ubah proposal | Ya | Tiruan |
-| POST | `/proposals/{id}/submit` | Ajukan pengiriman email | Ya | Tiruan |
-| GET | `/approvals?status=` | Daftar persetujuan | Ya | Tiruan |
-| GET | `/approvals/{id}` | Detail persetujuan | Ya | Tiruan |
-| POST | `/approvals/{id}/decision` | Setujui atau tolak | Ya | Tiruan |
-| GET | `/scripts` | Daftar naskah | Ya | Tiruan |
-| GET, PATCH | `/scripts/{id}` | Baca dan ubah naskah | Ya | Tiruan |
-| POST | `/scripts/{id}/check` | Periksa klaim berisiko | Ya | Tiruan |
-| GET | `/connections` | Akun terhubung | Ya | Tiruan |
-| POST | `/connections/email/authorize` | Mulai izin email | Ya | Tiruan |
-| DELETE | `/connections/email` | Putuskan email | Ya | Tiruan |
+| POST | `/runs` | Beri tugas ke agent | Ya | Asli |
+| GET | `/runs` | Riwayat agent | Ya | Asli |
+| GET | `/runs/{id}` | Langkah dan hasil agent | Ya | Asli |
+| GET | `/proposals` | Daftar proposal | Ya | Asli |
+| GET, PATCH | `/proposals/{id}` | Baca dan ubah proposal | Ya | Asli |
+| POST | `/proposals/{id}/submit` | Ajukan pengiriman email | Ya | Asli |
+| GET | `/approvals?status=` | Daftar persetujuan | Ya | Asli |
+| GET | `/approvals/{id}` | Detail persetujuan | Ya | Asli |
+| POST | `/approvals/{id}/decision` | Setujui atau tolak | Ya | Asli |
+| GET | `/scripts` | Daftar naskah | Ya | Asli |
+| GET, PATCH | `/scripts/{id}` | Baca dan ubah naskah | Ya | Asli |
+| POST | `/scripts/{id}/check` | Periksa klaim berisiko | Ya | Asli |
+| GET | `/connections` | Akun terhubung | Ya | Asli |
+| POST | `/connections/email/authorize` | Mulai izin email | Ya | Menjawab `CONFLICT` sampai akun email asli didukung |
+| DELETE | `/connections/email` | Putuskan email | Ya | Asli |
 
 ## Alur agent
 
@@ -81,6 +81,15 @@ Jenis lain:
 ```json
 { "kind": "draft_script", "programId": "contoh-dapur-nusa", "durationSeconds": 30 }
 ```
+
+Yang perlu ditangani aplikasi:
+
+- Langkah bertambah selama tugas berjalan. Jangan menganggap jumlahnya tetap.
+- `recommendations` bisa kosong kalau tidak ada program yang cocok.
+- `failed` membawa `errorMessage` yang siap ditampilkan. Sediakan tombol ulangi.
+- Naskah bisa jadi tetapi pemeriksaannya gagal. Tandanya `checkedAt` bernilai null, jadi tulis "Belum diperiksa", bukan "Aman".
+- `restrictions` di hasil pencarian bisa belum lengkap. Ambil `GET /programs/{id}` untuk layar detail. Kalau tetap kosong, tulis "Syarat tidak tercatat".
+- Tugas ketiga yang berjalan bersamaan dijawab `RATE_LIMITED`.
 
 ## Alur persetujuan
 

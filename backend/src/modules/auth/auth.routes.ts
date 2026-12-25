@@ -1,7 +1,8 @@
 import { Router, type RequestHandler } from 'express';
-import { loginRequestSchema, type User } from '../../contract/schemas';
+import { loginRequestSchema } from '../../contract/schemas';
 import { sendData } from '../../lib/apiResponse';
 import { parse } from '../../lib/parse';
+import { currentUser } from '../../middleware/currentUser';
 import type { AuthService } from './auth.service';
 
 /** Menolak permintaan tanpa sesi. Pengguna yang masuk ada di `res.locals.user`. */
@@ -19,7 +20,7 @@ export function authRoutes(service: AuthService): Router {
     sendData(res, await service.login(email, password, req.ip ?? ''));
   });
   router.get('/me', requireAuth(service), (_req, res) => {
-    sendData(res, res.locals.user as User);
+    sendData(res, currentUser(res));
   });
   return router;
 }

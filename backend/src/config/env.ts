@@ -41,6 +41,14 @@ const envSchema = z
     AI_API_KEYS: list,
     /** Urutan model: yang pertama utama, sisanya cadangan. */
     AI_MODELS: list,
+    /** Berkas instruksi untuk model, di luar repo. Bentuknya ada di persona.example.md. */
+    AI_PERSONA_FILE: z.string().optional(),
+    /** Batas tugas agent per pengguna dalam 24 jam. */
+    RUNS_PER_DAY: z.coerce.number().int().min(1).default(100),
+    /** Alamat server MCP registri program. Kalau kosong, hanya data contoh yang dipakai. */
+    PROGRAM_MCP_URL: z.url().optional(),
+    /** Nama pengirim yang tampil di pratinjau email. */
+    EMAIL_FROM: z.string().default('demo@example.com'),
     STORAGE_ENDPOINT: z.url().optional(),
     STORAGE_REGION: z.string().default('us-east-1'),
     STORAGE_BUCKET: z.string().optional(),
