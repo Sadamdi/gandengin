@@ -124,6 +124,8 @@ class _ScriptPageState extends State<ScriptPage> {
       const SizedBox(height: 14),
       for (final (index, scene) in script.scenes.indexed)
         Padding(
+          // Kartunya tetap sama walau catatan di atasnya hilang.
+          key: ValueKey(scene.id),
           padding: const EdgeInsets.only(bottom: 12),
           child: Appear(
             index: index,
