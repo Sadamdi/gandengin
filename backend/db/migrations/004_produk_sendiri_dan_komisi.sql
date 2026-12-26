@@ -1,3 +1,5 @@
+alter table scripts add column program_category text not null default '';
+
 create table own_programs (
   id text primary key,
   user_id text not null references users (id) on delete cascade,

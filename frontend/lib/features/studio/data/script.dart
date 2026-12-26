@@ -1,4 +1,5 @@
 import '../../../core/json.dart';
+import '../../../core/widgets/art.dart';
 
 enum SceneRole {
   hook('Pembuka'),
@@ -91,6 +92,7 @@ class Script {
   const Script({
     required this.id,
     required this.programName,
+    required this.programCategory,
     required this.durationSeconds,
     required this.scenes,
     required this.findings,
@@ -101,6 +103,7 @@ class Script {
   factory Script.fromJson(Json json) => Script(
     id: json['id']! as String,
     programName: json['programName']! as String,
+    programCategory: json['programCategory'] as String? ?? '',
     durationSeconds: json['durationSeconds']! as int,
     scenes: [
       for (final scene in json['scenes']! as List<Object?>)
@@ -116,6 +119,7 @@ class Script {
 
   final String id;
   final String programName;
+  final String programCategory;
   final int durationSeconds;
   final List<Scene> scenes;
   final List<Finding> findings;
@@ -123,6 +127,20 @@ class Script {
   /// Salah berarti naskah berubah sejak pemeriksaan terakhir.
   final bool isChecked;
   final int version;
+
+  Art get art => Art.forProduct(programCategory, programName);
+
+  /// Perkiraan detik mulai dan selesai satu adegan, dari panjang ucapannya.
+  String timing(Scene scene) {
+    int words(Scene scene) =>
+        scene.narration.trim().split(RegExp(r'\s+')).length;
+    final total = scenes.fold(0, (sum, item) => sum + words(item));
+    final before = scenes
+        .takeWhile((item) => item.id != scene.id)
+        .fold(0, (sum, item) => sum + words(item));
+    int second(int count) => (durationSeconds * count / total).round();
+    return 'Detik ${second(before)} sampai ${second(before + words(scene))}';
+  }
 
   /// Teks untuk ditempel ke aplikasi lain.
   String get plainText => [

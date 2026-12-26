@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-enum TagTone { neutral, good, wait, bad }
+enum TagTone { neutral, good, wait, bad, solid }
 
 /// Label status. Selalu berisi teks, warnanya hanya penguat.
 class Tag extends StatelessWidget {
@@ -20,6 +20,7 @@ class Tag extends StatelessWidget {
       TagTone.good => (c.primarySoft, c.primary),
       TagTone.wait => (c.actionSoft, c.onActionSoft),
       TagTone.bad => (c.dangerSoft, c.danger),
+      TagTone.solid => (c.primary, c.onPrimary),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -82,7 +83,7 @@ class Note extends StatelessWidget {
     final c = context.colors;
     final (background, foreground) = switch (tone) {
       TagTone.neutral => (Colors.transparent, c.muted),
-      TagTone.good => (c.primarySoft, c.ink),
+      TagTone.good || TagTone.solid => (c.primarySoft, c.ink),
       TagTone.wait => (c.actionSoft, c.onActionSoft),
       TagTone.bad => (c.dangerSoft, c.ink),
     };

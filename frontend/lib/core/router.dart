@@ -7,6 +7,8 @@ import '../features/approvals/approvals_page.dart';
 import '../features/auth/login_page.dart';
 import '../features/auth/register_page.dart';
 import '../features/auth/splash_page.dart';
+import '../features/claims/caption_page.dart';
+import '../features/commissions/commissions_page.dart';
 import '../features/discover/discover_page.dart';
 import '../features/discover/data/program.dart';
 import '../features/discover/program_page.dart';
@@ -81,6 +83,7 @@ GoRouter createRouter(
           branch('/cari', const DiscoverPage()),
           branch('/studio', const StudioPage()),
           branch('/persetujuan', const ApprovalsPage()),
+          branch('/komisi', const CommissionsPage()),
         ],
       ),
       page('/tugas/:id', (state) => RunPage(id: id(state))),
@@ -92,6 +95,10 @@ GoRouter createRouter(
       page('/persetujuan/:id', (state) => ApprovalPage(id: id(state))),
       page('/naskah/:id', (state) => ScriptPage(id: id(state))),
       page('/naskah/:id/baca', (state) => PrompterPage(id: id(state))),
+      page(
+        '/cek-caption',
+        (state) => CaptionPage(initialText: state.extra as String?),
+      ),
       page('/riwayat', (_) => const HistoryPage()),
       page('/akun', (_) => const AccountPage()),
     ],

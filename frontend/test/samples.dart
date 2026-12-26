@@ -20,6 +20,43 @@ const program = {
   'signupUrl': null,
 };
 
+const ownProgram = {
+  'id': 'own_1',
+  'source': 'own',
+  'isSample': false,
+  'name': 'Sepatu lari ringan',
+  'category': 'Olahraga',
+  'summary': '',
+  'commission': {'type': 'one-time', 'label': '7,5%', 'percent': 7.5},
+  'cookieDays': null,
+  'verified': false,
+  'restrictions': ['Dilarang pamer hasil', 'Harga sesuai halaman'],
+  'signupUrl': 'https://toko.example/sepatu',
+};
+
+const commissions = <Object>[
+  {
+    'id': 'kms_1',
+    'programName': 'Wajan Dapur Nusa',
+    'amount': 1250000,
+    'deducted': 6250,
+    'status': 'paid',
+    'earnedOn': '2026-12-20',
+    'note': '',
+    'updatedAt': '2026-12-26T03:00:00.000Z',
+  },
+  {
+    'id': 'kms_2',
+    'programName': 'Sepatu lari',
+    'amount': 300000,
+    'deducted': 0,
+    'status': 'held',
+    'earnedOn': '2026-11-12',
+    'note': 'Ditahan karena retur',
+    'updatedAt': '2026-12-26T03:00:00.000Z',
+  },
+];
+
 Map<String, Object?> run({
   String kind = 'find_programs',
   String status = 'succeeded',
@@ -96,6 +133,7 @@ Map<String, Object?> script({bool checked = true, int version = 1}) => {
   'id': 'scr_1',
   'programId': 'contoh-dapur',
   'programName': 'Dapur Nusa',
+  'programCategory': 'Peralatan dapur',
   'durationSeconds': 30,
   'scenes': [
     {

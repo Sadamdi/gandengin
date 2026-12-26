@@ -185,6 +185,8 @@ export const scriptSchema = z.object({
   id,
   programId: id,
   programName: z.string(),
+  /** Kosong untuk naskah yang dibuat sebelum kolom ini ada. */
+  programCategory: z.string(),
   durationSeconds: z.number().int(),
   scenes: z.array(sceneSchema),
   findings: z.array(findingSchema),

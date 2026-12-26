@@ -2,14 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/appear.dart';
+import '../../core/widgets/art.dart';
 import '../../core/widgets/live_query.dart';
 import '../../core/widgets/mascot.dart';
 import '../../core/widgets/pieces.dart';
+import '../../core/widgets/pressable.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/state_view.dart';
 import '../runs/start_run.dart';
 import 'data/program.dart';
+import 'own_program_sheet.dart';
 import 'program_card.dart';
+
+typedef _Shelf = ({List<Program> own, List<Program> found});
 
 /// Dua cara mencari: menyuruh agent, atau menelusuri daftar sendiri.
 class DiscoverPage extends StatefulWidget {
@@ -39,10 +44,16 @@ class _DiscoverPageState extends State<DiscoverPage> {
           child: Text('Cari program', style: context.text.headlineMedium),
         ),
         Expanded(
-          child: LiveQuery<List<Program>>(
+          child: LiveQuery<_Shelf>(
             queryKey: _keyword,
             placeholder: Skeleton.cards(),
-            load: (services) => services.programs.search(_keyword),
+            load: (services) async {
+              final (own, found) = await (
+                services.programs.own(),
+                services.programs.search(_keyword),
+              ).wait;
+              return (own: own, found: found);
+            },
             builder: _buildList,
           ),
         ),
@@ -52,9 +63,10 @@ class _DiscoverPageState extends State<DiscoverPage> {
 
   Widget _buildList(
     BuildContext context,
-    List<Program> programs,
-    LiveQueryState<List<Program>> query,
+    _Shelf shelf,
+    LiveQueryState<_Shelf> query,
   ) {
+    final programs = shelf.found;
     final categories = {for (final program in programs) program.category};
     final shown = [
       for (final program in programs)
@@ -68,10 +80,10 @@ class _DiscoverPageState extends State<DiscoverPage> {
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
         itemCount: shown.length + 1 + (shown.isEmpty ? 1 : 0),
         itemBuilder: (context, index) {
-          if (index == 0) return _header(context, categories);
+          if (index == 0) return _header(context, shelf.own, categories);
           if (shown.isEmpty) {
             return StateView(
-              mood: Mood.confused,
+              art: Art.rak,
               mascotSize: 120,
               title: _keyword.isEmpty
                   ? 'Belum ada program'
@@ -98,11 +110,17 @@ class _DiscoverPageState extends State<DiscoverPage> {
     );
   }
 
-  Widget _header(BuildContext context, Set<String> categories) => Column(
+  Widget _header(
+    BuildContext context,
+    List<Program> own,
+    Set<String> categories,
+  ) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       const _AgentInvite(),
       const SizedBox(height: 14),
+      _OwnShelf(own),
+      const SizedBox(height: 24),
       _KeywordField(initial: _keyword, onSubmitted: _search),
       if (categories.length > 1) ...[
         const SizedBox(height: 12),
@@ -183,6 +201,118 @@ class _AgentInvite extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Produk dari etalase pengguna sendiri, dimulai dengan tempat menambahnya.
+class _OwnShelf extends StatelessWidget {
+  const _OwnShelf(this.programs);
+
+  final List<Program> programs;
+
+  void _add(BuildContext context) =>
+      showSheet<bool>(context, (_) => const OwnProgramSheet());
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    if (programs.isEmpty) {
+      return Semantics(
+        button: true,
+        child: Pressable(
+          onTap: () => _add(context),
+          color: c.primarySoft,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 10, 16, 10),
+            child: Row(
+              children: [
+                const ArtImage(Art.umum, width: 72, height: 72),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Tambah produkmu', style: context.text.titleMedium),
+                      Text(
+                        'Sudah punya etalase? Masukkan barangnya, lalu buat naskahnya.',
+                        style: context.text.bodyMedium,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(Icons.add_rounded, color: c.primary),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text('Produkmu', style: context.text.titleLarge)),
+            TextButton.icon(
+              onPressed: () => _add(context),
+              icon: const Icon(Icons.add_rounded, size: 20),
+              label: const Text('Tambah'),
+            ),
+          ],
+        ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
+            children: [
+              for (final program in programs)
+                SizedBox(
+                  width: 132,
+                  child: Semantics(
+                    container: true,
+                    button: true,
+                    child: Pressable(
+                      onTap: () => openProgram(context, program),
+                      color: Colors.transparent,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SizedBox(
+                            height: 108,
+                            child: ProductStage(
+                              program.art,
+                              radius: 20,
+                              heroTag: programHero(program),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            program.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.text.titleMedium,
+                          ),
+                          Text(
+                            program.percent == null
+                                ? program.category
+                                : 'Komisi ${program.commissionLabel}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.text.bodyMedium,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

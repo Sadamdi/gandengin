@@ -86,3 +86,46 @@ class BusyButtonState extends State<BusyButton> {
     };
   }
 }
+
+/// Tindakan menghapus. Ketukan pertama meminta kepastian, yang kedua menjalankan.
+class DangerTextButton extends StatefulWidget {
+  const DangerTextButton({
+    required this.label,
+    required this.onPressed,
+    super.key,
+  });
+
+  final String label;
+  final Future<void> Function() onPressed;
+
+  @override
+  State<DangerTextButton> createState() => _DangerTextButtonState();
+}
+
+class _DangerTextButtonState extends State<DangerTextButton> {
+  bool _sure = false, _busy = false;
+
+  Future<void> _press() async {
+    if (!_sure) return setState(() => _sure = true);
+    setState(() => _busy = true);
+    try {
+      await widget.onPressed();
+    } catch (error) {
+      if (mounted) showMessage(context, ApiException.describe(error));
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _sure = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    onPressed: _busy ? null : _press,
+    style: TextButton.styleFrom(foregroundColor: context.colors.danger),
+    child: Text(_sure ? 'Ketuk sekali lagi untuk menghapus' : widget.label),
+  );
+}

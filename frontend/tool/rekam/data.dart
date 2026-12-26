@@ -125,6 +125,7 @@ Map<String, Object?> naskah({
   'id': 'scr_1',
   'programId': 'contoh-dapur-nusa',
   'programName': 'Dapur Nusa (contoh)',
+  'programCategory': 'Peralatan dapur',
   'durationSeconds': 30,
   'scenes': [
     {
@@ -171,3 +172,81 @@ Map<String, Object?> naskah({
   'version': 1,
   'updatedAt': '2026-12-26T03:00:00.000Z',
 };
+
+final kulit = _program(
+  'contoh-kulit-teduh',
+  'Kulit Teduh',
+  'Perawatan kulit',
+  'Skincare harian: pelembap dan tabir surya.',
+  15,
+  7,
+  [
+    'Dilarang membuat klaim menyembuhkan',
+    'Dilarang memakai foto sebelum dan sesudah',
+  ],
+);
+
+final semuaProgram = [
+  dapur,
+  saji,
+  kulit,
+  _program(
+    'contoh-rasa-nenek',
+    'Rasa Nenek',
+    'Makanan',
+    'Sambal botol dan keripik rumahan.',
+    10,
+    7,
+    ['Tampilkan kemasan aslinya'],
+  ),
+  _program(
+    'contoh-lemari-lina',
+    'Lemari Lina',
+    'Fesyen',
+    'Topi dan tas kanvas untuk dipakai harian.',
+    14,
+    7,
+    ['Dilarang memakai foto dari toko lain'],
+  ),
+];
+
+/// Produk yang ditambahkan pengguna sendiri.
+const sepatu = {
+  'id': 'own_1',
+  'source': 'own',
+  'isSample': false,
+  'name': 'Sepatu lari ringan',
+  'category': 'Olahraga',
+  'summary': '',
+  'commission': {'type': 'one-time', 'label': '7,5%', 'percent': 7.5},
+  'cookieDays': null,
+  'verified': false,
+  'restrictions': ['Harga harus sesuai halaman produk'],
+  'signupUrl': 'https://example.com/sepatu',
+};
+
+Map<String, Object?> _komisi(
+  int id,
+  String nama,
+  int jumlah,
+  int potongan,
+  String status,
+  String tanggal,
+) => {
+  'id': 'kms_$id',
+  'programName': nama,
+  'amount': jumlah,
+  'deducted': potongan,
+  'status': status,
+  'earnedOn': tanggal,
+  'note': '',
+  'updatedAt': '2026-12-26T03:00:00.000Z',
+};
+
+final komisi = <Object>[
+  _komisi(1, 'Wajan Dapur Nusa', 640000, 3200, 'waiting', '2026-12-22'),
+  _komisi(2, 'Serum Kulit Teduh', 1250000, 6250, 'paid', '2026-12-09'),
+  _komisi(3, 'Sepatu lari ringan', 300000, 0, 'held', '2026-11-27'),
+  _komisi(4, 'Sambal Rasa Nenek', 820000, 0, 'paid', '2026-11-11'),
+  _komisi(5, 'Tas kanvas Lemari Lina', 560000, 0, 'paid', '2026-10-18'),
+];

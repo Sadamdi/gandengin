@@ -118,7 +118,12 @@ export class RunService {
         signal,
       );
       return {
-        value: await scripts.create(user.id, { ...base, durationSeconds, scenes }),
+        value: await scripts.create(user.id, {
+          ...base,
+          programCategory: program.category,
+          durationSeconds,
+          scenes,
+        }),
         summary: `${scenes.length} adegan`,
       };
     });

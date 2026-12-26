@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 import '../features/approvals/data/approval_repository.dart';
+import '../features/claims/claim_repository.dart';
+import '../features/commissions/data/commission_repository.dart';
 import '../features/discover/data/program_repository.dart';
 import '../features/proposals/data/proposal_repository.dart';
 import '../features/runs/data/run_repository.dart';
@@ -9,6 +11,7 @@ import 'api/api_client.dart';
 import 'session/intro_setting.dart';
 import 'session/session.dart';
 import 'session/theme_setting.dart';
+import 'shared_text.dart';
 
 /// Memberi tahu layar yang sedang terbuka bahwa data di server berubah.
 class DataChanges extends ChangeNotifier {
@@ -19,7 +22,9 @@ class DataChanges extends ChangeNotifier {
 class AppServices {
   AppServices({required this.api, TokenStore? tokens})
     : session = tokens == null ? Session(api) : Session(api, tokens),
-      programs = ProgramRepository(api) {
+      claims = ClaimRepository(api) {
+    programs = ProgramRepository(api, changes);
+    commissions = CommissionRepository(api, changes);
     runs = RunRepository(api, changes);
     proposals = ProposalRepository(api, changes);
     approvals = ApprovalRepository(api, changes);
@@ -32,7 +37,11 @@ class AppServices {
   final IntroSetting intro = IntroSetting();
   final DataChanges changes = DataChanges();
 
-  final ProgramRepository programs;
+  final SharedText sharedText = SharedText();
+
+  final ClaimRepository claims;
+  late final ProgramRepository programs;
+  late final CommissionRepository commissions;
   late final RunRepository runs;
   late final ProposalRepository proposals;
   late final ApprovalRepository approvals;
@@ -43,6 +52,7 @@ class AppServices {
     theme.dispose();
     intro.dispose();
     changes.dispose();
+    sharedText.dispose();
     api.close();
   }
 }

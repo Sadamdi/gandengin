@@ -245,7 +245,9 @@ class _RunPageState extends State<RunPage> {
         padding: const EdgeInsets.only(bottom: 14),
         child: Appear(
           index: index,
-          child: ProgramCard(item.program, reason: item.reason),
+          child: index == 0
+              ? TopProgramCard(item.program, reason: item.reason)
+              : ProgramCard(item.program, reason: item.reason),
         ),
       ),
     Card(

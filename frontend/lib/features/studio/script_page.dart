@@ -3,14 +3,15 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/app_scope.dart';
-import '../../core/launch.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/appear.dart';
+import '../../core/widgets/art.dart';
 import '../../core/widgets/busy_button.dart';
 import '../../core/widgets/live_query.dart';
 import '../../core/widgets/motion.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/pieces.dart';
+import '../claims/finding_view.dart';
 import 'data/script.dart';
 import 'studio_page.dart';
 
@@ -80,7 +81,7 @@ class _ScriptPageState extends State<ScriptPage> {
                     child: FilledButton.icon(
                       onPressed: () => context.push('/naskah/$id/baca'),
                       icon: const Icon(Icons.videocam_rounded, size: 20),
-                      label: const Text('Mode baca'),
+                      label: const Text('Rekam'),
                     ),
                   ),
                 ],
@@ -97,6 +98,8 @@ class _ScriptPageState extends State<ScriptPage> {
     children: [
       Row(
         children: [
+          ProductStage(script.art, size: 64),
+          const SizedBox(width: 14),
           Expanded(
             child: Text(script.programName, style: context.text.headlineMedium),
           ),
@@ -152,37 +155,6 @@ class _SceneCard extends StatelessWidget {
     (_) => _SceneEditor(script: script, scene: scene, finding: finding),
   );
 
-  /// Menandai kutipan yang ditemukan di dalam ucapan.
-  TextSpan _narration(BuildContext context, List<Finding> findings) {
-    final c = context.colors;
-    final text = scene.narration;
-    final ranges = [
-      for (final finding in findings)
-        if (text.indexOf(finding.quote) case final start when start >= 0)
-          (start, start + finding.quote.length),
-    ]..sort((a, b) => a.$1.compareTo(b.$1));
-    final spans = <TextSpan>[];
-    var cursor = 0;
-    for (final (start, end) in ranges) {
-      if (start < cursor) continue;
-      spans
-        ..add(TextSpan(text: text.substring(cursor, start)))
-        ..add(
-          TextSpan(
-            text: text.substring(start, end),
-            style: TextStyle(
-              backgroundColor: c.dangerSoft,
-              color: c.danger,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        );
-      cursor = end;
-    }
-    spans.add(TextSpan(text: text.substring(cursor)));
-    return TextSpan(children: spans);
-  }
-
   @override
   Widget build(BuildContext context) {
     final findings = script.findings
@@ -197,9 +169,15 @@ class _SceneCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    '$number. ${scene.role.label}',
-                    style: context.text.titleLarge,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '$number. ${scene.role.label}',
+                        style: context.text.titleLarge,
+                      ),
+                      Text(script.timing(scene), style: context.text.bodySmall),
+                    ],
                   ),
                 ),
                 IconButton(
@@ -218,14 +196,14 @@ class _SceneCard extends StatelessWidget {
                   Text(scene.visual, style: context.text.bodyMedium),
                   const SizedBox(height: 6),
                   Text.rich(
-                    _narration(context, findings),
+                    markFindings(context, scene.narration, findings),
                     style: context.text.bodyLarge,
                   ),
                   _Findings([
                     for (final finding in findings)
                       Appear(
                         index: 1,
-                        child: _FindingBox(
+                        child: FindingBox(
                           finding,
                           onEdit: () => _edit(context, finding),
                         ),
@@ -260,71 +238,6 @@ class _Findings extends StatelessWidget {
       curve: Motion.curve,
       alignment: Alignment.topCenter,
       child: column,
-    );
-  }
-}
-
-class _FindingBox extends StatelessWidget {
-  const _FindingBox(this.finding, {required this.onEdit});
-
-  final Finding finding;
-  final VoidCallback onEdit;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final style = context.text.bodyMedium!.copyWith(color: c.ink);
-    return Container(
-      margin: const EdgeInsets.only(top: 12),
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-      decoration: BoxDecoration(
-        color: c.dangerSoft,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.gavel_rounded, size: 18, color: c.danger),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  '${finding.riskLabel}: ${finding.ruleTitle}',
-                  style: context.text.titleSmall!.copyWith(color: c.danger),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(finding.reason, style: style),
-          const SizedBox(height: 4),
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: 'Saran: ', style: context.text.titleSmall),
-                TextSpan(text: finding.suggestion),
-              ],
-            ),
-            style: style,
-          ),
-          Wrap(
-            children: [
-              TextButton(onPressed: onEdit, child: const Text('Ubah kalimat')),
-              if (finding.ruleUrl case final url?)
-                TextButton(
-                  onPressed: () => openLink(
-                    context,
-                    Uri.parse(url),
-                    'Aturannya tidak bisa dibuka.',
-                  ),
-                  child: const Text('Baca aturannya'),
-                ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

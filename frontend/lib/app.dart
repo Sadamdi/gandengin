@@ -34,6 +34,7 @@ class _GandenginAppState extends State<GandenginApp> {
     _services.session.restore();
     _services.theme.load();
     _services.intro.load();
+    _services.sharedText.listen();
   }
 
   @override

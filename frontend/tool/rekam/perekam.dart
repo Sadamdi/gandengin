@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gandengin/app.dart';
 import 'package:gandengin/core/session/intro_setting.dart';
+import 'package:gandengin/core/widgets/art.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../test/fake_api.dart';
@@ -38,7 +39,7 @@ class Perekam {
     FakeServer server, {
     bool pembuka = false,
   }) async {
-    await _pasangHuruf();
+    await pasangHuruf();
     // Bayangan asli, bukan garis tebal pengganti yang dipakai tes.
     debugDisableShadows = false;
     final folder = Directory('build/rekam/$nama');
@@ -57,10 +58,22 @@ class Perekam {
         child: GandenginApp(services: server.services, animateSplash: pembuka),
       ),
     );
+    await pasangGambar(tester);
     return perekam;
   }
 
-  static Future<void> _pasangHuruf() async {
+  /// Gambar dibaca di luar waktu tiruan tes, jadi harus dimuat lebih dulu.
+  static Future<void> pasangGambar(WidgetTester tester) async {
+    final konteks = tester.element(find.byType(GandenginApp));
+    await tester.runAsync(
+      () => Future.wait([
+        for (final art in Art.values)
+          precacheImage(AssetImage(art.path), konteks),
+      ]),
+    );
+  }
+
+  static Future<void> pasangHuruf() async {
     final daftar =
         jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;
     for (final keluarga in daftar.cast<Map<String, Object?>>()) {
