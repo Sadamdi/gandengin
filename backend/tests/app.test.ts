@@ -6,6 +6,8 @@ import { createTestApp } from './helpers';
 import { loadEnv } from '../src/config/env';
 import { errorHandler } from '../src/middleware/errorHandler';
 import { validateBody } from '../src/middleware/validate';
+import { MockAuthRepository } from '../src/mock/mock.auth';
+import { AuthService } from '../src/modules/auth/auth.service';
 
 const env = loadEnv({ NODE_ENV: 'test', LOG_LEVEL: 'silent', CORS_ORIGINS: 'https://boleh.example' });
 const app = createTestApp(env);
@@ -32,6 +34,16 @@ describe('kerangka API', () => {
     });
   });
 
+  it('membatasi pencarian tanpa login dari satu jaringan', async () => {
+    const limited = createTestApp(env);
+    const statuses: number[] = [];
+    for (let i = 0; i < 121; i++) {
+      statuses.push((await request(limited).get('/api/v1/programs').query({ q: 'dapur' })).status);
+    }
+    expect(statuses.slice(0, 120).every((status) => status === 200)).toBe(true);
+    expect(statuses.at(-1)).toBe(429);
+  });
+
   it('hanya mengizinkan asal web yang terdaftar', async () => {
     const allowed = await request(app).get('/api/v1/health').set('Origin', 'https://boleh.example');
     const denied = await request(app).get('/api/v1/health').set('Origin', 'https://asing.example');
@@ -53,11 +65,34 @@ describe('validateBody', () => {
     expect(res.body).toEqual({ nama: 'Contoh' });
   });
 
+  it('menganggap data yang ditolak database sebagai masukan salah', async () => {
+    const failing = express();
+    failing.get('/', () => {
+      throw Object.assign(new Error('invalid byte sequence'), { code: '22021' });
+    });
+    failing.use(errorHandler);
+    const res = await request(failing).get('/');
+    expect(res.status).toBe(400);
+    expect(res.text).not.toContain('byte');
+  });
+
   it('menyebut field yang salah', async () => {
     const res = await request(probe).post('/').send({ nama: '' });
     expect(res.status).toBe(400);
     expect(res.body.error.details[0].path).toBe('nama');
   });
+});
+
+describe('percobaan masuk', () => {
+  it('menahan satu jaringan yang mencoba banyak email', async () => {
+    const service = new AuthService(new MockAuthRepository());
+    const attempt = (i: number, ip: string) => service.login(`orang${i}@example.com`, 'salah', ip);
+    for (let i = 0; i < 50; i++) {
+      await expect(attempt(i, '10.0.0.1')).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+    }
+    await expect(attempt(50, '10.0.0.1')).rejects.toMatchObject({ code: 'RATE_LIMITED' });
+    await expect(attempt(50, '10.0.0.2')).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+  }, 20_000);
 });
 
 describe('loadEnv', () => {

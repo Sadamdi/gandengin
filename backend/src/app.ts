@@ -8,6 +8,7 @@ import type { Env } from './config/env';
 import type { Ai } from './lib/ai';
 import { McpClient } from './lib/mcpClient';
 import { errorHandler, notFound } from './middleware/errorHandler';
+import { limitByIp } from './middleware/limitByIp';
 import { MockAuthRepository } from './mock/mock.auth';
 import { mockRoutes } from './mock/mock.routes';
 import { MockStore } from './mock/mock.store';
@@ -62,7 +63,7 @@ export function createApp(env: Env, { logger, pool, agent }: Services) {
   const programSource = createProgramSource(env, logger);
   const programs = new ProgramService(programSource);
   app.use('/api/v1/health', healthRoutes);
-  app.use('/api/v1/programs', programRoutes(programs));
+  app.use('/api/v1/programs', limitByIp(120, 1), programRoutes(programs));
 
   const accounts = pool
     ? new PostgresAuthRepository(pool)
@@ -119,6 +120,9 @@ function userRoutes(
     logger,
   });
 
+  // Batas per akun saja bisa dilewati dengan membuat banyak akun coba.
+  router.use('/runs', limitByIp(60, 60, ['POST']));
+  router.use(['/claims/check', '/scripts/:id/check'], limitByIp(120, 60, ['POST']));
   router.use('/runs', runRoutes(runs, runService));
   router.use('/proposals', proposalRoutes(proposals, approvals));
   router.use('/approvals', approvalRoutes(approvals));

@@ -11,6 +11,10 @@ function isBadBody(err: unknown): boolean {
   return typeof err.status === 'number' && err.status >= 400 && err.status < 500;
 }
 
+/** Kelas 22 di PostgreSQL: isinya tidak bisa disimpan, misalnya teks yang memuat karakter NUL. */
+const isBadData = (err: unknown) =>
+  err instanceof Error && 'code' in err && /^22\w{3}$/.test(String(err.code));
+
 export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
   if (res.headersSent) {
     next(err);
@@ -21,7 +25,7 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
     return;
   }
   // body-parser reports malformed or oversized input as an error with a 4xx status.
-  if (isBadBody(err)) {
+  if (isBadBody(err) || isBadData(err)) {
     sendError(res, 400, 'VALIDATION', 'Isi permintaan tidak dapat dibaca.');
     return;
   }
