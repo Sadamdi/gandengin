@@ -91,16 +91,18 @@ void main() {
     'GET /runs/run_1' => cari(4),
     'GET /runs/run_2' => cari(2),
     'GET /scripts' => {
-      'items': [naskah(diperiksa: true)],
+      'items': [terjadwal],
     },
-    'GET /scripts/scr_1' => naskah(diperiksa: true),
+    'GET /scripts/scr_1' => terjadwal,
     'GET /scripts/scr_2' => naskah(diperiksa: true, dibetulkan: true),
     'GET /approvals' => {
       'items': [persetujuan('pending'), persetujuan('approved')],
     },
     'GET /approvals?status=pending' => {'items': <Object>[]},
     'GET /approvals/apv_1' => persetujuan('pending'),
-    'GET /commissions' => {'items': komisi},
+    'GET /commissions' => {
+      'items': [...ditahan, ...komisi],
+    },
     _ => {'items': <Object>[]},
   };
 
@@ -131,6 +133,18 @@ void main() {
       }.entries) {
         unawaited(konteks.push(alamat));
         await potret(tester, tema, nama);
+        konteks.pop();
+        await diam(tester);
+      }
+      unawaited(konteks.push('/naskah/scr_1'));
+      await diam(tester);
+      await tester.drag(find.byType(ListView), const Offset(0, -3000));
+      await potret(tester, tema, '16-caption-jadwal');
+      konteks.pop();
+      await diam(tester);
+      for (final (nomor, id) in ['kms_banding', 'kms_ditahan'].indexed) {
+        unawaited(konteks.push('/komisi/$id/banding'));
+        await potret(tester, tema, '${17 + nomor}-banding');
         konteks.pop();
         await diam(tester);
       }
