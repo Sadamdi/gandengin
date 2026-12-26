@@ -112,8 +112,8 @@ class Recorder extends ChangeNotifier with WidgetsBindingObserver {
     final path = file.path.endsWith('.mp4') ? file.path : '${file.path}.mp4';
     try {
       if (path != file.path) await File(file.path).rename(path);
-      if (!await Gal.hasAccess(toAlbum: true)) {
-        await Gal.requestAccess(toAlbum: true);
+      if (!await Gal.hasPermission(toAlbum: true)) {
+        await Gal.requestPermission(toAlbum: true);
       }
       await Gal.putVideo(path, album: album);
     } on GalException {
