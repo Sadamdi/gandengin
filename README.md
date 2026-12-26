@@ -1,24 +1,26 @@
 # Gandengin
 
-Asisten agen AI untuk afiliator yang bekerja dari HP: mencari produk, merancang proposal, mengirim email setelah disetujui, dan menyiapkan konten.
+Asisten agen AI untuk afiliator yang bekerja dari HP: mencari produk, menulis naskah dan proposal, memeriksa kalimat berisiko, dan mencatat komisi.
 
 Karya tim `pecut-eyay` untuk Tech League GDGoC IPB 2026/27, cabang Software Development.
 
-> **Versi 0.3.0, 26 Desember 2026.** Alur dari mencari program sampai menyetujui email dan menyiapkan naskah sudah berjalan di aplikasi. Pengiriman email dari server masih simulasi.
+> **Versi 0.4.0, 26 Desember 2026.** Alur dari mencari produk sampai merekam video dan mencatat komisi sudah berjalan di aplikasi. Pengiriman email dari server masih simulasi.
 
-![Alur proposal sampai terkirim](design/render/Alur%203.png)
+![Beranda, hasil pencarian, halaman program, studio, dan komisi](design/render/Aplikasi.png)
 
 ## Fitur utama
 
-1. **Cari program.** Agent mencari program afiliasi, menampilkan langkah dan alat yang dipakai, lalu menjelaskan alasannya.
-2. **Proposal.** Agent menulis draf dari data program. Pengguna mengubahnya.
-3. **Persetujuan.** Email tidak keluar sebelum pengguna menggeser kait. Kalau isinya berubah, izinnya batal.
-4. **Studio.** Naskah video per adegan, dengan tanda pada kalimat yang berisiko melanggar aturan.
-5. **Mode baca.** Naskah berjalan di layar selama merekam, sesuai lama videonya.
+1. **Cari produk.** Agent mencari program afiliasi, menampilkan langkah dan alat yang dipakai, lalu menjelaskan alasannya. Produk dari etalase sendiri juga bisa dimasukkan.
+2. **Proposal dan izin.** Agent menulis draf dari data program. Email tidak keluar sebelum pengguna menggeser kait. Kalau isinya berubah, izinnya batal.
+3. **Naskah dan cek klaim.** Naskah video per adegan, dengan tanda pada kalimat yang berisiko melanggar aturan. Caption dari aplikasi lain bisa diperiksa juga.
+4. **Rekam.** Naskah bergulir di atas gambar kamera sesuai lama videonya. Hasilnya masuk ke galeri HP.
+5. **Komisi.** Catatan yang cair, menunggu, ditahan, dan terpotong, dengan grafik per bulan.
 
 Rinciannya ada di [ringkasan produk](docs/product/BRIEF.md).
 
 ## Memasang di HP
+
+Lihat dulu di [halaman produk](https://gandengin.vercel.app), atau langsung:
 
 1. Unduh APK terbaru dari [GitHub Releases](https://github.com/Sadamdi/gandengin/releases/latest). Pilih `arm64` untuk hampir semua HP, atau `arm32` untuk HP lama.
 2. Buka berkasnya dan izinkan pemasangan dari peramban.

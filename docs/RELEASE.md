@@ -26,7 +26,7 @@ Perintah pertama hanya membangun dan memeriksa. Pasang hasilnya di `build/rilis/
 
 ## Mencoba APK di emulator CI
 
-Proses `Uji APK` memasang APK yang sama persis di dua emulator, memperbaruinya dari versi lama, lalu menjalankan alur lengkap dari perkenalan sampai mode baca. Berkasnya diambil dari rilis draf:
+Proses `Uji APK` memasang APK yang sama persis di dua emulator, memperbaruinya dari versi lama, lalu menjalankan alur lengkap dari perkenalan sampai merekam video, mencatat komisi, dan menambah produk. Berkasnya diambil dari rilis draf:
 
 ```powershell
 gh release create uji-<versi> --draft --title "Uji <versi>" build\rilis\gandengin-<versi>-arm32.apk build\rilis\gandengin-<versi>-arm64.apk build\rilis\SHA256SUMS.txt
