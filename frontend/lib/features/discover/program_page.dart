@@ -117,10 +117,7 @@ class _Details extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-        Text(
-          program.restrictions.isEmpty ? 'Syarat' : 'Yang dilarang',
-          style: text.titleLarge,
-        ),
+        Text('Aturan program', style: text.titleLarge),
         const SizedBox(height: 4),
         if (program.restrictions.isEmpty)
           Text(
@@ -136,7 +133,11 @@ class _Details extends StatelessWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Icon(Icons.block_rounded, size: 20, color: c.danger),
+                    child: Icon(
+                      Icons.gavel_rounded,
+                      size: 20,
+                      color: c.primary,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(child: Text(rule, style: text.bodyLarge)),
@@ -144,10 +145,12 @@ class _Details extends StatelessWidget {
               ),
             ),
         const SizedBox(height: 16),
-        Note(
-          program.verified ? 'Sudah diverifikasi oleh registri program.' : 'Belum diverifikasi. Cek lagi syaratnya di halaman resmi sebelum mendaftar.',
-          icon: program.verified ? Icons.verified_rounded : null,
-        ),
+        Note(switch (program) {
+          Program(isSample: true) => 'Program ini fiktif. Pakai untuk mencoba alurnya dari awal sampai akhir.',
+          Program(verified: true) =>
+            'Sudah diverifikasi oleh registri program.',
+          _ => 'Belum diverifikasi. Cek lagi syaratnya di halaman resmi sebelum mendaftar.',
+        }, icon: program.verified ? Icons.verified_rounded : null),
         if (program.signupUrl case final url?) ...[
           const SizedBox(height: 8),
           Align(

@@ -44,5 +44,5 @@ class Program {
 
   String get restrictionLabel => restrictions.isEmpty
       ? 'Syarat tidak tercatat'
-      : '${restrictions.length} larangan';
+      : '${restrictions.length} aturan';
 }

@@ -33,8 +33,6 @@ class _RunPageState extends State<RunPage> {
   Run? _run;
   Object? _error;
 
-  /// Benar kalau halaman ini dibuka saat tugas masih berjalan.
-  bool _watched = false;
   bool _reconnecting = false;
 
   @override
@@ -60,9 +58,8 @@ class _RunPageState extends State<RunPage> {
         _reconnecting = false;
       });
       if (run.isRunning) {
-        _watched = true;
         _timer = Timer(_interval, _poll);
-      } else if (_watched) {
+      } else {
         _services.changes.announce();
         _openDocument(run);
       }

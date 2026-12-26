@@ -28,7 +28,7 @@ class ScriptPage extends StatelessWidget {
       context,
       script.findings.isEmpty
           ? 'Selesai diperiksa. Tidak ada temuan.'
-          : '${script.findings.length} kalimat perlu dilihat.',
+          : '${script.findings.length} temuan perlu dilihat.',
     );
   }
 

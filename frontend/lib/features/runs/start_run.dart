@@ -110,7 +110,7 @@ class _SearchTaskState extends State<SearchTask> {
               for (final niche in suggestedNiches)
                 ActionChip(
                   label: Text(niche),
-                  onPressed: _busy ? null : () => _start(niche),
+                  onPressed: _busy ? null : () => _start(niche.toLowerCase()),
                 ),
             ],
           ),

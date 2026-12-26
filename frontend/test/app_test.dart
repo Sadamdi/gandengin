@@ -177,6 +177,31 @@ void main() {
     expect(find.text('Contoh'), findsOneWidget);
   });
 
+  testWidgets(
+    'tugas yang selesai sebelum sempat dipantau tetap membuka hasilnya',
+    (tester) async {
+      await open(
+        tester,
+        server({
+          'POST /runs': (_) =>
+              samples.run(kind: 'draft_script', status: 'running'),
+          'GET /runs/run_1': (_) => samples.run(
+            kind: 'draft_script',
+            result: {'kind': 'draft_script', 'scriptId': 'scr_1'},
+          ),
+          'GET /scripts/scr_1': (_) => samples.script(),
+        }),
+      );
+      await openTab(tester, 'Cari');
+      await tapText(tester, 'Dapur Nusa');
+      await tapText(tester, 'Buat naskah video');
+      await tapText(tester, 'Tulis naskah');
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.text('Risiko tinggi: Klaim berlebihan'), findsOneWidget);
+    },
+  );
+
   testWidgets('proposal harus punya penerima sebelum diajukan', (tester) async {
     Map<String, Object?>? saved;
     final fake = await open(
@@ -313,7 +338,7 @@ void main() {
       }),
     );
     await openTab(tester, 'Studio');
-    await tapText(tester, '1 kalimat perlu dilihat');
+    await tapText(tester, '1 temuan perlu dilihat');
     expect(find.text('Risiko tinggi: Klaim berlebihan'), findsOneWidget);
 
     await tapText(tester, 'Ubah kalimat');
