@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../api/api_client.dart';
 import '../app_scope.dart';
 import 'motion.dart';
+import 'pieces.dart';
 import 'state_view.dart';
 
 /// Memuat data, lalu memuat ulang tanpa berkedip setiap kali data berubah.
@@ -106,12 +107,38 @@ class LiveQueryState<T> extends State<LiveQuery<T>> {
   }
 }
 
+/// Pesan singkat di bawah layar. Naik di atas [BottomActions] kalau ada, supaya
+/// tombolnya tetap bisa ditekan. Isi [leaving] kalau halamannya akan ditutup.
 void showMessage(
   BuildContext context,
   String message, {
   SnackBarAction? action,
+  bool leaving = false,
 }) {
+  final lift = leaving ? 0.0 : _actionsHeight(context);
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message), action: action));
+    ..showSnackBar(
+      SnackBar(
+        content: Text(message),
+        action: action,
+        margin: EdgeInsets.fromLTRB(16, 0, 16, 10 + lift),
+      ),
+    );
+}
+
+double _actionsHeight(BuildContext context) {
+  var height = 0.0;
+  void visit(Element element) {
+    if (height > 0) return;
+    if (element.widget is BottomActions) {
+      height = (element.renderObject! as RenderBox).size.height;
+    } else {
+      element.visitChildElements(visit);
+    }
+  }
+
+  ModalRoute.of(context)?.subtreeContext?.visitChildElements(visit);
+  // Tepi aman sudah dihitung Scaffold.
+  return height == 0 ? 0 : height - MediaQuery.viewPaddingOf(context).bottom;
 }

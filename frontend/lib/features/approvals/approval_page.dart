@@ -83,7 +83,11 @@ class _ApprovalPageState extends State<ApprovalPage> {
       (_) => _RejectSheet(approval),
     );
     if (!mounted || rejected != true) return;
-    showMessage(context, 'Email ditolak. Proposalnya tetap tersimpan.');
+    showMessage(
+      context,
+      'Email ditolak. Proposalnya tetap tersimpan.',
+      leaving: true,
+    );
     context.canPop() ? context.pop() : context.go('/persetujuan');
   }
 

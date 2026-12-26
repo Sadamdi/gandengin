@@ -359,6 +359,25 @@ void main() {
     expect(find.text('Pas 30 detik'), findsOneWidget);
   });
 
+  testWidgets('pesan singkat tidak menutupi tombol di bawah', (tester) async {
+    await open(
+      tester,
+      server({
+        'GET /scripts/scr_1': (_) => samples.script(),
+        'POST /scripts/scr_1/check': (_) => samples.script(),
+      }),
+    );
+    tester.view
+      ..padding = const FakeViewPadding(bottom: 48)
+      ..viewPadding = const FakeViewPadding(bottom: 48);
+    unawaited(tester.element(find.byType(NavigationBar)).push('/naskah/scr_1'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Periksa lagi');
+    expect(find.text('1 temuan perlu dilihat.'), findsOneWidget);
+    await tapText(tester, 'Mode baca');
+    expect(find.byTooltip('Jalankan naskah'), findsOneWidget);
+  });
+
   testWidgets('perkenalan tampil sekali dan geserannya bisa dicoba', (
     tester,
   ) async {
