@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import type { Pool } from 'pg';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { Approval, Proposal, Run, Script } from '../src/contract/schemas';
+import type { Approval, Commission, Program, Proposal, Run, Script } from '../src/contract/schemas';
 import { endpoints } from '../src/contract/endpoints';
 import { migrate } from '../src/db/migrate';
 import { createPool } from '../src/db/pool';
@@ -141,7 +141,39 @@ describe.skipIf(!url)('alur asli dengan database', () => {
     const checked: Script = await call('post', '/scripts/{id}/check', { id });
     expect(checked.checkedAt).not.toBeNull();
 
-    for (const path of ['/runs', '/proposals', '/scripts', '/connections']) await call('get', path);
+    const product: Program = await call('post', '/my-programs', {
+      body: { name: 'Sepatu etalaseku', category: 'Olahraga', commissionPercent: 7.5, restrictions: ['Dilarang pamer hasil'] },
+    });
+    await call('patch', '/my-programs/{id}', {
+      id: product.id,
+      body: { name: 'Sepatu lari', category: 'Olahraga', commissionPercent: null, restrictions: ['Dilarang pamer hasil'] },
+    });
+    const renamed: Program = await call('get', '/my-programs/{id}', { id: product.id });
+    expect(renamed).toMatchObject({ name: 'Sepatu lari', source: 'own', commission: { percent: null } });
+    // Aturan yang ditulis sendiri ikut dinilai, dan teks bebas tidak disimpan.
+    current = scriptedAi([
+      [
+        'report_findings',
+        {
+          review: rulesFor(renamed).map(({ id: ruleId }) => ({ ruleId, violated: false })),
+          findings: [],
+        },
+      ],
+    ]);
+    const caption: { findings: object[] } = await call('post', '/claims/check', {
+      body: { text: 'Dijamin turun 5 kilo', programId: product.id },
+    });
+    expect(caption.findings).toHaveLength(1);
+    await call('delete', '/my-programs/{id}', { id: product.id });
+    expect((await call('get', '/my-programs') as { items: object[] }).items).toEqual([]);
+
+    const entry = { programName: 'Dapur Nusa', amount: 120_000, status: 'waiting', earnedOn: '2026-12-31' };
+    const commission: Commission = await call('post', '/commissions', { body: entry });
+    expect(commission).toMatchObject({ ...entry, deducted: 0, note: '' });
+    await call('patch', '/commissions/{id}', { id: commission.id, body: { ...entry, deducted: 600 } });
+    await call('delete', '/commissions/{id}', { id: commission.id });
+
+    for (const path of ['/runs', '/proposals', '/scripts', '/commissions', '/connections']) await call('get', path);
     await call('delete', '/connections/email');
     const untested = endpoints
       .filter((e) => e.auth)
@@ -180,6 +212,24 @@ describe.skipIf(!url)('alur asli dengan database', () => {
     expect((await other(`/approvals/${approval.id}`)).status).toBe(404);
     expect((await decide(approval, tokens[1])).status).toBe(404);
     expect((await other('/runs')).body.data.items).toEqual([]);
+
+    const product: Program = await call('post', '/my-programs', {
+      body: { name: 'Rahasia', category: 'Buku', commissionPercent: 5 },
+    });
+    const commission: Commission = await call('post', '/commissions', {
+      body: { programName: 'Rahasia', amount: 1000, status: 'paid', earnedOn: '2026-12-01' },
+    });
+    expect((await other(`/my-programs/${product.id}`)).status).toBe(404);
+    const steal = await request(app)
+      .post('/api/v1/runs')
+      .set('Authorization', `Bearer ${tokens[1]}`)
+      .send({ kind: 'draft_script', programId: product.id, durationSeconds: 30 });
+    expect(steal.status).toBe(404);
+    const remove = await request(app)
+      .delete(`/api/v1/commissions/${commission.id}`)
+      .set('Authorization', `Bearer ${tokens[1]}`);
+    expect(remove.status).toBe(404);
+    expect((await other('/commissions')).body.data.items).toEqual([]);
   }, 30_000);
 
   it('mencatat tugas yang gagal dan membatasi tugas', async () => {

@@ -1,8 +1,12 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type {
   Approval,
+  ClaimCheckRequest,
+  Commission,
+  CommissionRequest,
   Connection,
   DecisionRequest,
+  OwnProgramRequest,
   Program,
   Proposal,
   ProposalUpdate,
@@ -13,6 +17,7 @@ import type {
   ScriptUpdate,
 } from '../contract/schemas';
 import { AppError } from '../lib/errors';
+import { ownProgram } from '../modules/programs/ownPrograms.repository';
 import { runTitle } from '../modules/runs/runTitle';
 
 const STEP_MS = 1500;
@@ -53,6 +58,8 @@ export class MockStore {
   private readonly proposals = new Map<string, Proposal>();
   private readonly approvals = new Map<string, Approval>();
   private readonly scripts = new Map<string, Script>();
+  private readonly ownPrograms = new Map<string, Program>();
+  private readonly commissions = new Map<string, Commission>();
   connection: Connection = disconnected();
 
   constructor(
@@ -63,7 +70,7 @@ export class MockStore {
   startRun(input: RunRequest): Run {
     const finish = this.plan(input);
     const program =
-      input.kind === 'find_programs' ? undefined : this.programs.find(({ id }) => id === input.programId);
+      input.kind === 'find_programs' ? undefined : this.findProgram(input.programId);
     const run: Run = {
       id: newId('run'),
       title: runTitle(input, program?.name),
@@ -207,27 +214,52 @@ export class MockStore {
   /** Hanya mengenali "gratis ongkir", cukup untuk menguji tampilan hasil pemeriksaan. */
   checkScript(id: string): Script {
     const current = this.getScript(id);
-    const findings = current.scenes.flatMap((scene) => {
-      const quote = /gratis ongkir/i.exec(scene.narration)?.[0];
-      if (!quote) return [];
-      return {
-        id: `fnd_${scene.id}`,
-        sceneId: scene.id,
-        quote,
-        risk: 'high' as const,
-        reason: 'Contoh temuan: janji ini dilarang di syarat program tiruan.',
-        suggestion: 'Hapus janji tersebut.',
-        rule: { title: 'Syarat program tiruan', url: null },
-      };
-    });
+    const findings = current.scenes.flatMap((scene) => exampleFindings(scene.id, scene.narration));
     const next = { ...current, findings, checkedAt: now() };
     this.scripts.set(id, next);
     return next;
   }
 
+  checkText({ text }: ClaimCheckRequest) {
+    return { findings: exampleFindings('teks', text) };
+  }
+
+  listOwnPrograms = () => [...this.ownPrograms.values()].reverse();
+  getOwnProgram = (id: string) => need(this.ownPrograms, id, 'Produk');
+
+  saveOwnProgram(input: OwnProgramRequest, id = newId('own')): Program {
+    const program = ownProgram(id, input);
+    this.ownPrograms.set(id, program);
+    return program;
+  }
+
+  hideOwnProgram(id: string) {
+    this.getOwnProgram(id);
+    this.ownPrograms.delete(id);
+  }
+
+  listCommissions = () =>
+    [...this.commissions.values()].sort((a, b) => b.earnedOn.localeCompare(a.earnedOn));
+  getCommission = (id: string) => need(this.commissions, id, 'Catatan komisi');
+
+  saveCommission(input: CommissionRequest, id = newId('kms')): Commission {
+    const commission = { ...input, id, updatedAt: now() };
+    this.commissions.set(id, commission);
+    return commission;
+  }
+
+  removeCommission(id: string) {
+    this.getCommission(id);
+    this.commissions.delete(id);
+  }
+
   disconnect(): Connection {
     this.connection = disconnected();
     return this.connection;
+  }
+
+  private findProgram(id: string): Program | undefined {
+    return this.programs.find((program) => program.id === id) ?? this.ownPrograms.get(id);
   }
 
   private supersede(proposalId: string) {
@@ -247,7 +279,7 @@ export class MockStore {
       return () => ({ kind: 'find_programs', recommendations });
     }
 
-    const program = this.programs.find(({ id }) => id === input.programId);
+    const program = this.findProgram(input.programId);
     if (!program) throw new AppError('NOT_FOUND', 'Program tidak ditemukan.');
     const base = { programId: program.id, programName: program.name, version: 1 };
 
@@ -287,6 +319,22 @@ export class MockStore {
       return { kind: 'draft_script', scriptId: script.id };
     };
   }
+}
+
+function exampleFindings(sceneId: string, text: string): Script['findings'] {
+  const quote = /gratis ongkir/i.exec(text)?.[0];
+  if (!quote) return [];
+  return [
+    {
+      id: `fnd_${sceneId}`,
+      sceneId,
+      quote,
+      risk: 'high',
+      reason: 'Contoh temuan: janji ini dilarang di syarat program tiruan.',
+      suggestion: 'Hapus janji tersebut.',
+      rule: { title: 'Syarat program tiruan', url: null },
+    },
+  ];
 }
 
 function disconnected(): Connection {

@@ -34,14 +34,14 @@ export class RunService {
 
   /** Tugas dikerjakan di belakang. Aplikasi melihat kemajuannya lewat GET /runs/{id}. */
   async start(user: User, input: RunRequest): Promise<Run> {
-    const id = await this.deps.runs.create(user.id, await this.describe(input), input);
+    const id = await this.deps.runs.create(user.id, await this.describe(user, input), input);
     void this.execute(user, id, input);
     return this.deps.runs.get(user.id, id);
   }
 
-  private async describe(input: RunRequest): Promise<string> {
+  private async describe(user: User, input: RunRequest): Promise<string> {
     if (input.kind === 'find_programs') return runTitle(input);
-    return runTitle(input, (await this.deps.programs.get(input.programId)).name);
+    return runTitle(input, (await this.deps.programs.getFor(user.id, input.programId)).name);
   }
 
   private async execute(user: User, id: string, input: RunRequest): Promise<void> {
@@ -90,7 +90,7 @@ export class RunService {
     }
 
     const program = await step('Membaca detail program', 'get_program', async () => {
-      const value = await programs.get(input.programId);
+      const value = await programs.getFor(user.id, input.programId);
       return { value, summary: value.name };
     });
     const base = { programId: program.id, programName: program.name };

@@ -1,7 +1,10 @@
 import { Router } from 'express';
 import {
   approvalQuerySchema,
+  claimCheckRequestSchema,
+  commissionRequestSchema,
   decisionRequestSchema,
+  ownProgramRequestSchema,
   proposalUpdateSchema,
   runRequestSchema,
   scriptUpdateSchema,
@@ -40,6 +43,37 @@ export function mockRoutes(store: MockStore): Router {
     sendData(res, store.updateScript(req.params.id, parse(scriptUpdateSchema, req.body))),
   );
   r.post('/scripts/:id/check', (req, res) => sendData(res, store.checkScript(req.params.id)));
+
+  r.post('/claims/check', (req, res) =>
+    sendData(res, store.checkText(parse(claimCheckRequestSchema, req.body))),
+  );
+
+  r.get('/my-programs', (_req, res) => sendData(res, { items: store.listOwnPrograms() }));
+  r.post('/my-programs', (req, res) =>
+    sendData(res, store.saveOwnProgram(parse(ownProgramRequestSchema, req.body)), 201),
+  );
+  r.get('/my-programs/:id', (req, res) => sendData(res, store.getOwnProgram(req.params.id)));
+  r.patch('/my-programs/:id', (req, res) => {
+    const { id } = store.getOwnProgram(req.params.id);
+    sendData(res, store.saveOwnProgram(parse(ownProgramRequestSchema, req.body), id));
+  });
+  r.delete('/my-programs/:id', (req, res) => {
+    store.hideOwnProgram(req.params.id);
+    sendData(res, {});
+  });
+
+  r.get('/commissions', (_req, res) => sendData(res, { items: store.listCommissions() }));
+  r.post('/commissions', (req, res) =>
+    sendData(res, store.saveCommission(parse(commissionRequestSchema, req.body)), 201),
+  );
+  r.patch('/commissions/:id', (req, res) => {
+    const { id } = store.getCommission(req.params.id);
+    sendData(res, store.saveCommission(parse(commissionRequestSchema, req.body), id));
+  });
+  r.delete('/commissions/:id', (req, res) => {
+    store.removeCommission(req.params.id);
+    sendData(res, {});
+  });
 
   r.get('/connections', (_req, res) => sendData(res, { items: [store.connection] }));
   r.post('/connections/email/authorize', (_req, res) =>

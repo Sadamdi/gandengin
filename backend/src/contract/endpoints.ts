@@ -29,6 +29,12 @@ export const endpoints: Endpoint[] = [
   { method: 'get', path: '/programs', summary: 'Cari program afiliasi', auth: false, status: 200, query: s.programQuerySchema, data: list(s.programSchema), errors: ['VALIDATION'] },
   { method: 'get', path: '/programs/{id}', summary: 'Detail program', auth: false, status: 200, data: s.programSchema, errors: ['NOT_FOUND'] },
 
+  { method: 'get', path: '/my-programs', summary: 'Produk yang ditambahkan sendiri, terbaru dulu', auth: true, status: 200, data: list(s.programSchema), errors: ['UNAUTHORIZED'] },
+  { method: 'post', path: '/my-programs', summary: 'Tambah produk sendiri', auth: true, status: 201, body: s.ownProgramRequestSchema, data: s.programSchema, errors: ['VALIDATION', 'UNAUTHORIZED', 'CONFLICT'] },
+  { method: 'get', path: '/my-programs/{id}', summary: 'Detail produk sendiri', auth: true, status: 200, data: s.programSchema, errors: own },
+  { method: 'patch', path: '/my-programs/{id}', summary: 'Ganti isi produk sendiri', auth: true, status: 200, body: s.ownProgramRequestSchema, data: s.programSchema, errors: ['VALIDATION', ...own] },
+  { method: 'delete', path: '/my-programs/{id}', summary: 'Sembunyikan produk sendiri', auth: true, status: 200, data: z.object({}), errors: own },
+
   { method: 'post', path: '/runs', summary: 'Beri tugas ke agent', auth: true, status: 202, body: s.runRequestSchema, data: s.runSchema, errors: ['VALIDATION', 'UNAUTHORIZED', 'NOT_FOUND', 'RATE_LIMITED'] },
   { method: 'get', path: '/runs', summary: 'Riwayat agent, terbaru dulu', auth: true, status: 200, data: list(s.runSchema), errors: ['UNAUTHORIZED'] },
   { method: 'get', path: '/runs/{id}', summary: 'Langkah dan hasil agent', auth: true, status: 200, data: s.runSchema, errors: own },
@@ -46,6 +52,13 @@ export const endpoints: Endpoint[] = [
   { method: 'get', path: '/scripts/{id}', summary: 'Detail naskah', auth: true, status: 200, data: s.scriptSchema, errors: own },
   { method: 'patch', path: '/scripts/{id}', summary: 'Ubah naskah', auth: true, status: 200, body: s.scriptUpdateSchema, data: s.scriptSchema, errors: ['VALIDATION', ...own, 'CONFLICT'] },
   { method: 'post', path: '/scripts/{id}/check', summary: 'Periksa klaim berisiko', auth: true, status: 200, data: s.scriptSchema, errors: [...own, 'CONFLICT', 'RATE_LIMITED'] },
+
+  { method: 'post', path: '/claims/check', summary: 'Periksa caption atau kalimat bebas', auth: true, status: 200, body: s.claimCheckRequestSchema, data: s.claimCheckSchema, errors: ['VALIDATION', ...own, 'RATE_LIMITED'] },
+
+  { method: 'get', path: '/commissions', summary: 'Catatan komisi, tanggal terbaru dulu', auth: true, status: 200, data: list(s.commissionSchema), errors: ['UNAUTHORIZED'] },
+  { method: 'post', path: '/commissions', summary: 'Catat komisi', auth: true, status: 201, body: s.commissionRequestSchema, data: s.commissionSchema, errors: ['VALIDATION', 'UNAUTHORIZED', 'CONFLICT'] },
+  { method: 'patch', path: '/commissions/{id}', summary: 'Ganti isi catatan komisi', auth: true, status: 200, body: s.commissionRequestSchema, data: s.commissionSchema, errors: ['VALIDATION', ...own] },
+  { method: 'delete', path: '/commissions/{id}', summary: 'Hapus catatan komisi', auth: true, status: 200, data: z.object({}), errors: own },
 
   { method: 'get', path: '/connections', summary: 'Akun terhubung', auth: true, status: 200, data: list(s.connectionSchema), errors: ['UNAUTHORIZED'] },
   { method: 'post', path: '/connections/email/authorize', summary: 'Mulai izin email', auth: true, status: 200, data: s.authorizeSchema, errors: ['UNAUTHORIZED', 'CONFLICT'] },

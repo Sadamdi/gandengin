@@ -46,6 +46,8 @@ Semua endpoint sudah dibuat. Kalau database, model AI, atau persona belum diisi,
 | POST | `/auth/guest` | Buat akun coba yang dihapus setelah 7 hari | | Asli |
 | POST | `/auth/logout` | Keluar dan matikan sesi ini | Ya | Asli |
 | GET | `/me` | Pengguna yang sedang masuk | Ya | Asli |
+| GET, POST | `/my-programs` | Lihat dan tambah produk sendiri | Ya | Asli |
+| GET, PATCH, DELETE | `/my-programs/{id}` | Baca, ganti, dan sembunyikan produk sendiri | Ya | Asli |
 | POST | `/runs` | Beri tugas ke agent | Ya | Asli |
 | GET | `/runs` | Riwayat agent | Ya | Asli |
 | GET | `/runs/{id}` | Langkah dan hasil agent | Ya | Asli |
@@ -58,6 +60,9 @@ Semua endpoint sudah dibuat. Kalau database, model AI, atau persona belum diisi,
 | GET | `/scripts` | Daftar naskah | Ya | Asli |
 | GET, PATCH | `/scripts/{id}` | Baca dan ubah naskah | Ya | Asli |
 | POST | `/scripts/{id}/check` | Periksa klaim berisiko | Ya | Asli |
+| POST | `/claims/check` | Periksa caption atau kalimat bebas | Ya | Asli |
+| GET, POST | `/commissions` | Lihat dan tambah catatan komisi | Ya | Asli |
+| PATCH, DELETE | `/commissions/{id}` | Ganti dan hapus catatan komisi | Ya | Asli |
 | GET | `/connections` | Akun terhubung | Ya | Asli |
 | POST | `/connections/email/authorize` | Mulai izin email | Ya | Menjawab `CONFLICT` sampai akun email asli didukung |
 | DELETE | `/connections/email` | Putuskan email | Ya | Asli |
@@ -93,6 +98,20 @@ Yang perlu ditangani aplikasi:
 - Naskah bisa jadi tetapi pemeriksaannya gagal. Tandanya `checkedAt` bernilai null, jadi tulis "Belum diperiksa", bukan "Aman".
 - `restrictions` di hasil pencarian bisa belum lengkap. Ambil `GET /programs/{id}` untuk layar detail. Kalau tetap kosong, tulis "Syarat tidak tercatat".
 - Tugas ketiga yang berjalan bersamaan dijawab `RATE_LIMITED`.
+
+## Produk sendiri
+
+Produk dari `/my-programs` berbentuk sama dengan program biasa, dengan `source` bernilai `own` dan `id` berawalan `own_`. `programId`-nya bisa dipakai di `/runs` dan `/claims/check`. Produk ini hanya terlihat oleh pemiliknya, jadi `GET /programs/{id}` menjawab 404.
+
+PATCH mengganti seluruh isi. DELETE hanya menyembunyikan dari daftar, supaya naskah lamanya tetap bisa diperiksa.
+
+## Cek caption
+
+`POST /claims/check` memeriksa teks sampai 2.000 huruf tanpa menyimpannya. Isi `programId` kalau aturan produknya ikut dinilai. Batasnya digabung dengan pemeriksaan naskah.
+
+## Catatan komisi
+
+`amount` dan `deducted` dalam rupiah bulat. `deducted` ditulis pengguna dari potongan yang benar-benar terjadi. Server tidak menghitung pajak.
 
 ## Alur persetujuan
 

@@ -33,7 +33,7 @@ export type User = z.infer<typeof userSchema>;
 
 export const programSchema = z.object({
   id,
-  source: z.enum(['registry', 'sample']),
+  source: z.enum(['registry', 'sample', 'own']),
   /** Wajib ditampilkan sebagai label "Contoh" di aplikasi. */
   isSample: z.boolean(),
   name: z.string(),
@@ -53,6 +53,17 @@ export const programSchema = z.object({
 export const programQuerySchema = z.object({
   q: z.string().trim().max(80).optional(),
   category: z.string().trim().max(80).optional(),
+});
+
+/** Produk yang ditulis pengguna sendiri, misalnya dari etalase yang sudah ia punya. */
+export const ownProgramRequestSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  category: z.string().trim().min(2).max(80),
+  summary: z.string().trim().max(400).default(''),
+  commissionPercent: z.number().min(0).max(100).nullable(),
+  /** Aturan dari pemilik produk. Naskah dan caption diperiksa terhadap ini. */
+  restrictions: z.array(z.string().trim().min(3).max(300)).max(10).default([]),
+  productUrl: z.url({ protocol: /^https?$/ }).max(500).nullable().default(null),
 });
 
 // Pekerjaan agent
@@ -187,6 +198,44 @@ export const scriptUpdateSchema = z.object({
   scenes: z.array(sceneSchema).min(1).max(12),
 });
 
+// Cek kalimat bebas, misalnya caption. Teksnya tidak disimpan.
+
+export const claimCheckRequestSchema = z.object({
+  text: z.string().trim().min(3).max(2000),
+  /** Diisi supaya syarat program itu ikut diperiksa. */
+  programId: id.optional(),
+});
+export const claimCheckSchema = z.object({ findings: z.array(findingSchema) });
+
+// Catatan komisi
+
+const rupiah = z.number().int().min(0).max(100_000_000_000);
+export const commissionSchema = z.object({
+  id,
+  programName: z.string(),
+  /** Komisi sebelum dipotong, dalam rupiah. */
+  amount: rupiah,
+  /** Potongan yang benar-benar terjadi, ditulis pengguna. Tidak pernah ditebak server. */
+  deducted: rupiah,
+  status: z.enum(['waiting', 'paid', 'held']),
+  earnedOn: z.iso.date(),
+  note: z.string(),
+  updatedAt: time,
+});
+export const commissionRequestSchema = z
+  .object({
+    programName: z.string().trim().min(2).max(120),
+    amount: rupiah.min(1),
+    deducted: rupiah.default(0),
+    status: commissionSchema.shape.status,
+    earnedOn: z.iso.date(),
+    note: z.string().trim().max(200).default(''),
+  })
+  .refine(({ amount, deducted }) => deducted <= amount, {
+    path: ['deducted'],
+    message: 'Potongan tidak boleh lebih besar dari komisinya.',
+  });
+
 // Akun terhubung
 
 export const connectionSchema = z.object({
@@ -201,6 +250,10 @@ export const authorizeSchema = z.object({ authorizeUrl: z.url() });
 export type RegisterRequest = z.infer<typeof registerRequestSchema>;
 export type Program = z.infer<typeof programSchema>;
 export type ProgramQuery = z.infer<typeof programQuerySchema>;
+export type OwnProgramRequest = z.infer<typeof ownProgramRequestSchema>;
+export type ClaimCheckRequest = z.infer<typeof claimCheckRequestSchema>;
+export type Commission = z.infer<typeof commissionSchema>;
+export type CommissionRequest = z.infer<typeof commissionRequestSchema>;
 export type RunRequest = z.infer<typeof runRequestSchema>;
 export type Run = z.infer<typeof runSchema>;
 export type RunResult = z.infer<typeof runResultSchema>;

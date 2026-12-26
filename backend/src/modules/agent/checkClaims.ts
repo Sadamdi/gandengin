@@ -11,7 +11,7 @@ const ATTEMPTS = 3;
 /** Menggabungkan pola tetap dan pembacaan model. Melempar galat kalau model tidak bisa dipakai. */
 export async function checkClaims(
   { ai, persona }: { ai: Ai; persona: string },
-  { scenes, program }: { scenes: Scene[]; program: Program },
+  { scenes, program }: { scenes: Scene[]; program: Program | null },
   signal: AbortSignal,
 ): Promise<Finding[]> {
   const rules = rulesFor(program);
@@ -67,7 +67,7 @@ export async function checkClaims(
     task: {
       texts: scenes.flatMap(({ id, narration, visual }) => [
         { sceneId: id, kind: 'narration', text: narration },
-        { sceneId: id, kind: 'visual', text: visual },
+        ...(visual ? [{ sceneId: id, kind: 'visual', text: visual }] : []),
       ]),
       rules: rules.map(({ id, meaning }) => ({ id, meaning })),
     },
