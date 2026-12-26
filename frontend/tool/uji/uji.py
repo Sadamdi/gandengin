@@ -257,7 +257,8 @@ def main() -> None:
     ketuk("Perawatan kulit")
     lihat("lembar-produk")
     ketuk("Simpan produk", gulir=True)
-    ketuk("Serum wajah malam")
+    # Judul dan jenis hanya digabung di kartunya, bukan di formulir yang sedang menutup.
+    ketuk("Serum wajah malam\nPerawatan kulit")
     cari("Buat naskah video")
     time.sleep(1)
     lihat("produk-sendiri")
