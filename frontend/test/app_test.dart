@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gandengin/app.dart';
 import 'package:gandengin/core/session/intro_setting.dart';
@@ -53,7 +54,25 @@ Future<FakeServer> open(
   return fake;
 }
 
+/// Menggulir sampai [text] terlihat. Isi daftar yang jauh belum dibuat.
+Future<void> reveal(WidgetTester tester, String text) async {
+  if (find.text(text).evaluate().isNotEmpty) return;
+  await tester.scrollUntilVisible(
+    find.text(text),
+    200,
+    scrollable: find
+        .byWidgetPredicate(
+          (widget) =>
+              widget is Scrollable &&
+              widget.axisDirection == AxisDirection.down,
+        )
+        .first,
+  );
+  await tester.pumpAndSettle();
+}
+
 Future<void> tapText(WidgetTester tester, String text) async {
+  await reveal(tester, text);
   await tester.ensureVisible(find.text(text).first);
   await tester.tap(find.text(text).first);
   await tester.pumpAndSettle();
@@ -413,6 +432,17 @@ void main() {
   testWidgets('mode baca menghitung mundur dan bisa dibatalkan', (
     tester,
   ) async {
+    const camera = MethodChannel('plugins.flutter.io/camera');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      camera,
+      (_) async => <Object>[],
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        camera,
+        null,
+      ),
+    );
     await open(tester, server({'GET /scripts/scr_1': (_) => samples.script()}));
     final context = tester.element(find.byType(NavigationBar));
     unawaited(context.push('/naskah/scr_1/baca'));
@@ -507,9 +537,11 @@ void main() {
     });
 
     await tapText(tester, 'Sepatu lari ringan');
-    expect(find.text('Dilarang pamer hasil'), findsOneWidget);
     // 7,5 persen dari sepuluh barang seharga seratus ribu.
+    await reveal(tester, 'Rp75.000');
     expect(find.text('Rp75.000'), findsOneWidget);
+    await reveal(tester, 'Dilarang pamer hasil');
+    expect(find.text('Dilarang pamer hasil'), findsOneWidget);
     await tapText(tester, 'Buat naskah video');
     await tapText(tester, 'Tulis naskah');
     expect(task, containsPair('programId', 'own_1'));
@@ -613,13 +645,24 @@ void main() {
   testWidgets('kamera yang tidak ada dijelaskan, naskah tetap bisa dibaca', (
     tester,
   ) async {
+    const camera = MethodChannel('plugins.flutter.io/camera');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      camera,
+      (_) async => <Object>[],
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        camera,
+        null,
+      ),
+    );
     await open(tester, server({'GET /scripts/scr_1': (_) => samples.script()}));
     final context = tester.element(find.byType(NavigationBar));
     unawaited(context.push('/naskah/scr_1/baca'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Nyalakan kamera'));
     await tester.pumpAndSettle();
-    expect(find.text('Kamera tidak bisa dibuka.'), findsOneWidget);
+    expect(find.text('Tidak ada kamera di HP ini.'), findsOneWidget);
     expect(find.byTooltip('Jalankan naskah'), findsOneWidget);
   });
 

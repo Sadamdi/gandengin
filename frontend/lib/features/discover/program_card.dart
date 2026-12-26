@@ -22,6 +22,12 @@ class ProgramCard extends StatelessWidget {
   /// Alasan agent memilih program ini.
   final String? reason;
 
+  /// Layar sempit atau huruf besar: komisinya pindah ke bawah.
+  static bool _crowded(BuildContext context) =>
+      MediaQuery.sizeOf(context).width /
+          MediaQuery.textScalerOf(context).scale(1) <
+      310;
+
   @override
   Widget build(BuildContext context) => Semantics(
     container: true,
@@ -42,11 +48,23 @@ class ProgramCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 14),
                 Expanded(child: _Name(program)),
-                const SizedBox(width: 10),
-                _Commission(program),
-                const SizedBox(width: 6),
+                if (!_crowded(context)) ...[
+                  const SizedBox(width: 10),
+                  _Commission(program),
+                  const SizedBox(width: 6),
+                ],
               ],
             ),
+            if (_crowded(context))
+              Padding(
+                padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
+                child: Text(
+                  'Komisi ${program.commissionLabel}',
+                  style: context.text.titleMedium!.copyWith(
+                    color: context.colors.primary,
+                  ),
+                ),
+              ),
             if (reason case final reason?)
               Padding(
                 padding: const EdgeInsets.fromLTRB(6, 12, 6, 6),

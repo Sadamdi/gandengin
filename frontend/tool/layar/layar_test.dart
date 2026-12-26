@@ -17,6 +17,11 @@ import '../rekam/perekam.dart';
 void main() {
   final batas = GlobalKey();
 
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await Perekam.pasangHuruf();
+  });
+
   Future<void> buka(
     WidgetTester tester,
     Brightness tema,
@@ -25,7 +30,6 @@ void main() {
     bool kenal = true,
   }) async {
     ingat(perkenalan: kenal);
-    await Perekam.pasangHuruf();
     debugDisableShadows = false;
     tester.view
       ..devicePixelRatio = 2
