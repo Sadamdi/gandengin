@@ -138,7 +138,7 @@ class _ScriptPageState extends State<ScriptPage> {
           ),
         ),
       const SizedBox(height: 12),
-      Text('Saat mengunggah', style: context.text.headlineSmall),
+      Text('Saat mengunggah', style: context.text.headlineMedium),
       const SizedBox(height: 10),
       CaptionCard(script),
       const SizedBox(height: 12),
