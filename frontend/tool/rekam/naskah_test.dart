@@ -52,7 +52,7 @@ void main() => testWidgets('naskah', (tester) async {
   await p.rekam(0.3);
   await p.ketuk(find.text('Simpan adegan'));
   await p.rekam(1.2);
-  await p.ketuk(find.text('Mode baca'));
+  await p.ketuk(find.text('Rekam'));
   await p.rekam(1);
   await p.ketuk(find.byTooltip('Jalankan naskah'));
   await p.rekam(7);
