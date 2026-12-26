@@ -376,6 +376,7 @@ void main() {
     expect(find.text('1 temuan perlu dilihat.'), findsOneWidget);
     await tapText(tester, 'Mode baca');
     expect(find.byTooltip('Jalankan naskah'), findsOneWidget);
+    expect(find.text('1 temuan perlu dilihat.'), findsNothing);
   });
 
   testWidgets('perkenalan tampil sekali dan geserannya bisa dicoba', (

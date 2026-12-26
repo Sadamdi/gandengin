@@ -67,6 +67,10 @@ class _PrompterState extends State<_Prompter> with TickerProviderStateMixin {
   void initState() {
     super.initState();
     _keepAwake(true);
+    // Pesan dari halaman sebelumnya jangan menutupi naskah.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ScaffoldMessenger.of(context).clearSnackBars();
+    });
     _scroll.addListener(() => setState(() {}));
   }
 

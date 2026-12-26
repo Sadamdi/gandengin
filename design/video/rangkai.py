@@ -27,7 +27,7 @@ import poster  # noqa: E402
 
 LAJU = 30
 PEKERJA = 3
-FORMAT = {"tegak": (1080, 1920, 26.5), "lebar": (1920, 1080, 26.5), "poster": (1080, 1350, 8.0)}
+FORMAT = {"tegak": (1080, 1920, 28.0), "lebar": (1920, 1080, 28.0), "poster": (1080, 1350, 6.5)}
 
 
 def rekaman(nama: str, titik: list, gelap: list | None = None) -> dict:
@@ -36,7 +36,7 @@ def rekaman(nama: str, titik: list, gelap: list | None = None) -> dict:
 
 
 # [detik film, nomor bingkai rekaman]. Bagian yang menunggu dipercepat.
-KUNCI = 15.4
+KUNCI, AKHIR = 15.4, 24.4
 KLIP = json.loads((SINI / "potongan.json").read_text())
 
 
@@ -45,8 +45,9 @@ def data() -> dict:
     return {
         "rekaman": "../../frontend/build/rekam",
         "kunci": KUNCI,
+        "akhir": AKHIR,
         "klip": [rekaman(**k) for k in KLIP],
-        "poster": [[0, 118], [1.0, 118], [2.4, 170], [4.6, 245], [8.0, 245]],
+        "poster": [[0, 118], [1.0, 118], [2.4, 174], [4.4, 244], [6.5, 244]],
         "posterLompat": 2.5,
         # Dua busur terakhir logo: cincin yang lewat di depan kait.
         "silang": "/>".join(silang[-3:]),
@@ -94,7 +95,13 @@ def main() -> None:
         perintah = ["ffmpeg", "-y", "-v", "error", "-framerate", str(LAJU), "-i", str(folder / "%04d.jpg")]
         if nama != "poster":
             suara = folder.parent / "musik.wav"
-            musik.buat(suara, lama, KUNCI, pindah=[4.5, 11.5, 17.0, 22.9], letup=[6.6, 7.2, 7.8, 8.3, 20.4, 20.9, 21.4])
+            musik.buat(
+                suara,
+                lama,
+                kunci=[2.4 + 0.66, KUNCI, AKHIR + 0.2 + 0.66],
+                pindah=[4.5, 11.5, 17.0, AKHIR],
+                letup=[6.6, 7.2, 7.8, 8.3, 22.3, 22.8, 23.3],
+            )
             perintah += ["-i", str(suara), "-c:a", "aac", "-b:a", "192k"]
         perintah += ["-c:v", "libx264", "-crf", "19", "-preset", "medium", "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
         subprocess.run([*perintah, "-shortest", str(HASIL / f"gandengin-{nama}.mp4")], check=True)

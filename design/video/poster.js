@@ -1,4 +1,4 @@
-// Poster delapan detik yang bisa diulang: persetujuan digeser, Kait melompat.
+// Poster enam setengah detik yang bisa diulang: persetujuan digeser, Kait melompat.
 const klip = DATA.klip.find((k) => k.nama === 'setuju');
 const layar = document.querySelector('.hp img'), kait = document.querySelector('.kait');
 const jari = document.createElement('div');
@@ -18,12 +18,12 @@ window.gambar = async (t) => {
   layar.src = alamat(f);
   // Setengah detik terakhir memudar ke bingkai pertama supaya sambungannya halus.
   lama.src = alamat(TITIK[0][1]);
-  lama.style.opacity = Math.max(0, (t - 7.5) / 0.5);
+  lama.style.opacity = Math.max(0, (t - 6) / 0.5);
   await Promise.all([layar.decode(), lama.decode()]);
   const s = klip.sentuh.find(([n]) => n === f);
   jari.style.display = s ? '' : 'none';
   if (s) Object.assign(jari.style, { left: `${(s[1] / 390) * 100}%`, top: `${(s[2] / 844) * 100}%` });
   const x = (t - DATA.posterLompat) / 0.8;
   const tinggi = x > 0 && x < 1 ? Math.sin(x * Math.PI) * 26 : 0;
-  kait.style.transform = `translateY(${-tinggi}px) rotate(${3 * Math.sin((t * Math.PI) / 2)}deg)`;
+  kait.style.transform = `translateY(${-tinggi}px) rotate(${3 * Math.sin((t * 4 * Math.PI) / 6.5)}deg)`;
 };

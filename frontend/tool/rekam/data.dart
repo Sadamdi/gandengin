@@ -116,7 +116,12 @@ Map<String, Object?> persetujuan(String status) => {
   'decidedAt': status == 'pending' ? null : '2026-12-26T03:01:00.000Z',
 };
 
-Map<String, Object?> naskah({required bool diperiksa}) => {
+const kalimatBaru = 'Wajan ini kupakai tiap hari buat masak di kos.';
+
+Map<String, Object?> naskah({
+  required bool diperiksa,
+  bool dibetulkan = false,
+}) => {
   'id': 'scr_1',
   'programId': 'contoh-dapur-nusa',
   'programName': 'Dapur Nusa (contoh)',
@@ -126,7 +131,9 @@ Map<String, Object?> naskah({required bool diperiksa}) => {
       'id': 'scene_1',
       'role': 'hook',
       'visual': 'Wajan di atas kompor kos.',
-      'narration': 'Wajan ini dijamin awet selamanya, beli sekarang.',
+      'narration': dibetulkan
+          ? kalimatBaru
+          : 'Wajan ini dijamin awet selamanya, beli sekarang.',
     },
     {
       'id': 'scene_2',
