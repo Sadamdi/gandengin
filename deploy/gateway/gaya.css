@@ -134,7 +134,7 @@ footer{background:var(--papan);color:var(--krem);padding:var(--ruang) 0 36px;ove
   .pembuka .kata{padding:44px 0 28px}
   .panggung{width:min(100%,520px);justify-self:center;margin:0}
   .kait{left:-2%}
-  .matahari{left:0;top:-7%}
+  .matahari{left:-1%;top:-2%}
   .meja{grid-template-columns:minmax(0,1fr)}
   .meja img{width:180px;justify-self:start;order:-1}
   .belah .lebar{gap:36px}
