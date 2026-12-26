@@ -35,6 +35,6 @@ cd frontend; flutter test tool/rekam; cd ..
 python design/video/rangkai.py
 ```
 
-Perlu `ffmpeg` dan `pip install playwright segno numpy`. Musiknya dibuat oleh `musik.py`, jadi tidak memakai rekaman orang lain.
+Tanpa memasang apa pun, jalankan "Film promo" di tab Actions lalu unduh hasilnya dari sana. Di komputer sendiri perlu `ffmpeg` dan `pip install playwright segno numpy`. Musiknya dibuat oleh `musik.py`, jadi tidak memakai rekaman orang lain.
 
 Semua nama, brand, dan email di layar fiktif.

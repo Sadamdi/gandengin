@@ -105,7 +105,8 @@ function logo(t) {
   // Badan logo tidak tepat di tengah kotaknya, jadi digeser setengah unit.
   Object.assign(el.style, { width: `${besar}px`, left: `${x - besar * 0.48}px`, top: `${y - besar / 2}px`, transform: `scale(${1 - pergi}) rotate(${-40 * pergi}deg)` });
   const cincin = keluar(jepit(p / 0.5)), kait = lentur(jepit((p - 0.35) / 0.65));
-  $('cincin').setAttribute('stroke-dashoffset', 1 - cincin);
+  // Begitu utuh, cincin digambar tanpa putus supaya sambungannya tidak terlihat.
+  $('cincin').setAttribute('stroke-dasharray', cincin < 1 ? `${cincin} 1` : 'none');
   $('kait').setAttribute('transform', `translate(0 ${-90 * (1 - kait)})`);
   $('kait').style.opacity = p > 0.35 ? 1 : 0;
   $('celah').setAttribute('stroke', HIJAU);
