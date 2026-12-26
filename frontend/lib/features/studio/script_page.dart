@@ -85,6 +85,16 @@ class _ScriptPageState extends State<ScriptPage> {
                   ),
                 ],
               ),
+              const SizedBox(height: 10),
+              BusyButton(
+                label: 'Render video',
+                icon: Icons.movie_creation_rounded,
+                look: ButtonLook.soft,
+                onPressed: () async {
+                  final video = await AppScope.of(context).videos.render(id);
+                  if (context.mounted) context.push('/video/${video.id}');
+                },
+              ),
             ],
           ),
         ],

@@ -39,6 +39,7 @@ Semua endpoint sudah dibuat. Kalau database, model AI, atau persona belum diisi,
 | Metode | Alamat | Fungsi | Login | Status |
 |---|---|---|---|---|
 | GET | `/health` | Cek server | | Asli |
+| GET | `/health/ready` | Cek database dan kesiapan server | | Asli |
 | GET | `/programs?q=&category=` | Cari program | | Asli |
 | GET | `/programs/{id}` | Detail program | | Asli |
 | POST | `/auth/login` | Masuk | | Asli |
@@ -59,8 +60,17 @@ Semua endpoint sudah dibuat. Kalau database, model AI, atau persona belum diisi,
 | GET, PATCH | `/scripts/{id}` | Baca dan ubah naskah | Ya | Asli |
 | POST | `/scripts/{id}/check` | Periksa klaim berisiko | Ya | Asli |
 | GET | `/connections` | Akun terhubung | Ya | Asli |
-| POST | `/connections/email/authorize` | Mulai izin email | Ya | Menjawab `CONFLICT` sampai akun email asli didukung |
+| POST | `/connections/email/authorize` | Mulai izin email | Ya | URL authorization Gmail atau Google Workspace |
 | DELETE | `/connections/email` | Putuskan email | Ya | Asli |
+
+| POST | `/videos/render` | Mulai render video | Ya | Pekerjaan asynchronous |
+| GET | `/videos/{id}` | Status render video | Ya | Asli |
+| POST | `/videos/{id}/cancel` | Batalkan render video | Ya | Asli |
+| GET | `/videos/{id}/signed-url` | Ambil alamat video sementara | Ya | Signed URL kedaluwarsa |
+
+Callback OAuth Gmail berada di `GET /connections/email/callback`. Google memanggil endpoint ini tanpa bearer token. Server memvalidasi state sekali pakai, menyimpan token terenkripsi, lalu mengarahkan pengguna ke `APP_OAUTH_REDIRECT_URI`.
+
+`POST /videos/render` menerima header opsional `Idempotency-Key`. Gunakan nilai yang sama saat mengulangi permintaan render supaya server mengembalikan job yang sama.
 
 ## Alur agent
 

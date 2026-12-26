@@ -13,11 +13,13 @@ import '../features/discover/program_page.dart';
 import '../features/home/home_page.dart';
 import '../features/intro/intro_page.dart';
 import '../features/proposals/proposal_page.dart';
+import '../features/proposals/proposals_page.dart';
 import '../features/runs/history_page.dart';
 import '../features/runs/run_page.dart';
 import '../features/studio/prompter_page.dart';
 import '../features/studio/script_page.dart';
 import '../features/studio/studio_page.dart';
+import '../features/studio/video_page.dart';
 import 'session/intro_setting.dart';
 import 'session/session.dart';
 import 'widgets/app_shell.dart';
@@ -89,9 +91,11 @@ GoRouter createRouter(
         (state) => ProgramPage(id: id(state), known: state.extra as Program?),
       ),
       page('/proposal/:id', (state) => ProposalPage(id: id(state))),
+      page('/proposal', (_) => const ProposalsPage()),
       page('/persetujuan/:id', (state) => ApprovalPage(id: id(state))),
       page('/naskah/:id', (state) => ScriptPage(id: id(state))),
       page('/naskah/:id/baca', (state) => PrompterPage(id: id(state))),
+      page('/video/:id', (state) => VideoPage(id: id(state))),
       page('/riwayat', (_) => const HistoryPage()),
       page('/akun', (_) => const AccountPage()),
     ],

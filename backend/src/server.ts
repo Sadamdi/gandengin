@@ -5,7 +5,6 @@ import { AiClient } from './lib/ai';
 import { createLogger } from './lib/logger';
 import { publishAddress } from './lib/publishAddress';
 import { loadPersona } from './modules/agent/persona';
-import { RunRepository } from './modules/runs/runs.repository';
 
 const env = loadEnv();
 const logger = createLogger(env);
@@ -16,12 +15,6 @@ const agent = env.AI_PERSONA_FILE
 if (!pool || !agent) {
   logger.warn('Agent asli mati. Isi DATABASE_URL, AI_*, dan AI_PERSONA_FILE untuk menyalakannya.');
 }
-if (pool && agent) {
-  new RunRepository(pool, env).failInterrupted().catch((err: unknown) => {
-    logger.error({ err }, 'Tugas lama tidak bisa ditutup');
-  });
-}
-
 const server = createApp(env, { logger, pool, agent }).listen(env.PORT, env.HOST);
 const stopPublishing =
   env.TUNNEL_STATUS_URL && pool ? publishAddress(env.TUNNEL_STATUS_URL, pool, logger) : undefined;

@@ -24,6 +24,8 @@ Responder server([
       'items': [samples.program],
     },
     'GET /programs/contoh-dapur' => samples.program,
+    'GET /connections' => {'items': <Object>[]},
+    'GET /health' => {'status': 'ok', 'service': 'api'},
     _ when route.startsWith('GET /') => {'items': <Object>[]},
     _ => <String, Object?>{},
   };

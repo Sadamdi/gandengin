@@ -11,6 +11,7 @@ import type {
   RunResult,
   Script,
   ScriptUpdate,
+  Video,
 } from '../contract/schemas';
 import { AppError } from '../lib/errors';
 import { runTitle } from '../modules/runs/runTitle';
@@ -53,6 +54,7 @@ export class MockStore {
   private readonly proposals = new Map<string, Proposal>();
   private readonly approvals = new Map<string, Approval>();
   private readonly scripts = new Map<string, Script>();
+  private readonly videos = new Map<string, Video>();
   connection: Connection = disconnected();
 
   constructor(
@@ -228,6 +230,36 @@ export class MockStore {
   disconnect(): Connection {
     this.connection = disconnected();
     return this.connection;
+  }
+
+  renderVideo(scriptId: string): Video {
+    const script = this.getScript(scriptId);
+    const id = newId('vid');
+    const createdAt = now();
+    const video: Video = {
+      id,
+      scriptId: script.id,
+      status: 'succeeded',
+      progress: 100,
+      signedUrl: null,
+      errorMessage: null,
+      createdAt,
+      finishedAt: createdAt,
+    };
+    this.videos.set(id, video);
+    return video;
+  }
+
+  getVideo(id: string): Video {
+    return need(this.videos, id, 'Render video');
+  }
+
+  cancelVideo(id: string): Video {
+    const current = this.getVideo(id);
+    if (current.status === 'succeeded') return current;
+    const next = { ...current, status: 'cancelled' as const, finishedAt: now() };
+    this.videos.set(id, next);
+    return next;
   }
 
   private supersede(proposalId: string) {

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'core/api/api_client.dart';
 import 'core/app_scope.dart';
+import 'core/deep_link_bridge.dart';
 import 'core/router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/status_bar.dart';
@@ -19,7 +20,8 @@ class GandenginApp extends StatefulWidget {
   State<GandenginApp> createState() => _GandenginAppState();
 }
 
-class _GandenginAppState extends State<GandenginApp> {
+class _GandenginAppState extends State<GandenginApp>
+    with WidgetsBindingObserver {
   late final AppServices _services =
       widget.services ?? AppServices(api: ApiClient());
   late final GoRouter _router = createRouter(
@@ -31,13 +33,29 @@ class _GandenginAppState extends State<GandenginApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    DeepLinkBridge().listen(_handleDeepLink);
     _services.session.restore();
     _services.theme.load();
     _services.intro.load();
   }
 
+  void _handleDeepLink(Uri uri) {
+    if (uri.scheme == 'gandengin' &&
+        uri.host == 'oauth' &&
+        uri.path == '/email') {
+      _services.changes.announce();
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _services.changes.announce();
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _router.dispose();
     _services.dispose();
     super.dispose();

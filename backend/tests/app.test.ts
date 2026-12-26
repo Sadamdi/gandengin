@@ -65,4 +65,8 @@ describe('loadEnv', () => {
     expect(() => loadEnv({ PORT: 'rahasia' })).toThrow('PORT');
     expect(() => loadEnv({ PORT: 'rahasia' })).not.toThrow('rahasia');
   });
+
+  it('menolak production tanpa layanan wajib', () => {
+    expect(() => loadEnv({ NODE_ENV: 'production', MOCK_API: 'false' })).toThrow('NODE_ENV');
+  });
 });

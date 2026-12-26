@@ -48,6 +48,7 @@ describe('kontrak API', () => {
 
   it('alur utama dan semua endpoint menjawab sesuai kontrak', async () => {
     await call('get', '/health');
+    await call('get', '/health/ready');
     await call('post', '/auth/login', { body: { email: 'demo@example.com', password: 'demo' } });
     await call('get', '/me');
     const password = randomUUID();
@@ -99,6 +100,14 @@ describe('kontrak API', () => {
     expect(edited.checkedAt).toBeNull();
     const checked: { findings: object[] } = await call('post', '/scripts/{id}/check', { id: result.scriptId });
     expect(checked.findings).toHaveLength(0);
+
+    const rendered: { id: string; status: string } = await call('post', '/videos/render', {
+      body: { scriptId: result.scriptId },
+    });
+    expect(rendered.status).toBe('succeeded');
+    await call('get', '/videos/{id}', { id: rendered.id });
+    await call('post', '/videos/{id}/cancel', { id: rendered.id });
+    await call('get', '/videos/{id}/signed-url', { id: rendered.id });
 
     await call('get', '/connections');
     await call('post', '/connections/email/authorize');

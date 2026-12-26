@@ -30,13 +30,43 @@ interface Dependencies {
 }
 
 export class RunService {
+  private workerTimer?: ReturnType<typeof setInterval>;
+  private activeJobs = 0;
+
   constructor(private readonly deps: Dependencies) {}
 
   /** Tugas dikerjakan di belakang. Aplikasi melihat kemajuannya lewat GET /runs/{id}. */
   async start(user: User, input: RunRequest): Promise<Run> {
     const id = await this.deps.runs.create(user.id, await this.describe(input), input);
-    void this.execute(user, id, input);
+    this.startWorker();
     return this.deps.runs.get(user.id, id);
+  }
+
+  startWorker(): void {
+    if (this.workerTimer) return;
+    this.workerTimer = setInterval(() => void this.processNext().catch((err: unknown) => {
+      this.deps.logger.error({ err }, 'Run worker gagal mengambil tugas');
+    }), 250);
+    void this.processNext().catch((err: unknown) => {
+      this.deps.logger.error({ err }, 'Run worker gagal mengambil tugas');
+    });
+  }
+
+  private async processNext(): Promise<void> {
+    if (this.activeJobs >= 2) return;
+    const job = await this.deps.runs.claimNext();
+    if (!job) return;
+    this.activeJobs += 1;
+    try {
+      const user = await this.deps.runs.owner(job.userId);
+      if (!user) {
+        await this.deps.runs.fail(job.id, 'Akun pemilik tugas tidak ditemukan.');
+        return;
+      }
+      await this.execute(user, job.id, job.input);
+    } finally {
+      this.activeJobs -= 1;
+    }
   }
 
   private async describe(input: RunRequest): Promise<string> {

@@ -1,5 +1,5 @@
 import type { Pool } from 'pg';
-import type { Run, RunRequest, RunResult } from '../../contract/schemas';
+import type { Run, RunRequest, RunResult, User } from '../../contract/schemas';
 import type { Env } from '../../config/env';
 import { transaction } from '../../db/transaction';
 import { AppError } from '../../lib/errors';
@@ -83,6 +83,32 @@ export class RunRepository {
     return toRun(rows[0]);
   }
 
+  async claimNext(): Promise<{ id: string; userId: string; input: RunRequest } | null> {
+    const { rows } = await this.pool.query<{ id: string; userId: string; input: RunRequest }>(
+      `with next as (
+         select id from runs
+         where status = 'running' and attempts < 3
+           and (locked_at is null or locked_at < now() - interval '10 minutes')
+         order by created_at
+         for update skip locked limit 1
+       )
+       update runs set locked_at = now(), attempts = attempts + 1
+       where id = (select id from next)
+       returning id, user_id as "userId", input`,
+    );
+    if (!rows[0]) return null;
+    await this.pool.query('delete from run_steps where run_id = $1', [rows[0].id]);
+    return rows[0];
+  }
+
+  async owner(userId: string): Promise<User | null> {
+    const { rows } = await this.pool.query<User>(
+      `select id, name, email, expires_at as "expiresAt" from users where id = $1`,
+      [userId],
+    );
+    return rows[0] ?? null;
+  }
+
   async startStep(runId: string, position: number, title: string, tool: string | null) {
     await this.pool.query(
       `insert into run_steps (run_id, position, id, title, tool, status)
@@ -105,7 +131,7 @@ export class RunRepository {
 
   async succeed(runId: string, result: RunResult) {
     await this.pool.query(
-      `update runs set status = 'succeeded', result = $2, finished_at = now()
+      `update runs set status = 'succeeded', result = $2, locked_at = null, finished_at = now()
        where id = $1 and status = 'running'`,
       [runId, result],
     );
@@ -113,22 +139,10 @@ export class RunRepository {
 
   async fail(runId: string, message: string) {
     await this.pool.query(
-      `update runs set status = 'failed', error_message = $2, finished_at = now()
+      `update runs set status = 'failed', error_message = $2, locked_at = null, finished_at = now()
        where id = $1 and status = 'running'`,
       [runId, message],
     );
   }
 
-  /** Tugas berjalan di memori server, jadi yang tertinggal saat server mati tidak akan selesai. */
-  async failInterrupted() {
-    await this.pool.query(
-      `update run_steps set status = 'failed' where status = 'running'
-         and run_id in (select id from runs where status = 'running')`,
-    );
-    await this.pool.query(
-      `update runs set status = 'failed', finished_at = now(),
-         error_message = 'Server dinyalakan ulang saat tugas berjalan. Silakan ulangi.'
-       where status = 'running'`,
-    );
-  }
 }

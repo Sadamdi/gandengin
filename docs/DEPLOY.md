@@ -12,6 +12,17 @@ Skrip membuat satu berkas `server.js`, mengirimnya, lalu menyalakan ulang layana
 
 Kalau ada migrasi baru, jalankan `db:migrate` ke database produksi sebelum memasang versi baru.
 
+Probe `GET /api/v1/health` hanya memastikan proses HTTP hidup. Probe `GET /api/v1/health/ready` memastikan database dapat dijangkau. Gunakan probe kedua untuk readiness pada reverse proxy atau systemd.
+
+Untuk deployment produksi, isi semua kelompok konfigurasi berikut sebelum service dijalankan.
+
+- `DATABASE_URL`, `AI_BASE_URL`, `AI_API_KEYS`, `AI_MODELS`, dan `AI_PERSONA_FILE`
+- `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REDIRECT_URI`, dan `OAUTH_ENCRYPTION_KEY`
+- `STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY`, dan `STORAGE_SECRET_KEY`
+- `FFMPEG_BIN` pada mesin worker video
+
+Server production menolak konfigurasi yang masih memakai `MOCK_API=true` atau yang kehilangan salah satu kelompok wajib tersebut. Worker agent dan video berjalan dari antrean database di proses backend dan mengambil pekerjaan kembali setelah lease lama kedaluwarsa.
+
 ## Memasang di server baru
 
 1. Buat pengguna sistem `gandengin` dan folder `/opt/gandengin`.

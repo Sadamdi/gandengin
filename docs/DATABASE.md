@@ -24,7 +24,9 @@ erDiagram
     text kind
     text status
     jsonb input
-    jsonb result }
+    jsonb result
+    int attempts
+    timestamptz locked_at }
   run_steps { text id PK
     text run_id FK
     int position
@@ -61,7 +63,12 @@ erDiagram
     text account_email
     text encrypted_token
     text scopes }
+  oauth_states { text state_hash PK
+    text user_id FK
+    timestamptz expires_at }
 ```
+
+Run agent dan render video memakai antrean berbasis database. Worker mengambil baris dengan kunci lease sehingga restart server dapat mengambil kembali pekerjaan yang belum selesai. Langkah agent lama dihapus saat lease kedaluwarsa, lalu tugas dimulai ulang dari awal untuk menghindari data langkah yang setengah selesai.
 
 ## Aturan yang dijaga database
 

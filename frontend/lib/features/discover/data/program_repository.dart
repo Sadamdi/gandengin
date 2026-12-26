@@ -7,10 +7,17 @@ class ProgramRepository {
 
   final ApiClient _api;
 
-  Future<List<Program>> search(String keyword) async => readItems(
-    await _api.get('/programs', query: {'q': keyword}),
-    Program.fromJson,
-  );
+  Future<List<Program>> search(String keyword, {String? category}) async =>
+      readItems(
+        await _api.get(
+          '/programs',
+          query: {
+            'q': keyword,
+            ...?category == null ? null : {'category': category},
+          },
+        ),
+        Program.fromJson,
+      );
 
   Future<Program> get(String id) async => Program.fromJson(
     await _api.get('/programs/${Uri.encodeComponent(id)}') as Json,

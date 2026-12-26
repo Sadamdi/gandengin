@@ -5,6 +5,7 @@ import {
   proposalUpdateSchema,
   runRequestSchema,
   scriptUpdateSchema,
+  videoRenderRequestSchema,
 } from '../contract/schemas';
 import { sendData } from '../lib/apiResponse';
 import { parse } from '../lib/parse';
@@ -46,6 +47,19 @@ export function mockRoutes(store: MockStore): Router {
     sendData(res, { authorizeUrl: 'https://example.com/izin-email-tiruan' }),
   );
   r.delete('/connections/email', (_req, res) => sendData(res, store.disconnect()));
+
+  r.post('/videos/render', (req, res) =>
+    sendData(res, store.renderVideo(parse(videoRenderRequestSchema, req.body).scriptId), 202),
+  );
+  r.get('/videos/:id', (req, res) => sendData(res, store.getVideo(req.params.id)));
+  r.post('/videos/:id/cancel', (req, res) => sendData(res, store.cancelVideo(req.params.id)));
+  r.get('/videos/:id/signed-url', (req, res) => {
+    store.getVideo(req.params.id);
+    sendData(res, {
+      url: `https://example.com/videos/${req.params.id}.mp4`,
+      expiresAt: new Date(Date.now() + 900_000).toISOString(),
+    });
+  });
 
   return r;
 }

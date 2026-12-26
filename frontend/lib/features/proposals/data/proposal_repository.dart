@@ -10,6 +10,9 @@ class ProposalRepository {
   final ApiClient _api;
   final DataChanges _changes;
 
+  Future<List<Proposal>> list() async =>
+      readItems(await _api.get('/proposals'), Proposal.fromJson);
+
   Future<Proposal> get(String id) async =>
       Proposal.fromJson(await _api.get('/proposals/$id') as Json);
 

@@ -5,6 +5,11 @@ const time = z.iso.datetime();
 const version = z.number().int().min(1);
 
 export const healthSchema = z.object({ status: z.literal('ok'), service: z.string() });
+export const readinessSchema = z.object({
+  status: z.enum(['ok', 'not_ready']),
+  service: z.string(),
+  checks: z.object({ database: z.enum(['ok', 'not_ready']) }),
+});
 
 // Akun
 
@@ -198,6 +203,21 @@ export const connectionSchema = z.object({
 });
 export const authorizeSchema = z.object({ authorizeUrl: z.url() });
 
+// Render video
+export const videoStatusSchema = z.enum(['queued', 'running', 'succeeded', 'cancelled', 'failed']);
+export const videoSchema = z.object({
+  id,
+  scriptId: id,
+  status: videoStatusSchema,
+  progress: z.number().int().min(0).max(100),
+  signedUrl: z.url().nullable(),
+  errorMessage: z.string().nullable(),
+  createdAt: time,
+  finishedAt: time.nullable(),
+});
+export const videoRenderRequestSchema = z.object({ scriptId: id });
+export const videoUrlSchema = z.object({ url: z.url(), expiresAt: time });
+
 export type RegisterRequest = z.infer<typeof registerRequestSchema>;
 export type Program = z.infer<typeof programSchema>;
 export type ProgramQuery = z.infer<typeof programQuerySchema>;
@@ -212,3 +232,5 @@ export type DecisionRequest = z.infer<typeof decisionRequestSchema>;
 export type Script = z.infer<typeof scriptSchema>;
 export type ScriptUpdate = z.infer<typeof scriptUpdateSchema>;
 export type Connection = z.infer<typeof connectionSchema>;
+export type Video = z.infer<typeof videoSchema>;
+export type VideoRenderRequest = z.infer<typeof videoRenderRequestSchema>;

@@ -53,13 +53,55 @@ const envSchema = z
     PROGRAM_MCP_URL: z.url().optional(),
     /** Nama pengirim yang tampil di pratinjau email. */
     EMAIL_FROM: z.string().default('demo@example.com'),
+    /** Kredensial OAuth Gmail. Kalau kosong, aplikasi tetap berada dalam mode demo. */
+    GMAIL_CLIENT_ID: z.string().optional(),
+    GMAIL_CLIENT_SECRET: z.string().optional(),
+    GMAIL_REDIRECT_URI: z.url().optional(),
+    /** URL deep link/web yang dibuka setelah callback Gmail selesai. */
+    APP_OAUTH_REDIRECT_URI: z.url().default('gandengin://oauth/email'),
+    /** Kunci 32 byte dalam base64 untuk mengenkripsi token Gmail di database. */
+    OAUTH_ENCRYPTION_KEY: z.string().optional(),
     STORAGE_ENDPOINT: z.url().optional(),
     STORAGE_REGION: z.string().default('us-east-1'),
     STORAGE_BUCKET: z.string().optional(),
     STORAGE_ACCESS_KEY: z.string().optional(),
     STORAGE_SECRET_KEY: z.string().optional(),
+    FFMPEG_BIN: z.string().default('ffmpeg'),
+    VIDEO_URL_TTL_SECONDS: z.coerce.number().int().min(60).max(86_400).default(900),
   })
-  .refine((env) => !(env.MOCK_API && env.NODE_ENV === 'production'), { path: ['MOCK_API'] });
+  .refine((env) => !(env.MOCK_API && env.NODE_ENV === 'production'), {
+    path: ['MOCK_API'],
+    message: 'MOCK_API tidak boleh aktif di production.',
+  })
+  .refine(
+    (env) =>
+      Boolean(env.GMAIL_CLIENT_ID) === Boolean(env.GMAIL_CLIENT_SECRET) &&
+      Boolean(env.GMAIL_CLIENT_ID) === Boolean(env.GMAIL_REDIRECT_URI),
+    { path: ['GMAIL_CLIENT_ID'], message: 'Kredensial Gmail harus diisi lengkap atau dikosongkan.' },
+  )
+  .refine(
+    (env) => !env.OAUTH_ENCRYPTION_KEY || Buffer.from(env.OAUTH_ENCRYPTION_KEY, 'base64').length === 32,
+    { path: ['OAUTH_ENCRYPTION_KEY'], message: 'OAUTH_ENCRYPTION_KEY harus berisi 32 byte dalam base64.' },
+  )
+  .refine(
+    (env) =>
+      env.NODE_ENV !== 'production' ||
+      (Boolean(env.DATABASE_URL) &&
+        Boolean(env.AI_BASE_URL) &&
+        env.AI_API_KEYS.length > 0 &&
+        env.AI_MODELS.length > 0 &&
+        Boolean(env.AI_PERSONA_FILE) &&
+        Boolean(env.GMAIL_CLIENT_ID) &&
+        Boolean(env.OAUTH_ENCRYPTION_KEY) &&
+        Boolean(env.STORAGE_ENDPOINT) &&
+        Boolean(env.STORAGE_BUCKET) &&
+        Boolean(env.STORAGE_ACCESS_KEY) &&
+        Boolean(env.STORAGE_SECRET_KEY)),
+    {
+      path: ['NODE_ENV'],
+      message: 'Production membutuhkan database, AI, Gmail OAuth, dan storage lengkap.',
+    },
+  );
 
 export type Env = z.infer<typeof envSchema>;
 

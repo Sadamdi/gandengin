@@ -32,9 +32,21 @@ export class Storage {
     await this.send(key, { method: 'DELETE' });
   }
 
+  async signedUrl(key: string, expiresSeconds: number): Promise<string> {
+    const request = await this.client.sign(
+      `${this.base}/${this.objectPath(key)}?X-Amz-Expires=${expiresSeconds}`,
+      { method: 'GET', aws: { signQuery: true } },
+    );
+    return request.url.toString();
+  }
+
   private async send(key: string, init: RequestInit): Promise<Response> {
-    const res = await this.client.fetch(`${this.base}/${encodeURIComponent(key)}`, init);
+    const res = await this.client.fetch(`${this.base}/${this.objectPath(key)}`, init);
     if (!res.ok) throw new Error(`Penyimpanan menjawab ${res.status} untuk ${init.method}.`);
     return res;
+  }
+
+  private objectPath(key: string): string {
+    return key.split('/').map(encodeURIComponent).join('/');
   }
 }

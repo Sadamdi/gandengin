@@ -40,9 +40,10 @@ class _DiscoverPageState extends State<DiscoverPage> {
         ),
         Expanded(
           child: LiveQuery<List<Program>>(
-            queryKey: _keyword,
+            queryKey: (_keyword, _category),
             placeholder: Skeleton.cards(),
-            load: (services) => services.programs.search(_keyword),
+            load: (services) =>
+                services.programs.search(_keyword, category: _category),
             builder: _buildList,
           ),
         ),

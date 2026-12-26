@@ -20,6 +20,7 @@ const own: ErrorCode[] = ['UNAUTHORIZED', 'NOT_FOUND'];
 /** Satu-satunya daftar endpoint. docs/openapi.json dibuat dari sini lewat `pnpm contract`. */
 export const endpoints: Endpoint[] = [
   { method: 'get', path: '/health', summary: 'Cek server', auth: false, status: 200, data: s.healthSchema, errors: [] },
+  { method: 'get', path: '/health/ready', summary: 'Cek kesiapan server', auth: false, status: 200, data: s.readinessSchema, errors: ['INTERNAL'] },
   { method: 'post', path: '/auth/login', summary: 'Masuk', auth: false, status: 200, body: s.loginRequestSchema, data: s.sessionSchema, errors: ['VALIDATION', 'UNAUTHORIZED', 'RATE_LIMITED'] },
   { method: 'post', path: '/auth/register', summary: 'Buat akun lalu masuk', auth: false, status: 201, body: s.registerRequestSchema, data: s.sessionSchema, errors: ['VALIDATION', 'CONFLICT', 'RATE_LIMITED'] },
   { method: 'post', path: '/auth/guest', summary: 'Buat akun coba yang dihapus setelah 7 hari', auth: false, status: 201, body: s.guestRequestSchema, data: s.sessionSchema, errors: ['VALIDATION', 'RATE_LIMITED'] },
@@ -50,4 +51,9 @@ export const endpoints: Endpoint[] = [
   { method: 'get', path: '/connections', summary: 'Akun terhubung', auth: true, status: 200, data: list(s.connectionSchema), errors: ['UNAUTHORIZED'] },
   { method: 'post', path: '/connections/email/authorize', summary: 'Mulai izin email', auth: true, status: 200, data: s.authorizeSchema, errors: ['UNAUTHORIZED', 'CONFLICT'] },
   { method: 'delete', path: '/connections/email', summary: 'Putuskan email', auth: true, status: 200, data: s.connectionSchema, errors: ['UNAUTHORIZED'] },
+
+  { method: 'post', path: '/videos/render', summary: 'Mulai render video', auth: true, status: 202, body: s.videoRenderRequestSchema, data: s.videoSchema, errors: ['VALIDATION', ...own, 'RATE_LIMITED'] },
+  { method: 'get', path: '/videos/{id}', summary: 'Status render video', auth: true, status: 200, data: s.videoSchema, errors: own },
+  { method: 'post', path: '/videos/{id}/cancel', summary: 'Batalkan render video', auth: true, status: 200, data: s.videoSchema, errors: own },
+  { method: 'get', path: '/videos/{id}/signed-url', summary: 'Ambil alamat video sementara', auth: true, status: 200, data: s.videoUrlSchema, errors: own },
 ];

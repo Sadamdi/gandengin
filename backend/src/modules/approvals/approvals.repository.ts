@@ -5,6 +5,7 @@ import { transaction } from '../../db/transaction';
 import { AppError } from '../../lib/errors';
 import { newId } from '../../lib/ids';
 import { lockProposal } from '../proposals/proposals.repository';
+import type { ConnectionRepository } from '../connections/connections.repository';
 
 type Preview = Approval['preview'];
 interface Row {
@@ -54,6 +55,7 @@ export class ApprovalRepository {
   constructor(
     private readonly pool: Pool,
     private readonly emailFrom: string,
+    private readonly connections?: ConnectionRepository,
   ) {}
 
   async list(userId: string, status?: Approval['status']): Promise<Approval[]> {
@@ -76,6 +78,7 @@ export class ApprovalRepository {
 
   async submit(userId: string, proposalId: string): Promise<Approval> {
     const id = newId('apv');
+    const connection = this.connections ? await this.connections.get(userId) : null;
     await transaction(this.pool, async (client) => {
       const proposal = await lockProposal(client, userId, proposalId);
       if (proposal.status === 'sent') throw new AppError('CONFLICT', 'Proposal sudah terkirim.');
@@ -88,11 +91,16 @@ export class ApprovalRepository {
         ]);
       }
       const preview: Preview = {
-        from: this.emailFrom,
+        from: connection?.mode === 'live' && connection.accountEmail
+          ? connection.accountEmail
+          : this.emailFrom,
         to: proposal.recipientEmail,
         subject: proposal.subject,
         body: proposal.body,
       };
+      if ([preview.from, preview.to, preview.subject].some((value) => /[\r\n]/.test(value))) {
+        throw new AppError('VALIDATION', 'Header email tidak boleh berisi baris baru.');
+      }
       await client.query(
         `insert into approvals (id, proposal_id, content_hash, preview, impact)
          values ($1, $2, $3, $4, $5)`,
@@ -141,18 +149,42 @@ export class ApprovalRepository {
         `update approvals set status = $2, reason = $3, decided_at = now() where id = $1`,
         [id, approved ? 'approved' : 'rejected', reason ?? null],
       );
-      if (approved) {
-        await client.query(
-          `insert into deliveries (id, approval_id, mode, status, message)
-           values ($1, $2, 'demo', 'succeeded', 'Simulasi: tidak ada email yang dikirim.')`,
-          [newId('dlv'), id],
-        );
-      }
       await client.query(`update proposals set status = $2, updated_at = now() where id = $1`, [
         proposalId,
         approved ? 'sent' : 'rejected',
       ]);
     });
+    if (decision === 'approve') {
+      const preview = (await this.get(userId, id)).preview;
+      let delivery: {
+        mode: 'demo' | 'live';
+        status: 'succeeded' | 'failed';
+        message: string;
+      } = {
+        mode: 'demo',
+        status: 'succeeded',
+        message: 'Simulasi: tidak ada email yang dikirim.',
+      };
+      try {
+        if (this.connections) delivery = await this.connections.sendEmail(userId, preview);
+      } catch (error) {
+        delivery = {
+          mode: 'live',
+          status: 'failed',
+          message: error instanceof Error ? error.message : 'Pengiriman Gmail gagal.',
+        };
+      }
+      await this.pool.query(
+        `insert into deliveries (id, approval_id, mode, status, message)
+         values ($1, $2, $3, $4, $5)`,
+        [newId('dlv'), id, delivery.mode, delivery.status, delivery.message],
+      );
+      if (delivery.status === 'failed') {
+        await this.pool.query(`update proposals set status = 'failed', updated_at = now() where id = $1`, [
+          proposalId,
+        ]);
+      }
+    }
     return this.get(userId, id);
   }
 }

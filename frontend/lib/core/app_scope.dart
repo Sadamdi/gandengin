@@ -1,10 +1,13 @@
 import 'package:flutter/widgets.dart';
 
 import '../features/approvals/data/approval_repository.dart';
+import '../features/connections/data/connection_repository.dart';
 import '../features/discover/data/program_repository.dart';
+import '../features/health/data/health_repository.dart';
 import '../features/proposals/data/proposal_repository.dart';
 import '../features/runs/data/run_repository.dart';
 import '../features/studio/data/script_repository.dart';
+import '../features/studio/data/video_repository.dart';
 import 'api/api_client.dart';
 import 'session/intro_setting.dart';
 import 'session/session.dart';
@@ -24,6 +27,9 @@ class AppServices {
     proposals = ProposalRepository(api, changes);
     approvals = ApprovalRepository(api, changes);
     scripts = ScriptRepository(api, changes);
+    connections = ConnectionRepository(api, changes);
+    health = HealthRepository(api);
+    videos = VideoRepository(api, changes);
   }
 
   final ApiClient api;
@@ -37,6 +43,9 @@ class AppServices {
   late final ProposalRepository proposals;
   late final ApprovalRepository approvals;
   late final ScriptRepository scripts;
+  late final ConnectionRepository connections;
+  late final HealthRepository health;
+  late final VideoRepository videos;
 
   void dispose() {
     session.dispose();

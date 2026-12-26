@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/app_scope.dart';
+import '../../core/api/api_client.dart';
 import '../../core/config/app_config.dart';
 import '../../core/format.dart';
 import '../../core/session/session.dart';
@@ -10,6 +11,8 @@ import '../../core/widgets/live_query.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/pieces.dart';
 import 'avatar.dart';
+import '../connections/data/connection.dart';
+import '../health/data/health_repository.dart';
 
 class AccountPage extends StatelessWidget {
   const AccountPage({super.key});
@@ -59,6 +62,8 @@ class AccountPage extends StatelessWidget {
             Text('Email pengirim', style: text.titleLarge),
             const SizedBox(height: 10),
             const _EmailMode(),
+            const SizedBox(height: 12),
+            const _HealthStatus(),
             const SizedBox(height: 24),
             Text('Tampilan', style: text.titleLarge),
             const SizedBox(height: 10),
@@ -68,6 +73,11 @@ class AccountPage extends StatelessWidget {
               icon: Icons.history_rounded,
               label: 'Riwayat agent',
               onTap: () => context.push('/riwayat'),
+            ),
+            _Row(
+              icon: Icons.mail_outline_rounded,
+              label: 'Proposal',
+              onTap: () => context.push('/proposal'),
             ),
             _Row(
               icon: Icons.school_rounded,
@@ -159,6 +169,78 @@ class _EmailMode extends StatelessWidget {
   const _EmailMode();
 
   @override
+  Widget build(BuildContext context) => LiveQuery<Connection?>(
+    placeholder: const SizedBox(
+      height: 96,
+      child: Center(child: CircularProgressIndicator()),
+    ),
+    load: (services) => services.connections.getEmail(),
+    builder: (context, connection, query) {
+      if (connection == null || connection.isDemo || !connection.isConnected) {
+        return _EmailCard(
+          title: 'Mode simulasi',
+          tag: 'Belum terhubung',
+          message: 'Email dicatat dan tidak dikirim ke brand.',
+          onConnect: () => _connect(context, query.refresh),
+        );
+      }
+      return _EmailCard(
+        title: 'Gmail terhubung',
+        tag: connection.accountEmail ?? 'Terhubung',
+        message: 'Proposal dapat dikirim setelah kamu memberi persetujuan.',
+        onDisconnect: () => _disconnect(context, query.refresh),
+      );
+    },
+  );
+
+  Future<void> _connect(
+    BuildContext context,
+    Future<void> Function() refresh,
+  ) async {
+    try {
+      await AppScope.of(context).connections.authorizeEmail();
+      if (context.mounted) {
+        showMessage(
+          context,
+          'Selesaikan izin Gmail di browser, lalu segarkan statusnya.',
+          action: SnackBarAction(label: 'Segarkan', onPressed: () => refresh()),
+        );
+      }
+    } on Exception catch (error) {
+      if (context.mounted) showMessage(context, ApiException.describe(error));
+    }
+    await refresh();
+  }
+
+  Future<void> _disconnect(
+    BuildContext context,
+    Future<void> Function() refresh,
+  ) async {
+    try {
+      await AppScope.of(context).connections.disconnectEmail();
+      await refresh();
+    } on Exception catch (error) {
+      if (context.mounted) showMessage(context, ApiException.describe(error));
+    }
+  }
+}
+
+class _EmailCard extends StatelessWidget {
+  const _EmailCard({
+    required this.title,
+    required this.tag,
+    required this.message,
+    this.onConnect,
+    this.onDisconnect,
+  });
+
+  final String title;
+  final String tag;
+  final String message;
+  final VoidCallback? onConnect;
+  final VoidCallback? onDisconnect;
+
+  @override
   Widget build(BuildContext context) {
     final c = context.colors;
     Widget line(IconData icon, String label, {bool allowed = false}) => Padding(
@@ -189,31 +271,70 @@ class _EmailMode extends StatelessWidget {
               spacing: 8,
               runSpacing: 6,
               children: [
-                Text('Mode simulasi', style: context.text.titleMedium),
-                const Tag('Belum terhubung', icon: Icons.link_off_rounded),
+                Text(title, style: context.text.titleMedium),
+                Tag(
+                  tag,
+                  icon: onDisconnect == null
+                      ? Icons.link_off_rounded
+                      : Icons.link_rounded,
+                ),
               ],
             ),
             const SizedBox(height: 8),
-            line(
-              Icons.check_rounded,
-              'Mencatat email yang kamu setujui',
-              allowed: true,
-            ),
-            line(
-              Icons.check_rounded,
-              'Membuka aplikasi emailmu dengan isi yang sudah terisi',
-              allowed: true,
-            ),
-            line(
-              Icons.block_rounded,
-              'Tidak mengirim apa pun ke brand sendiri',
-            ),
-            line(Icons.block_rounded, 'Tidak bisa membaca kotak masukmu'),
+            line(Icons.info_outline_rounded, message, allowed: true),
+            if (onConnect case final onConnect?)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: onConnect,
+                  icon: const Icon(Icons.link_rounded, size: 18),
+                  label: const Text('Hubungkan Gmail'),
+                ),
+              ),
+            if (onDisconnect case final onDisconnect?)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: onDisconnect,
+                  icon: const Icon(Icons.link_off_rounded, size: 18),
+                  label: const Text('Putuskan Gmail'),
+                ),
+              ),
           ],
         ),
       ),
     );
   }
+}
+
+class _HealthStatus extends StatelessWidget {
+  const _HealthStatus();
+
+  @override
+  Widget build(BuildContext context) => LiveQuery<Health>(
+    placeholder: const SizedBox(
+      height: 72,
+      child: Center(child: CircularProgressIndicator()),
+    ),
+    load: (services) => services.health.get(),
+    builder: (context, health, query) => Card(
+      child: ListTile(
+        leading: Icon(
+          health.isHealthy ? Icons.check_circle_rounded : Icons.error_rounded,
+          color: health.isHealthy
+              ? context.colors.primary
+              : context.colors.danger,
+        ),
+        title: Text(health.isHealthy ? 'Server siap' : 'Server bermasalah'),
+        subtitle: Text(health.service),
+        trailing: IconButton(
+          tooltip: 'Periksa lagi',
+          icon: const Icon(Icons.refresh_rounded),
+          onPressed: query.refresh,
+        ),
+      ),
+    ),
+  );
 }
 
 class _ThemePicker extends StatelessWidget {
