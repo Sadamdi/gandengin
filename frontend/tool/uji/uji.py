@@ -106,6 +106,10 @@ def cari_program() -> None:
 def main() -> None:
     HASIL.mkdir(parents=True, exist_ok=True)
     adb("shell", "settings put secure show_ime_with_hard_keyboard 0")
+    # Peluncur emulator kadang macet. Macetnya Gandengin tetap diperiksa di akhir.
+    adb("shell", "settings put global hide_error_dialogs 1")
+    if any("isn't responding" in teks for teks, _, _ in isi_layar()):
+        ketuk("Wait")
 
     print("Memperbarui dari versi lama")
     assert "Success" in adb("install", LAMA, batas=240)
@@ -179,8 +183,11 @@ def main() -> None:
     lihat("mode-baca")
     ketuk("Jalankan naskah")
     lihat("hitung-mundur")
-    cari("Jeda")
+    # Isi layar tidak terbaca selagi bergulir, jadi periksa saat sudah berhenti.
+    time.sleep(4)
     lihat("naskah-berjalan")
+    cari("100, Kemajuan naskah", detik=90)
+    lihat("naskah-selesai")
     ketuk("Tutup mode baca")
 
     print("Buka ulang")
@@ -194,6 +201,7 @@ def main() -> None:
 
     rusak = [b for b in adb("logcat", "-b", "crash", "-d").splitlines() if PAKET in b]
     galat = [b for b in adb("logcat", "-d", "-s", "flutter:E", "AndroidRuntime:E").splitlines() if "E " in b]
+    galat += [b for b in adb("logcat", "-d", "-s", "ActivityManager:E").splitlines() if f"ANR in {PAKET}" in b]
     if rusak or galat:
         gagal("\n".join(rusak + galat))
     print("LULUS")
