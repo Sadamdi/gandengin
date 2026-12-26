@@ -6,9 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gandengin/app.dart';
-import 'package:gandengin/core/session/intro_setting.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../test/fake_api.dart';
 import '../rekam/data.dart';
@@ -26,7 +24,7 @@ void main() {
     String? token = 'uji',
     bool kenal = true,
   }) async {
-    SharedPreferences.setMockInitialValues({IntroSetting.key: kenal});
+    ingat(perkenalan: kenal);
     await Perekam.pasangHuruf();
     debugDisableShadows = false;
     tester.view
