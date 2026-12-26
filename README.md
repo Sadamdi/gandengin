@@ -4,7 +4,7 @@ Asisten agen AI untuk afiliator yang bekerja dari HP: mencari produk, merancang 
 
 Karya tim `pecut-eyay` untuk Tech League GDGoC IPB 2026/27, cabang Software Development.
 
-> **Versi 0.2.0, 26 Desember 2026.** Alur dari mencari program sampai menyetujui email dan menyiapkan naskah sudah berjalan di aplikasi. Pengiriman email dari server masih simulasi.
+> **Versi 0.2.1, 26 Desember 2026.** Alur dari mencari program sampai menyetujui email dan menyiapkan naskah sudah berjalan di aplikasi. Pengiriman email dari server masih simulasi.
 
 ![Alur proposal sampai terkirim](design/render/Alur%203.png)
 
