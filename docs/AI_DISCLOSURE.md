@@ -10,7 +10,7 @@ Guidebook mengizinkan AI sebagai alat bantu untuk brainstorming, dokumentasi, de
 | 24 Des 2026 | Asisten AI | Draf kontrak API, server tiruan, contoh fitur pencarian program, serta usulan teknologi dan database | Belum diperiksa tim |
 | 25 Des 2026 | Asisten AI | Login, migrasi database, klien model AI dan penyimpanan, gerbang publik, skrip deploy, serta rencana AI lokal | Belum diperiksa tim |
 | 25 Des 2026 | Asisten AI | Rancangan dan kode agent, cek klaim, proposal, persetujuan, mode demo email, persona, dan tesnya | Belum diperiksa tim |
-| 26 Des 2026 | Asisten AI | Arah desain, logo, maskot, 23 layar desain, seluruh layar Flutter dan animasinya, daftar akun, akun coba, skrip rilis, rancangan poster, dan tesnya | Belum diperiksa tim |
+| 26 Des 2026 | Asisten AI | Arah desain, logo, maskot, 23 layar desain, seluruh layar Flutter dan animasinya, daftar akun, akun coba, skrip rilis, rancangan poster, film promo beserta musiknya, dan tesnya | Belum diperiksa tim |
 
 ## Asal struktur
 

@@ -230,7 +230,7 @@ class _DecideSceneState extends State<DecideScene>
       art: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (_joined) Burst(child: mascot) else mascot,
+          if (_joined) Burst(onBoard: true, child: mascot) else mascot,
           Card(
             child: Padding(
               padding: const EdgeInsets.all(18),

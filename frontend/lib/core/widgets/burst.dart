@@ -7,9 +7,12 @@ import '../theme/app_colors.dart';
 /// Cincin dan kait kecil yang terlempar sekali dari tengah. Hanya dipakai saat
 /// keputusan pengguna benar-benar tercatat.
 class Burst extends StatefulWidget {
-  const Burst({required this.child, super.key});
+  const Burst({required this.child, this.onBoard = false, super.key});
 
   final Widget child;
+
+  /// Di atas papan hijau tua, cincinnya memakai hijau muda.
+  final bool onBoard;
 
   @override
   State<Burst> createState() => _BurstState();
@@ -38,7 +41,11 @@ class _BurstState extends State<Burst> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     final c = context.colors;
     return CustomPaint(
-      painter: _BurstPainter(_flight, c.primary, c.action),
+      painter: _BurstPainter(
+        _flight,
+        widget.onBoard ? AppColors.mint : c.primary,
+        c.action,
+      ),
       child: widget.child,
     );
   }

@@ -53,18 +53,28 @@ Satu kurva: `cubic(0.2, 0, 0, 1)`. Tiga durasi: 140, 260, dan 480 ms.
 | Gerak | Gunanya | Durasi |
 |---|---|---|
 | Kait mengunci cincin di layar pembuka | Memperkenalkan bentuk utama, sekali | 1,1 detik |
-| Mata rantai tersambung | Menandai langkah agent selesai | 480 ms |
-| Kait ditarik, mengunci, lalu bergetar | Menegaskan keputusan sudah diambil | Mengikuti jari, lalu 260 ms |
-| Maskot berkedip dan melirik | Menunjukkan agent sedang bekerja atau menunggu | Hanya saat keadaannya memang begitu |
+| Hijau mengalir turun di batang rantai | Menandai langkah agent selesai dan tersambung | 480 ms |
+| Cincin membesar saat kait mendekat, lalu gelombang keluar | Menunjukkan batas menyetujui, lalu menegaskan keputusannya | Mengikuti jari, lalu 600 ms |
+| Cincin dan kait kecil terlempar | Merayakan izin yang tercatat. Hanya di sini dan di perkenalan | 1,4 detik |
+| Kartu jingga berayun dari tepi atasnya | Menarik mata ke keputusan yang ditunggu | 1,1 detik |
+| Maskot berkedip dan melirik | Agent sedang bekerja atau menunggu | Selama keadaannya memang begitu |
+| Maskot melompat | Tugas selesai, atau diketuk | 760 ms |
+| Garis menyapu naskah | Server sedang memeriksa kalimatnya | Selama diperiksa |
+| Hitung mundur di mode baca | Memberi waktu menatap kamera | 3 detik |
+| Angka komisi terbang ke detail | Menunjukkan program mana yang dibuka | Mengikuti perpindahan halaman |
+| Isi tab masuk dari arah tab yang dipilih | Menunjukkan letaknya | 260 ms |
+| Kerangka isi saat memuat | Bentuk layar sudah benar sebelum datanya datang | Selama memuat |
 | Isi daftar masuk berurutan | Mengarahkan mata dari atas ke bawah | 260 ms, jeda 40 ms, paling banyak enam |
-| Perpindahan halaman | Menunjukkan maju atau mundur | 260 ms |
 
-Semua gerak dimatikan kalau pengaturan "hapus animasi" di HP aktif.
+Yang bergerak terus hanya yang menandai pekerjaan sedang berjalan. Semua gerak dimatikan kalau pengaturan "hapus animasi" di HP aktif, kecuali hitung mundur karena itu fungsi.
+
+Untuk memeriksa gerak tanpa HP, jalankan `flutter test tool/rekam` di `frontend`. Setiap bingkai tersimpan di `build/rekam`.
 
 ## Layar
 
 | Layar | Keputusan pengguna di sini |
 |---|---|
+| Perkenalan | Coba geser kaitnya, atau lewati |
 | Pembuka, Masuk, Daftar | Masuk, daftar, atau coba dulu |
 | Beranda | Ada yang harus kuputuskan? Kalau tidak, mau promosi apa hari ini? |
 | Cari | Beri tugas ke agent, atau telusuri sendiri |
