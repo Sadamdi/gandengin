@@ -94,6 +94,15 @@ def versi() -> str:
     return re.search(r"versionName=(\S+)", adb("shell", f"dumpsys package {PAKET}"))[1]
 
 
+def cari_program() -> None:
+    isi("alat masak untuk anak kos")
+    adb("shell", "input keyevent 66")
+    time.sleep(2)
+    lihat("agent-bekerja")
+    cari("program cocok", detik=120)
+    time.sleep(2)
+
+
 def main() -> None:
     HASIL.mkdir(parents=True, exist_ok=True)
     adb("shell", "settings put secure show_ime_with_hard_keyboard 0")
@@ -130,12 +139,7 @@ def main() -> None:
     lihat("beranda")
 
     print("Mencari program")
-    isi("alat masak untuk anak kos")
-    adb("shell", "input keyevent 66")
-    time.sleep(2)
-    lihat("agent-bekerja")
-    cari("program cocok", detik=120)
-    time.sleep(2)
+    cari_program()
     lihat("hasil")
     ketuk("Dapur Nusa", gulir=True)
     cari("Buat proposal")
@@ -160,7 +164,7 @@ def main() -> None:
 
     print("Naskah dan mode baca")
     cari("Mau promosi apa hari ini?")
-    ketuk("Mencari", gulir=True)
+    cari_program()
     ketuk("Dapur Nusa", gulir=True)
     ketuk("Buat naskah video")
     ketuk("Tulis naskah")
