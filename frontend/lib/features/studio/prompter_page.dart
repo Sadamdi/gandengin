@@ -108,6 +108,7 @@ class _PrompterState extends State<_Prompter> with TickerProviderStateMixin {
     setState(() => _opening = true);
     try {
       _recorder.isOpen ? await _recorder.close() : await _recorder.open();
+      if (mounted && _recorder.isOpen) _scroll.jumpTo(0);
     } on RecorderProblem catch (problem) {
       if (mounted) showMessage(context, problem.message);
     } finally {
@@ -247,7 +248,7 @@ class _PrompterState extends State<_Prompter> with TickerProviderStateMixin {
               children: [
                 IconButton(
                   onPressed: () => context.pop(),
-                  tooltip: 'Tutup mode baca',
+                  tooltip: 'Tutup naskah',
                   color: _cream,
                   icon: const Icon(Icons.close_rounded),
                 ),

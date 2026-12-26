@@ -272,7 +272,7 @@ class ScriptScene extends StatelessWidget {
   Widget build(BuildContext context) => _Scene(
     boardHeight: boardHeight,
     title: 'Naskah diperiksa sebelum direkam',
-    message: 'Kalimat yang berisiko melanggar ditandai. Setelah beres, bacakan lewat mode baca.',
+    message: 'Kalimat yang berisiko melanggar ditandai. Setelah beres, baca naskahnya sambil direkam.',
     art: _Steps(
       active: active,
       last: 3,

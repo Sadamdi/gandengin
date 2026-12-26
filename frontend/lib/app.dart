@@ -6,6 +6,7 @@ import 'core/api/api_client.dart';
 import 'core/app_scope.dart';
 import 'core/router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/art.dart';
 import 'core/widgets/status_bar.dart';
 
 class GandenginApp extends StatefulWidget {
@@ -35,6 +36,22 @@ class _GandenginAppState extends State<GandenginApp> {
     _services.theme.load();
     _services.intro.load();
     _services.sharedText.listen();
+  }
+
+  /// Gambar Beranda disiapkan selama layar pembuka, supaya tidak muncul telat.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    for (final art in const [
+      Art.kios,
+      Art.komisi,
+      Art.dapur,
+      Art.kulit,
+      Art.makanan,
+      Art.fesyen,
+    ]) {
+      precacheImage(AssetImage(art.path), context);
+    }
   }
 
   @override
