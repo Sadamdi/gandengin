@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { Program, Script } from '../../contract/schemas';
 import type { Ai } from '../../lib/ai';
-import { matchPatterns, rulesFor } from './claimRules';
+import { addsClaim, matchPatterns, rulesFor } from './claimRules';
 import { converse, defineTool, ToolRejection } from './conversation';
 import type { Scene } from './draftScript';
 
@@ -32,7 +32,14 @@ export async function checkClaims(
             ruleId: z.string(),
             risk: z.enum(['low', 'medium', 'high']),
             reason: z.string().trim().min(5).max(300),
-            suggestion: z.string().trim().min(5).max(300),
+            suggestion: z
+              .string()
+              .trim()
+              .min(5)
+              .max(300)
+              .describe(
+                'Cara mengubah kalimatnya. Pakai pengalaman pribadi kreator atau hal yang bisa ditunjukkan di video. Jangan menambah klaim baru soal mutu, daya tahan, popularitas, harga, atau hasil.',
+              ),
           }),
         )
         .max(20),
@@ -77,8 +84,12 @@ export async function checkClaims(
   })) as (Pick<Finding, 'sceneId' | 'quote' | 'risk' | 'reason' | 'suggestion'> & { ruleId: string })[];
 
   const merged = fromModel.map(({ ruleId, ...finding }) => {
-    const { title, url } = byRule.get(ruleId)!;
-    return { ...finding, rule: { title, url } };
+    const { title, url, suggestion } = byRule.get(ruleId)!;
+    return {
+      ...finding,
+      suggestion: addsClaim(finding.suggestion) ? suggestion : finding.suggestion,
+      rule: { title, url },
+    };
   });
   for (const { scene, rule, quote } of matchPatterns(scenes)) {
     // Kalimat yang sudah dijelaskan model tidak perlu muncul dua kali.

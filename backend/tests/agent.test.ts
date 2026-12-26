@@ -115,6 +115,18 @@ describe('cek klaim', () => {
     expect(findings[1]!.rule.url).toContain('uu-no-8-tahun-1999');
   });
 
+  it('mengganti saran yang malah menambah klaim baru', async () => {
+    const suggest = async (suggestion: string) => {
+      const ai = scriptedAi([
+        ['report_findings', { review: reviewAll('program_1'), findings: [{ ...finding, suggestion }] }],
+      ]);
+      return (await checkClaims({ ai, persona }, { scenes, program }, signal))[0]!.suggestion;
+    };
+    expect(await suggest('Produk ini banyak dipilih pengguna.')).toContain('tulis ulang');
+    expect(await suggest('Ini wajan terbaik untuk kos.')).toContain('tulis ulang');
+    expect(await suggest('Ceritakan kapan kamu memakainya.')).toBe('Ceritakan kapan kamu memakainya.');
+  });
+
   it('gagal kalau model gagal, supaya naskah tidak dianggap aman', async () => {
     await expect(checkClaims({ ai: scriptedAi(), persona }, { scenes, program }, signal)).rejects.toThrow();
   });

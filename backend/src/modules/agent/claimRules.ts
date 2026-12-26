@@ -8,13 +8,14 @@ export interface ClaimRule {
   meaning: string;
   title: string;
   url: string | null;
+  /** Dipakai kalau model tidak memberi saran, atau sarannya sendiri berisiko. */
+  suggestion: string;
 }
 
 interface PatternRule extends ClaimRule {
   /** Kosong berarti hanya dinilai model. */
   pattern?: RegExp;
   risk: Risk;
-  suggestion: string;
 }
 
 const consumerLaw = 'https://peraturan.bpk.go.id/Details/45288/uu-no-8-tahun-1999';
@@ -86,15 +87,23 @@ const rules: PatternRule[] = [
 /** Aturan umum ditambah larangan dari pemilik program. */
 export function rulesFor(program: Program | null): ClaimRule[] {
   return [
-    ...rules.map(({ id, meaning, title, url }) => ({ id, meaning, title, url })),
+    ...rules.map(({ id, meaning, title, url, suggestion }) => ({ id, meaning, title, url, suggestion })),
     ...(program?.restrictions ?? []).map((text, index) => ({
       id: `program_${index + 1}`,
       meaning: text,
       title: `Syarat ${program!.name}: ${text}`,
       url: program!.signupUrl,
+      suggestion: 'Hapus bagian ini, atau tulis ulang supaya sesuai syaratnya.',
     })),
   ];
 }
+
+const unproven =
+  /\b(?:favorit|populer|digemari|disukai|berkualitas|tahan lama|awet|terpercaya)\b|\bbanyak (?:yang )?(?:orang|pengguna|dipilih|dipakai|memilih|memakai)\b/i;
+
+/** Saran tidak boleh mengganti satu klaim dengan klaim lain yang juga belum terbukti. */
+export const addsClaim = (text: string) =>
+  unproven.test(text) || rules.some(({ pattern }) => pattern && text.search(pattern) >= 0);
 
 export function matchPatterns(scenes: { id: string; narration: string; visual: string }[]) {
   return scenes.flatMap((scene) =>
