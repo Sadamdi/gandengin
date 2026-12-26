@@ -30,6 +30,10 @@ export async function draftProposal(
       if (draft.subject === draft.subject.toUpperCase()) {
         throw new ToolRejection('Subjek jangan huruf besar semua.');
       }
+      const odd = /\p{L}*\p{Ll}\p{Lu}{2,}\p{Ll}\p{L}*/u.exec(text)?.[0];
+      if (odd && !JSON.stringify(input).includes(odd)) {
+        throw new ToolRejection(`Huruf besar di tengah kata salah: ${odd}.`);
+      }
       const invented = inventedNumbers(text, [input]);
       if (invented.length) {
         throw new ToolRejection(`Angka ini tidak ada di data: ${invented.join(', ')}.`);
