@@ -87,11 +87,11 @@ describe('percobaan masuk', () => {
   it('menahan satu jaringan yang mencoba banyak email', async () => {
     const service = new AuthService(new MockAuthRepository());
     const attempt = (i: number, ip: string) => service.login(`orang${i}@example.com`, 'salah', ip);
-    for (let i = 0; i < 50; i++) {
-      await expect(attempt(i, '10.0.0.1')).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
-    }
-    await expect(attempt(50, '10.0.0.1')).rejects.toMatchObject({ code: 'RATE_LIMITED' });
-    await expect(attempt(50, '10.0.0.2')).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+    const codes = (await Promise.allSettled(Array.from({ length: 110 }, (_, i) => attempt(i, '10.0.0.1'))))
+      .map((outcome) => (outcome.status === 'rejected' ? outcome.reason.code : 'masuk'));
+    expect(codes.filter((code) => code === 'UNAUTHORIZED')).toHaveLength(100);
+    expect(codes.filter((code) => code === 'RATE_LIMITED')).toHaveLength(10);
+    await expect(attempt(0, '10.0.0.2')).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
   }, 20_000);
 });
 

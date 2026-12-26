@@ -16,7 +16,7 @@ Dijalankan 27 Desember 2026 ke server produksi memakai akun coba buatan sendiri.
 
 | Endpoint | Batas |
 |---|---|
-| Gagal masuk | 10 per email dan 50 untuk semua email, tiap 15 menit |
+| Masuk | 10 kali gagal per email dan 100 percobaan untuk semua email, tiap 15 menit |
 | Akun baru | 20 tiap jam |
 | Pencarian program | 120 tiap menit |
 | Tugas agent | 60 tiap jam |
