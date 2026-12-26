@@ -71,6 +71,14 @@ describe('menulis', () => {
     expect(ai.received[1]).toContain('9000');
   });
 
+  it('proposal tidak memuat huruf besar di tengah kata', async () => {
+    const save = (subject: string): [string, object][] => [['save_proposal', { subject, body }]];
+    const input = { program, creatorName: 'Uji', creatorProfile: 'Kreator di TikTok' };
+    const ai = scriptedAi(save('PenaWARan kerja sama'), save('Kerja sama di TikTok untuk UMKM'));
+    expect((await draftProposal({ ai, persona }, input, signal)).subject).toContain('TikTok');
+    expect(ai.received[0]).toContain('PenaWARan');
+  });
+
   it('naskah harus muat di durasi dan berurutan', async () => {
     const scene = (role: string, narration = 'Dapur kecil sering repot') => ({ role, visual: 'Dapur', narration });
     const save = (...scenes: object[]): [string, object][] => [['save_script', { scenes }]];
