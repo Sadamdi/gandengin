@@ -8,6 +8,7 @@ import '../features/auth/login_page.dart';
 import '../features/auth/register_page.dart';
 import '../features/auth/splash_page.dart';
 import '../features/claims/caption_page.dart';
+import '../features/commissions/appeal_page.dart';
 import '../features/commissions/commissions_page.dart';
 import '../features/discover/discover_page.dart';
 import '../features/discover/data/program.dart';
@@ -95,6 +96,7 @@ GoRouter createRouter(
       page('/persetujuan/:id', (state) => ApprovalPage(id: id(state))),
       page('/naskah/:id', (state) => ScriptPage(id: id(state))),
       page('/naskah/:id/baca', (state) => PrompterPage(id: id(state))),
+      page('/komisi/:id/banding', (state) => AppealPage(id: id(state))),
       page(
         '/cek-caption',
         (state) => CaptionPage(initialText: state.extra as String?),

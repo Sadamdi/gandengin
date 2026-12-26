@@ -36,6 +36,7 @@ class _GandenginAppState extends State<GandenginApp> {
     _services.theme.load();
     _services.intro.load();
     _services.sharedText.listen();
+    _services.reminders.listen();
   }
 
   /// Gambar Beranda disiapkan selama layar pembuka, supaya tidak muncul telat.

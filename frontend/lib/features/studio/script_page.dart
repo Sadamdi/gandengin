@@ -12,7 +12,9 @@ import '../../core/widgets/motion.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/pieces.dart';
 import '../claims/finding_view.dart';
+import 'caption_card.dart';
 import 'data/script.dart';
+import 'schedule_card.dart';
 import 'studio_page.dart';
 
 class ScriptPage extends StatefulWidget {
@@ -135,6 +137,12 @@ class _ScriptPageState extends State<ScriptPage> {
             child: _SceneCard(number: index + 1, script: script, scene: scene),
           ),
         ),
+      const SizedBox(height: 12),
+      Text('Saat mengunggah', style: context.text.headlineSmall),
+      const SizedBox(height: 10),
+      CaptionCard(script),
+      const SizedBox(height: 12),
+      ScheduleCard(script),
     ],
   );
 }

@@ -8,6 +8,7 @@ import '../features/proposals/data/proposal_repository.dart';
 import '../features/runs/data/run_repository.dart';
 import '../features/studio/data/script_repository.dart';
 import 'api/api_client.dart';
+import 'reminders.dart';
 import 'session/intro_setting.dart';
 import 'session/session.dart';
 import 'session/theme_setting.dart';
@@ -20,15 +21,22 @@ class DataChanges extends ChangeNotifier {
 
 /// Semua yang dipakai bersama oleh layar. Dibuat sekali saat aplikasi menyala.
 class AppServices {
-  AppServices({required this.api, TokenStore? tokens})
+  AppServices({required this.api, TokenStore? tokens, Reminders? reminders})
     : session = tokens == null ? Session(api) : Session(api, tokens),
+      reminders = reminders ?? DeviceReminders(),
       claims = ClaimRepository(api) {
     programs = ProgramRepository(api, changes);
     commissions = CommissionRepository(api, changes);
     runs = RunRepository(api, changes);
     proposals = ProposalRepository(api, changes);
     approvals = ApprovalRepository(api, changes);
-    scripts = ScriptRepository(api, changes);
+    scripts = ScriptRepository(api, changes, this.reminders);
+    session.addListener(_forgetReminders);
+  }
+
+  /// Pengingat milik akun ini tidak boleh muncul setelah keluar.
+  void _forgetReminders() {
+    if (session.status == SessionStatus.signedOut) reminders.replaceAll([]);
   }
 
   final ApiClient api;
@@ -38,6 +46,7 @@ class AppServices {
   final DataChanges changes = DataChanges();
 
   final SharedText sharedText = SharedText();
+  final Reminders reminders;
 
   final ClaimRepository claims;
   late final ProgramRepository programs;
@@ -53,6 +62,7 @@ class AppServices {
     intro.dispose();
     changes.dispose();
     sharedText.dispose();
+    reminders.dispose();
     api.close();
   }
 }

@@ -2,10 +2,13 @@ import { z } from 'zod';
 import type { Commission, Script } from '../../contract/schemas';
 import type { Ai } from '../../lib/ai';
 import { converse, defineTool, ToolRejection } from './conversation';
-import { rejectUnfinished } from './textRules';
+import { realNewlines, rejectUnfinished } from './textRules';
 
 const ATTEMPTS = 4;
 const LAW = /\b(?:pasal|undang-undang|uu|peraturan (?:pemerintah|menteri)|permendag)\b/i;
+
+const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
+const longDate = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'UTC' });
 
 const draftSchema = z.object({
   body: z.string().trim().min(150).max(2500),
@@ -35,11 +38,18 @@ export interface AppealInput {
 
 export async function draftAppeal(
   { ai, persona }: { ai: Ai; persona: string },
-  { script, ...input }: AppealInput,
+  { script, commission, ...input }: AppealInput,
   signal: AbortSignal,
 ): Promise<AppealDraft> {
   const task = {
     ...input,
+    // Ditulis seperti di surat, supaya model tidak menyalin angka mentah.
+    commission: {
+      program: commission.programName,
+      amount: rupiah.format(commission.amount).replace(/\s/g, ''),
+      earnedOn: longDate.format(new Date(commission.earnedOn)),
+      note: commission.note,
+    },
     script: script && {
       narration: script.scenes.map(({ narration }) => narration),
       risks: script.findings.map(({ quote, reason }) => ({ quote, reason })),
@@ -56,7 +66,7 @@ export async function draftAppeal(
       if (law && !LAW.test(`${input.notice} ${input.explanation}`)) {
         throw new ToolRejection(`Jangan mengutip aturan hukum yang tidak ada di data: ${law}.`);
       }
-      return { done: draft };
+      return { done: { ...draft, body: realNewlines(draft.body) } };
     },
   );
   return (await converse(ai, {

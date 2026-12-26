@@ -111,6 +111,12 @@ describe('surat banding', () => {
     expect(ai.received[1]).toContain('3');
   });
 
+  it('baris baru yang tertulis sebagai huruf dirapikan', async () => {
+    const ai = scriptedAi(save(`Halo tim,\\n\\n${letter}`));
+    const { body: text } = await draftAppeal({ ai, persona }, input, signal);
+    expect(text.startsWith('Halo tim,\n\nHalo')).toBe(true);
+  });
+
   it('boleh menyebut pasal yang ditulis platform', async () => {
     const ai = scriptedAi(save(`${letter} Saya sudah membaca Pasal yang disebut.`));
     const notice = 'Melanggar Pasal konten asli.';

@@ -9,6 +9,27 @@ enum CommissionStatus {
   final String label;
 }
 
+/// Surat yang disusun agent untuk disalin pengguna.
+class Appeal {
+  const Appeal({
+    required this.body,
+    required this.evidence,
+    required this.weakness,
+  });
+
+  factory Appeal.fromJson(Json json) => Appeal(
+    body: json['body']! as String,
+    evidence: (json['evidence']! as List<Object?>).cast<String>(),
+    weakness: json['weakness'] as String?,
+  );
+
+  final String body;
+  final List<String> evidence;
+
+  /// Hal yang bisa membuat banding ditolak, kalau ada.
+  final String? weakness;
+}
+
 /// Bentuknya mengikuti `commissionSchema` di backend/src/contract/schemas.ts.
 class Commission {
   const Commission({
@@ -19,6 +40,7 @@ class Commission {
     required this.status,
     required this.earnedOn,
     required this.note,
+    this.appeal,
   });
 
   factory Commission.fromJson(Json json) => Commission(
@@ -29,6 +51,10 @@ class Commission {
     status: CommissionStatus.values.byName(json['status']! as String),
     earnedOn: DateTime.parse(json['earnedOn']! as String),
     note: json['note']! as String,
+    appeal: switch (json['appeal']) {
+      final Json appeal => Appeal.fromJson(appeal),
+      _ => null,
+    },
   );
 
   /// Kosong untuk catatan yang belum disimpan.
@@ -41,6 +67,7 @@ class Commission {
   final CommissionStatus status;
   final DateTime earnedOn;
   final String note;
+  final Appeal? appeal;
 
   int get net => amount - deducted;
 

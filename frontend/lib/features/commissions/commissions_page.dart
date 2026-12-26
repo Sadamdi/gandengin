@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
 import '../../core/launch.dart';
@@ -282,7 +283,7 @@ class _EntryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors, text = context.text;
-    return InkWell(
+    final row = InkWell(
       onTap: () => CommissionsPage._open(context, entry),
       borderRadius: BorderRadius.circular(14),
       child: Padding(
@@ -327,6 +328,25 @@ class _EntryRow extends StatelessWidget {
           ],
         ),
       ),
+    );
+    if (entry.status != CommissionStatus.held) return row;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        row,
+        FilledButton.icon(
+          onPressed: () => context.push('/komisi/${entry.id}/banding'),
+          style: FilledButton.styleFrom(
+            backgroundColor: c.primarySoft,
+            foregroundColor: c.primary,
+          ),
+          icon: const Icon(Icons.edit_note_rounded, size: 20),
+          label: Text(
+            entry.appeal == null ? 'Susun surat banding' : 'Buka surat banding',
+          ),
+        ),
+        const SizedBox(height: 10),
+      ],
     );
   }
 }

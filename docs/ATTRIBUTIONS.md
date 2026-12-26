@@ -4,7 +4,8 @@ Guidebook mewajibkan sumber kutipan, data, aset, dan pustaka dicantumkan. Tambah
 
 | Nama | Dipakai untuk | Lisensi | Lokasi |
 |---|---|---|---|
-| Flutter, go_router, http, flutter_secure_storage, shared_preferences, url_launcher, wakelock_plus, camera, gal, flutter_lints | Aplikasi | BSD-3-Clause | `frontend/pubspec.yaml` |
+| Flutter, go_router, http, flutter_secure_storage, shared_preferences, url_launcher, wakelock_plus, camera, gal, flutter_local_notifications, flutter_lints | Aplikasi | BSD-3-Clause | `frontend/pubspec.yaml` |
+| timezone | Waktu pengingat di aplikasi | BSD-2-Clause | `frontend/pubspec.yaml` |
 | Express, cors, helmet, pino, pino-http, Zod, pg, aws4fetch, @modelcontextprotocol/sdk | Server | MIT | `backend/package.json`, `deploy/gateway/package.json` |
 | Data program afiliasi dari registri publik open-affiliate | Pencarian program, diambil langsung saat dipakai | Cek lisensi datanya sebelum pengumpulan | [Repo registri](https://github.com/Affitor/open-affiliate) |
 | [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) | Huruf judul | OFL 1.1 | `frontend/assets/fonts` |

@@ -1,6 +1,9 @@
 import { ToolRejection } from './conversation';
 import { inventedNumbers } from './grounding';
 
+/** Sebagian model mengirim baris baru sebagai dua huruf, garis miring dan n. */
+export const realNewlines = (text: string) => text.replace(/\\r?\\n|\\n/g, '\n');
+
 /** Syarat yang sama untuk semua tulisan model yang akan disalin atau dikirim pengguna. */
 export function rejectUnfinished(text: string, sources: unknown[]) {
   if (/\[[^\]\n]*\]|\{[^}\n]*\}/.test(text)) {

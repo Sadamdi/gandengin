@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:gandengin/core/api/api_client.dart';
 import 'package:gandengin/core/app_scope.dart';
+import 'package:gandengin/core/reminders.dart';
 import 'package:gandengin/core/session/session.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -34,6 +35,18 @@ class MemoryTokenStore implements TokenStore {
   Future<void> clear() async => token = null;
 }
 
+class FakeReminders extends Reminders {
+  List<Reminder> upcoming = const [];
+  bool allowed = true;
+
+  @override
+  Future<void> listen() async {}
+  @override
+  Future<bool> allow() async => allowed;
+  @override
+  Future<void> replaceAll(List<Reminder> next) async => upcoming = next;
+}
+
 /// Server palsu. [respond] menerima "METODE /alamat" dan mengembalikan isi `data`
 /// atau [ApiFailure]. Semua permintaan dicatat di [requests].
 class FakeServer {
@@ -41,10 +54,12 @@ class FakeServer {
 
   Responder respond;
   final MemoryTokenStore tokens;
+  final reminders = FakeReminders();
   final requests = <String>[];
 
   late final services = AppServices(
     tokens: tokens,
+    reminders: reminders,
     api: ApiClient(baseUrl: 'http://uji', client: MockClient(_handle)),
   );
 

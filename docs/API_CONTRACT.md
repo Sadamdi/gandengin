@@ -61,9 +61,12 @@ Semua endpoint sudah dibuat. Kalau database, model AI, atau persona belum diisi,
 | GET | `/scripts` | Daftar naskah | Ya | Asli |
 | GET, PATCH | `/scripts/{id}` | Baca dan ubah naskah | Ya | Asli |
 | POST | `/scripts/{id}/check` | Periksa klaim berisiko | Ya | Asli |
+| POST | `/scripts/{id}/caption` | Buat caption dan tagar, lalu periksa klaimnya | Ya | Asli |
+| PATCH | `/scripts/{id}/schedule` | Atur rencana tayang | Ya | Asli |
 | POST | `/claims/check` | Periksa caption atau kalimat bebas | Ya | Asli |
 | GET, POST | `/commissions` | Lihat dan tambah catatan komisi | Ya | Asli |
 | PATCH, DELETE | `/commissions/{id}` | Ganti dan hapus catatan komisi | Ya | Asli |
+| POST | `/commissions/{id}/appeal` | Susun surat banding untuk komisi yang ditahan | Ya | Asli |
 | GET | `/connections` | Akun terhubung | Ya | Asli |
 | POST | `/connections/email/authorize` | Mulai izin email | Ya | Menjawab `CONFLICT` sampai akun email asli didukung |
 | DELETE | `/connections/email` | Putuskan email | Ya | Asli |
