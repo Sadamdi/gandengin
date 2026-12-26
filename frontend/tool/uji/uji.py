@@ -201,6 +201,8 @@ def main() -> None:
 
     rusak = [b for b in adb("logcat", "-b", "crash", "-d").splitlines() if PAKET in b]
     galat = [b for b in adb("logcat", "-d", "-s", "flutter:E", "AndroidRuntime:E").splitlines() if "E " in b]
+    # Mesin grafis emulator mencatat ini saat memilih mode gambar, padahal berhasil.
+    galat = [b for b in galat if "EGL Error: Success" not in b]
     galat += [b for b in adb("logcat", "-d", "-s", "ActivityManager:E").splitlines() if f"ANR in {PAKET}" in b]
     if rusak or galat:
         gagal("\n".join(rusak + galat))
