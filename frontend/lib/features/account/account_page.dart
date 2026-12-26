@@ -6,7 +6,6 @@ import '../../core/config/app_config.dart';
 import '../../core/format.dart';
 import '../../core/session/session.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/widgets/busy_button.dart';
 import '../../core/widgets/live_query.dart';
 import '../../core/widgets/pieces.dart';
 import 'avatar.dart';
@@ -18,6 +17,7 @@ class AccountPage extends StatelessWidget {
       await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
+          titleTextStyle: context.text.titleLarge,
           title: const Text('Keluar dari akun?'),
           content: Text(
             user?.isGuest ?? false
@@ -77,10 +77,9 @@ class AccountPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            BusyButton(
-              label: 'Keluar',
-              icon: Icons.logout_rounded,
-              look: ButtonLook.outlined,
+            OutlinedButton.icon(
+              label: const Text('Keluar'),
+              icon: const Icon(Icons.logout_rounded, size: 20),
               onPressed: () async {
                 if (await _confirmLogout(context, user)) {
                   await services.session.logout();
