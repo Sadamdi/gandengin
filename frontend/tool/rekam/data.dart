@@ -215,14 +215,14 @@ const sepatu = {
   'id': 'own_1',
   'source': 'own',
   'isSample': false,
-  'name': 'Sepatu lari ringan',
+  'name': 'Dumbel rumahan 3 kg',
   'category': 'Olahraga',
   'summary': '',
   'commission': {'type': 'one-time', 'label': '7,5%', 'percent': 7.5},
   'cookieDays': null,
   'verified': false,
   'restrictions': ['Harga harus sesuai halaman produk'],
-  'signupUrl': 'https://example.com/sepatu',
+  'signupUrl': 'https://example.com/dumbel',
 };
 
 Map<String, Object?> _komisi(
@@ -246,7 +246,7 @@ Map<String, Object?> _komisi(
 final komisi = <Object>[
   _komisi(1, 'Wajan Dapur Nusa', 640000, 3200, 'waiting', '2026-12-22'),
   _komisi(2, 'Serum Kulit Teduh', 1250000, 6250, 'paid', '2026-12-09'),
-  _komisi(3, 'Sepatu lari ringan', 300000, 0, 'held', '2026-11-27'),
+  _komisi(3, 'Dumbel rumahan 3 kg', 300000, 0, 'held', '2026-11-27'),
   _komisi(4, 'Sambal Rasa Nenek', 820000, 0, 'paid', '2026-11-11'),
   _komisi(5, 'Tas kanvas Lemari Lina', 560000, 0, 'paid', '2026-10-18'),
 ];

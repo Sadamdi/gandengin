@@ -38,5 +38,9 @@ export function authRoutes(service: AuthService): Router {
   router.get('/me', requireAuth(service), (_req, res) => {
     sendData(res, currentUser(res));
   });
+  router.delete('/me', requireAuth(service), async (_req, res) => {
+    await service.deleteAccount(currentUser(res));
+    sendData(res, {});
+  });
   return router;
 }

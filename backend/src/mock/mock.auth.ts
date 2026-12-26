@@ -30,6 +30,12 @@ export class MockAuthRepository implements AuthRepository {
     return true;
   }
 
+  async deleteAccount(userId: string): Promise<void> {
+    for (const [email, account] of this.accounts) {
+      if (account.id === userId) this.accounts.delete(email);
+    }
+  }
+
   async saveSession(tokenHash: string, userId: string): Promise<void> {
     this.sessions.set(tokenHash, userId);
   }

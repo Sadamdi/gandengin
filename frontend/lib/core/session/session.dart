@@ -121,6 +121,12 @@ class Session extends ChangeNotifier {
     await _forget(null);
   }
 
+  /// Menghapus akun dan semua isinya dari server, lalu keluar.
+  Future<void> deleteAccount() async {
+    await _api.delete('/me');
+    await _forget('Akunmu dan semua isinya sudah dihapus.');
+  }
+
   Future<User> _loadUser() async =>
       User.fromJson(await _api.get('/me') as Json);
 

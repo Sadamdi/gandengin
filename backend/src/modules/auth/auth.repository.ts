@@ -9,6 +9,8 @@ export interface AuthRepository {
   findAccount(email: string): Promise<Account | null>;
   /** Mengembalikan false kalau email sudah dipakai. */
   createAccount(account: Account): Promise<boolean>;
+  /** Semua isi ruang kerjanya ikut terhapus. */
+  deleteAccount(userId: string): Promise<void>;
   saveSession(tokenHash: string, userId: string, expiresAt: Date): Promise<void>;
   deleteSession(tokenHash: string): Promise<void>;
   findSessionUser(tokenHash: string): Promise<User | null>;
@@ -38,6 +40,10 @@ export class PostgresAuthRepository implements AuthRepository {
       [id, name, email, expiresAt, passwordHash],
     );
     return rowCount === 1;
+  }
+
+  async deleteAccount(userId: string): Promise<void> {
+    await this.pool.query('delete from users where id = $1', [userId]);
   }
 
   async saveSession(tokenHash: string, userId: string, expiresAt: Date): Promise<void> {
