@@ -53,8 +53,8 @@ class _BurstState extends State<Burst> with SingleTickerProviderStateMixin {
 
 class _Piece {
   _Piece(Random random, int index)
-    // Dibagi rata mengelilingi pusat, lalu digeser sedikit supaya tidak kaku.
-    : angle = (index + random.nextDouble() * 0.8) / count * 2 * pi,
+    // Terbagi rata seperti kipas ke atas, supaya tidak jatuh menimpa judul.
+    : angle = -pi * (1.06 - (index + random.nextDouble() * 0.8) / count * 1.12),
       reach = 110 + random.nextDouble() * 70,
       size = 9 + random.nextDouble() * 7,
       spin = (random.nextDouble() - 0.5) * 7,
@@ -88,7 +88,7 @@ class _BurstPainter extends CustomPainter {
       final offset =
           size.center(Offset.zero) +
           Offset.fromDirection(piece.angle, 40 + piece.reach * out) +
-          Offset(0, 90 * t * t);
+          Offset(0, 40 * t * t);
       final paint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round

@@ -18,15 +18,16 @@ const T = tegak
 for (const [nama, nilai] of Object.entries(T)) document.documentElement.style.setProperty(`--${nama}`, `${nilai}px`);
 
 // Potongan rekaman: [detik film, nomor bingkai rekaman]. Di antaranya lurus.
-const KLIP = DATA.klip;
+const KLIP = DATA.klip, AKHIR = DATA.akhir;
 const KATA = [
   { mulai: 0.15, akhir: 2.35, warna: PUTIH, besar: true, baris: ['Kamu bikin', 'kontennya.', '*Siapa cari', '*brand-nya?'] },
   { mulai: 4.7, akhir: 8.2, warna: PUTIH, baris: ['Suruh agent', 'yang mencari.'] },
   { mulai: 8.4, akhir: 11.3, warna: PUTIH, baris: ['Lengkap dengan', 'alasannya.'] },
   { mulai: 11.7, akhir: 13.8, warna: TINTA, baris: ['Emailnya', 'tertahan.'] },
   { mulai: 14, akhir: 16.8, warna: TINTA, baris: ['Sampai kamu', 'geser.'], ganti: DATA.kunci, ke: PUTIH },
-  { mulai: 17.2, akhir: 19.8, warna: TINTA, baris: ['Naskahnya', 'diperiksa.'] },
-  { mulai: 20, akhir: 22.8, warna: TINTA, baris: ['Baru kamu', 'rekam.'] },
+  { mulai: 17.2, akhir: 20.1, warna: TINTA, baris: ['Naskahnya', 'diperiksa.'] },
+  { mulai: 20.25, akhir: 22.15, warna: TINTA, baris: ['Kamu betulkan', 'kalimatnya.'] },
+  { mulai: 22.3, akhir: AKHIR - 0.1, warna: TINTA, baris: ['Baru kamu', 'rekam.'] },
 ];
 
 // Latar berganti lewat lingkaran yang membesar, dari titik yang punya arti.
@@ -37,7 +38,7 @@ const LATAR = [
   { mulai: 11.4, warna: JINGGA, dari: tengahHp },
   { mulai: DATA.kunci, warna: HIJAU, dari: cincinGeser },
   { mulai: 16.95, warna: KRIM, dari: tengahHp },
-  { mulai: 22.9, warna: HIJAU, dari: tengahHp },
+  { mulai: AKHIR, warna: HIJAU, dari: tengahHp },
 ];
 
 const kata = KATA.map((k) => {
@@ -94,14 +95,14 @@ function tulisan(t) {
 }
 
 function logo(t) {
-  const el = $('logo'), akhir = t > 20;
-  const mulai = akhir ? 23.1 : 2.4;
+  const el = $('logo'), akhir = t > AKHIR - 1;
+  const mulai = akhir ? AKHIR + 0.2 : 2.4;
   const tampil = akhir ? t >= mulai : t >= mulai && t < 4.75;
   el.style.display = tampil ? '' : 'none';
   if (!tampil) return;
   const p = maju(t, mulai, 0.95), pergi = akhir ? 0 : masuk(maju(t, 4.4, 0.35));
   const besar = akhir ? (tegak ? 260 : 220) : tegak ? 560 : 520;
-  const x = akhir ? (tegak ? W / 2 : 420) : W / 2, y = akhir ? (tegak ? 430 : 330) : H / 2 - 40;
+  const x = akhir ? (tegak ? W / 2 : 366) : W / 2, y = akhir ? (tegak ? 430 : 320) : H / 2 - 40;
   // Badan logo tidak tepat di tengah kotaknya, jadi digeser setengah unit.
   Object.assign(el.style, { width: `${besar}px`, left: `${x - besar * 0.48}px`, top: `${y - besar / 2}px`, transform: `scale(${1 - pergi}) rotate(${-40 * pergi}deg)` });
   const cincin = keluar(jepit(p / 0.5)), kait = lentur(jepit((p - 0.35) / 0.65));
@@ -129,7 +130,7 @@ function maskot(t) {
   const el = $('maskot');
   const b = [
     { a: 0.5, z: 2.45, s: 'bingung', x: tegak ? 700 : 1500, y: tegak ? 1500 : 760, u: tegak ? 420 : 420 },
-    { a: 23.5, z: 99, s: 'selesai', x: tegak ? W / 2 : 1560, y: tegak ? 1640 : 880, u: tegak ? 380 : 260, lompat: [24, 25.5] },
+    { a: AKHIR + 0.6, z: 99, s: 'selesai', x: tegak ? W / 2 : 1700, y: tegak ? 1640 : 760, u: tegak ? 380 : 300, lompat: [AKHIR + 1.1, AKHIR + 2.6] },
   ].find((m) => t >= m.a && t < m.z);
   el.style.display = b ? '' : 'none';
   if (!b) return;
@@ -153,10 +154,10 @@ function bingkai(t) {
 
 let terpasang = '';
 async function hp(t) {
-  const el = $('hp'), tampil = t > 4.45 && t < 23.3;
+  const el = $('hp'), tampil = t > 4.45 && t < AKHIR + 0.4;
   el.style.display = tampil ? '' : 'none';
   if (!tampil) return;
-  const datang = keluar(maju(t, 4.5, 0.9)), pergi = masuk(maju(t, 22.85, 0.4));
+  const datang = keluar(maju(t, 4.5, 0.9)), pergi = masuk(maju(t, AKHIR - 0.05, 0.4));
   // Setiap ganti cerita, HP berputar tipis seperti dibalik ke sisi berikutnya.
   let putar = 24 * (1 - datang);
   for (const batas of [11.5, 17]) {
@@ -183,10 +184,10 @@ async function hp(t) {
 }
 
 function akhir(t) {
-  $('akhir').style.display = t >= 23.2 ? '' : 'none';
-  if (t < 23.2) return;
-  const a = keluar(maju(t, 23.7, 0.6)), b = lentur(maju(t, 24.1, 0.55));
-  if (tegak) $('akhir').style.paddingTop = '210px'; else $('akhir').style.padding = '190px 0 0 60px';
+  $('akhir').style.display = t >= AKHIR + 0.3 ? '' : 'none';
+  if (t < AKHIR + 0.3) return;
+  const a = keluar(maju(t, AKHIR + 0.8, 0.6)), b = lentur(maju(t, AKHIR + 1.2, 0.55));
+  if (tegak) $('akhir').style.paddingTop = '210px'; else Object.assign($('akhir').style, { justifyContent: 'start', padding: '100px 0 0 300px', gap: '150px' });
   $('tulisan').style.cssText = `opacity:${a};transform:translateY(${60 * (1 - a)}px)`;
   $('qr').style.transform = `scale(${b})`;
 }

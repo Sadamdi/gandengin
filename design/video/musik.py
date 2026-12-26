@@ -38,7 +38,7 @@ def sapuan(lama: float = 0.55) -> np.ndarray:
     return r * np.sin(np.linspace(0, np.pi, n)) ** 2
 
 
-def buat(tujuan: Path, lama: float, kunci: float, pindah: list[float], letup: list[float]) -> None:
+def buat(tujuan: Path, lama: float, kunci: list[float], pindah: list[float], letup: list[float]) -> None:
     kiri, kanan = np.zeros(int((lama + 1) * SR)), np.zeros(int((lama + 1) * SR))
 
     def taruh(x, t, vol=1.0, arah=0.0):
@@ -57,8 +57,8 @@ def buat(tujuan: Path, lama: float, kunci: float, pindah: list[float], letup: li
         t = b * KETUK
         a = akor[(b // 4) % 4]
         penuh = 2.5 <= t < lama - 2
-        # Musik menahan napas sebelum kait mengunci.
-        tahan = kunci - 1.1 < t < kunci - 0.05
+        # Musik menahan napas sebelum kait digeser mengunci.
+        tahan = kunci[1] - 1.1 < t < kunci[1] - 0.05
         for s in range(2):
             i = (b * 2 + s) % 8
             taruh(nada(hz(a[pola[i]] + 12), 0.7, 0.2, kayu), t + s * KETUK / 2, 0.05 if tahan else 0.13, 0.35 if i % 2 else -0.35)
@@ -79,9 +79,8 @@ def buat(tujuan: Path, lama: float, kunci: float, pindah: list[float], letup: li
         for j, m in enumerate((77, 81, 84)):
             taruh(nada(hz(m), 1.4, 0.45, kayu), t + 0.05 * j, 0.2 * vol, (j - 1) / 3)
 
-    terkunci(2.4 + 0.66)
-    terkunci(kunci, 1.3)
-    terkunci(23.1 + 0.66)
+    for i, t in enumerate(kunci):
+        terkunci(t, 1.3 if i == 1 else 1)
     for t in pindah:
         taruh(sapuan(), t - 0.28, 0.55)
     for t in letup:

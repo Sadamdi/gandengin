@@ -39,6 +39,8 @@ class Perekam {
     bool pembuka = false,
   }) async {
     await _pasangHuruf();
+    // Bayangan asli, bukan garis tebal pengganti yang dipakai tes.
+    debugDisableShadows = false;
     final folder = Directory('build/rekam/$nama');
     if (folder.existsSync()) folder.deleteSync(recursive: true);
     folder.createSync(recursive: true);
@@ -120,7 +122,7 @@ class Perekam {
   /// Mengisi [sasaran] huruf demi huruf.
   Future<void> ketik(Finder sasaran, String teks) async {
     for (var i = 1; i <= teks.length; i++) {
-      await tester.enterText(sasaran, teks.substring(0, i));
+      await tester.enterText(sasaran.first, teks.substring(0, i));
       await rekam(1 / laju);
     }
   }
@@ -129,6 +131,7 @@ class Perekam {
     File(
       '${_folder.path}/sentuh.json',
     ).writeAsStringSync(jsonEncode({'bingkai': _bingkai, 'sentuh': _sentuhan}));
+    debugDisableShadows = true;
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
   }
