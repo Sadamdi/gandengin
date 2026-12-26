@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../app_scope.dart';
 import '../theme/app_colors.dart';
+import 'motion.dart';
 
 /// Empat tujuan utama. Angka di Persetujuan adalah satu-satunya jingga di sini,
 /// karena hanya itu yang menunggu pengguna.
@@ -44,12 +45,16 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    Widget approvalIcon(IconData icon) => Badge(
-      isLabelVisible: _waiting > 0,
-      label: Text('$_waiting'),
-      backgroundColor: c.action,
-      textColor: c.onAction,
-      child: Icon(icon),
+    // Ikonnya melompat kalau ada keputusan baru yang ditunggu.
+    final approvals = Pop(
+      key: ValueKey(_waiting),
+      child: Badge(
+        isLabelVisible: _waiting > 0,
+        label: Text('$_waiting'),
+        backgroundColor: c.action,
+        textColor: c.onAction,
+        child: const Icon(Icons.how_to_reg_rounded),
+      ),
     );
     final shell = widget.shell;
     return Scaffold(
@@ -68,20 +73,20 @@ class _AppShellState extends State<AppShell> {
           destinations: [
             const NavigationDestination(
               icon: Icon(Icons.home_rounded),
+              selectedIcon: Pop(child: Icon(Icons.home_rounded)),
               label: 'Beranda',
             ),
             const NavigationDestination(
               icon: Icon(Icons.travel_explore_rounded),
+              selectedIcon: Pop(child: Icon(Icons.travel_explore_rounded)),
               label: 'Cari',
             ),
             const NavigationDestination(
               icon: Icon(Icons.movie_rounded),
+              selectedIcon: Pop(child: Icon(Icons.movie_rounded)),
               label: 'Studio',
             ),
-            NavigationDestination(
-              icon: approvalIcon(Icons.how_to_reg_rounded),
-              label: 'Persetujuan',
-            ),
+            NavigationDestination(icon: approvals, label: 'Persetujuan'),
           ],
         ),
       ),

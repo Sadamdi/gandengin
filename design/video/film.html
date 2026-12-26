@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<title>Film Gandengin</title>
+<style>
+@font-face{font-family:Bricolage;font-weight:800;src:url(../../frontend/assets/fonts/BricolageGrotesque-800.ttf)}
+@font-face{font-family:Figtree;font-weight:500;src:url(../../frontend/assets/fonts/Figtree-500.ttf)}
+@font-face{font-family:Figtree;font-weight:700;src:url(../../frontend/assets/fonts/Figtree-700.ttf)}
+*{box-sizing:border-box;margin:0}
+body{overflow:hidden;background:#0B4B36;font:500 34px/1.35 Figtree}
+#film{position:relative;overflow:hidden;width:100vw;height:100vh}
+#film>*{position:absolute}
+.latar{inset:0}
+.kata{font:800 var(--besar)/1.02 Bricolage;letter-spacing:-.025em;left:var(--kiri);top:var(--atas);width:var(--lebar)}
+.kata .baris{display:block;overflow:hidden;padding:.08em 0 .16em;margin-bottom:-.14em}
+.kata .baris span{display:inline-block;white-space:pre}
+#hp{border-radius:calc(var(--hp)*.115);border:calc(var(--hp)*.022) solid #10241C;overflow:hidden;background:#F3F6F1;width:var(--hp);transform-origin:50% 60%}
+#hp img{display:block;width:100%}
+#bilah{position:absolute;left:0;right:0;top:0;height:4.7%;display:flex;align-items:center;justify-content:space-between;padding:1.5% 9% 0;font:700 calc(var(--hp)*.036)/1 Figtree}
+#bilah i{display:block;width:calc(var(--hp)*.058);height:calc(var(--hp)*.028);border-radius:calc(var(--hp)*.009);background:currentColor}
+#jari{position:absolute;width:15%;aspect-ratio:1;border-radius:50%;background:#10241C55;border:3px solid #FFFFFFAA;transform:translate(-50%,-50%)}
+#akhir{inset:0;display:flex;align-items:center;justify-content:center;gap:90px;color:#FFF6E9}
+#akhir.tegak{flex-direction:column;gap:64px;text-align:center}
+#akhir h1{font:800 104px/1 Bricolage;letter-spacing:-.025em}
+#akhir p{margin-top:20px;color:#B9D6C6;font-size:40px}
+#qr{background:#FFF6E9;border-radius:36px;padding:36px}
+#qr img{display:block;width:300px;height:300px}
+svg{overflow:visible}
+</style>
+<div id="film">
+  <div class="latar" id="dasar"></div>
+  <svg class="latar" id="sapuan" width="100%" height="100%"><circle id="lingkaran"/></svg>
+  <svg id="logo" viewBox="0 0 96 96">
+    <circle id="cincin" cx="46" cy="37" r="23" fill="none" stroke="#FFF6E9" stroke-width="11" pathLength="1" stroke-dasharray="1" transform="rotate(-90 46 37)"/>
+    <g id="kait">
+      <path id="celah" d="M55 8.5V37" stroke-width="16.2" fill="none"/>
+      <path d="M55 8.5V67a14.5 14.5 0 0 1 -29 0" fill="none" stroke="#FF7A3D" stroke-width="11" stroke-linecap="round"/>
+    </g>
+    <g id="silang" fill="none"></g>
+  </svg>
+  <div id="maskot"></div>
+  <div id="hp"><img id="layar" alt=""><div id="bilah"><b>09.41</b><i></i></div><div id="jari"></div></div>
+  <div id="akhir"><div id="tulisan"><h1>Gandengin</h1><p>Agent bekerja, kamu memutuskan.<br>Pindai untuk mencoba di Android.</p></div><div id="qr"><img alt=""></div></div>
+</div>
+<script src="data.js"></script>
+<script src="film.js"></script>
+</html>

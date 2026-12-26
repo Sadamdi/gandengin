@@ -5,6 +5,7 @@ import '../../core/widgets/appear.dart';
 import '../../core/widgets/live_query.dart';
 import '../../core/widgets/mascot.dart';
 import '../../core/widgets/pieces.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/state_view.dart';
 import '../runs/start_run.dart';
 import 'data/program.dart';
@@ -40,6 +41,7 @@ class _DiscoverPageState extends State<DiscoverPage> {
         Expanded(
           child: LiveQuery<List<Program>>(
             queryKey: _keyword,
+            placeholder: Skeleton.cards(),
             load: (services) => services.programs.search(_keyword),
             builder: _buildList,
           ),

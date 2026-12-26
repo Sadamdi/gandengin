@@ -6,6 +6,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/live_query.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/status_bar.dart';
 import 'data/script.dart';
 
@@ -21,9 +22,9 @@ class PrompterPage extends StatelessWidget {
     onDark: true,
     // Selalu gelap supaya layar tidak memantul di wajah atau produk.
     child: Theme(
-      data: buildTheme(Brightness.dark),
+      data: buildTheme(Brightness.dark)
+          .copyWith(scaffoldBackgroundColor: const Color(0xFF07100C)),
       child: Scaffold(
-        backgroundColor: const Color(0xFF07100C),
         body: LiveQuery<Script>(
           load: (services) => services.scripts.get(id),
           builder: (context, script, _) => _Prompter(script),
@@ -42,8 +43,7 @@ class _Prompter extends StatefulWidget {
   State<_Prompter> createState() => _PrompterState();
 }
 
-class _PrompterState extends State<_Prompter>
-    with SingleTickerProviderStateMixin {
+class _PrompterState extends State<_Prompter> with TickerProviderStateMixin {
   static const _cream = Color(0xFFFFF6E9);
   static const _speeds = [0.75, 1.0, 1.25, 1.5];
 
@@ -51,6 +51,17 @@ class _PrompterState extends State<_Prompter>
   late final Ticker _ticker = createTicker(_advance);
   Duration _last = Duration.zero;
   double _speed = 1;
+
+  /// Tiga detik untuk menatap kamera sebelum naskah berjalan.
+  late final _countdown =
+      AnimationController(
+        vsync: this,
+        duration: const Duration(seconds: 3),
+        // Hitungan ini fungsi, bukan hiasan, jadi tetap tiga detik.
+        animationBehavior: AnimationBehavior.preserve,
+      )..addStatusListener((status) {
+        if (status == AnimationStatus.completed) _start();
+      });
 
   @override
   void initState() {
@@ -62,6 +73,7 @@ class _PrompterState extends State<_Prompter>
   @override
   void dispose() {
     _keepAwake(false);
+    _countdown.dispose();
     _ticker.dispose();
     _scroll.dispose();
     super.dispose();
@@ -93,9 +105,20 @@ class _PrompterState extends State<_Prompter>
 
   void _toggle() {
     if (_ticker.isActive) return _pause();
+    if (_countdown.isAnimating) return setState(_countdown.reset);
     if (_scroll.offset >= _scroll.position.maxScrollExtent) _scroll.jumpTo(0);
+    // Melanjutkan dari tengah tidak perlu menunggu.
+    if (_scroll.offset > 0) return _start();
+    setState(() {
+      _countdown.forward(from: 0);
+    });
+  }
+
+  void _start() {
     _last = Duration.zero;
-    setState(_ticker.start);
+    setState(() {
+      _ticker.start();
+    });
   }
 
   void _changeSpeed() => setState(() {
@@ -111,7 +134,8 @@ class _PrompterState extends State<_Prompter>
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    final playing = _ticker.isActive;
+    final counting = _countdown.isAnimating;
+    final playing = _ticker.isActive || counting;
     return SafeArea(
       child: Column(
         children: [
@@ -139,43 +163,53 @@ class _PrompterState extends State<_Prompter>
             ),
           ),
           Expanded(
-            child: ShaderMask(
-              // Tepi atas dan bawah meredup supaya mata tetap di tengah.
-              shaderCallback: (rect) => const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0x33FFFFFF),
-                  Colors.white,
-                  Colors.white,
-                  Color(0x55FFFFFF),
-                ],
-                stops: [0, 0.18, 0.5, 1],
-              ).createShader(rect),
-              child: ListView(
-                controller: _scroll,
-                padding: EdgeInsets.fromLTRB(
-                  24,
-                  size.height * 0.16,
-                  24,
-                  size.height * 0.5,
-                ),
-                children: [
-                  for (final scene in widget.script.scenes)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 36),
-                      child: Text(
-                        scene.narration,
-                        style: context.text.headlineMedium!.copyWith(
-                          color: _cream,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 34,
-                          height: 1.35,
-                        ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                AnimatedOpacity(
+                  opacity: counting ? 0.25 : 1,
+                  duration: Motion.standard,
+                  child: ShaderMask(
+                    // Tepi atas dan bawah meredup supaya mata tetap di tengah.
+                    shaderCallback: (rect) => const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Color(0x33FFFFFF),
+                        Colors.white,
+                        Colors.white,
+                        Color(0x55FFFFFF),
+                      ],
+                      stops: [0, 0.18, 0.5, 1],
+                    ).createShader(rect),
+                    child: ListView(
+                      controller: _scroll,
+                      padding: EdgeInsets.fromLTRB(
+                        24,
+                        size.height * 0.16,
+                        24,
+                        size.height * 0.5,
                       ),
+                      children: [
+                        for (final scene in widget.script.scenes)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 36),
+                            child: Text(
+                              scene.narration,
+                              style: context.text.headlineMedium!.copyWith(
+                                color: _cream,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 34,
+                                height: 1.35,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                ],
-              ),
+                  ),
+                ),
+                if (counting) _Countdown(_countdown),
+              ],
             ),
           ),
           Padding(
@@ -184,7 +218,11 @@ class _PrompterState extends State<_Prompter>
               children: [
                 IconButton.filled(
                   onPressed: _toggle,
-                  tooltip: playing ? 'Jeda' : 'Jalankan naskah',
+                  tooltip: counting
+                      ? 'Batalkan hitungan'
+                      : playing
+                      ? 'Jeda'
+                      : 'Jalankan naskah',
                   iconSize: 32,
                   style: IconButton.styleFrom(
                     minimumSize: const Size(64, 64),
@@ -195,7 +233,11 @@ class _PrompterState extends State<_Prompter>
                     ),
                   ),
                   icon: Icon(
-                    playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                    counting
+                        ? Icons.close_rounded
+                        : playing
+                        ? Icons.pause_rounded
+                        : Icons.play_arrow_rounded,
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -235,4 +277,51 @@ class _PrompterState extends State<_Prompter>
       ),
     );
   }
+}
+
+/// Angka 3, 2, 1 di dalam cincin yang habis bersama waktunya.
+class _Countdown extends StatelessWidget {
+  const _Countdown(this.progress);
+
+  final Animation<double> progress;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: AnimatedBuilder(
+      animation: progress,
+      builder: (context, _) {
+        final left = 3 * (1 - progress.value);
+        final number = left.ceil().clamp(1, 3);
+        return Stack(
+          alignment: Alignment.center,
+          children: [
+            SizedBox.square(
+              dimension: 168,
+              child: CircularProgressIndicator(
+                value: left / 3,
+                strokeWidth: 14,
+                strokeCap: StrokeCap.round,
+                color: AppColors.mint,
+                backgroundColor: const Color(0xFF24332C),
+              ),
+            ),
+            Semantics(
+              liveRegion: true,
+              child: Pop(
+                key: ValueKey(number),
+                child: Text(
+                  '$number',
+                  style: context.text.displaySmall!.copyWith(
+                    color: const Color(0xFFFFF6E9),
+                    fontSize: 84,
+                    height: 1,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    ),
+  );
 }

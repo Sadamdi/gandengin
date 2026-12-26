@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:gandengin/core/api/api_client.dart';
@@ -15,7 +16,10 @@ class ApiFailure {
   final String message;
 }
 
-typedef Responder = Object? Function(String route, Map<String, Object?> body);
+typedef Responder = FutureOr<Object?> Function(
+  String route,
+  Map<String, Object?> body,
+);
 
 class MemoryTokenStore implements TokenStore {
   MemoryTokenStore([this.token]);
@@ -52,7 +56,8 @@ class FakeServer {
     final body = request.body.isEmpty
         ? <String, Object?>{}
         : jsonDecode(request.body) as Map<String, Object?>;
-    final result = respond(route, body);
+    // Jawaban boleh ditunda, untuk melihat keadaan memuat.
+    final result = await respond(route, body);
     if (result is ApiFailure) {
       return _json(result.status, {
         'success': false,

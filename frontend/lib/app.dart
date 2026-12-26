@@ -24,6 +24,7 @@ class _GandenginAppState extends State<GandenginApp> {
       widget.services ?? AppServices(api: ApiClient());
   late final GoRouter _router = createRouter(
     _services.session,
+    _services.intro,
     animateSplash: widget.animateSplash,
   );
 
@@ -32,6 +33,7 @@ class _GandenginAppState extends State<GandenginApp> {
     super.initState();
     _services.session.restore();
     _services.theme.load();
+    _services.intro.load();
   }
 
   @override

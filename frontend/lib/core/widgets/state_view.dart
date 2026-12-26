@@ -47,7 +47,7 @@ class StateView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Mascot(mood: mood, size: mascotSize),
+            Mascot(mood: mood, size: mascotSize, playful: true),
             const SizedBox(height: 12),
             Text(
               title,

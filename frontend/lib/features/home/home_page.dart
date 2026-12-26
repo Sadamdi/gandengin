@@ -7,6 +7,8 @@ import '../../core/widgets/appear.dart';
 import '../../core/widgets/brand_mark.dart';
 import '../../core/widgets/live_query.dart';
 import '../../core/widgets/mascot.dart';
+import '../../core/widgets/motion.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_bar.dart';
 import '../account/avatar.dart';
 import '../approvals/data/approval.dart';
@@ -32,6 +34,7 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LiveQuery<_HomeData>(
     load: _load,
+    placeholder: const _HomeSkeleton(),
     builder: (context, data, query) => RefreshIndicator(
       onRefresh: query.refresh,
       child: ListView(
@@ -129,19 +132,26 @@ class _Board extends StatelessWidget {
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.only(top: 14, bottom: 16),
-                        child: Text(
-                          sentence,
-                          style: context.text.headlineMedium!.copyWith(
-                            color: c.onBoard,
+                        child: Swap(
+                          alignment: Alignment.topLeft,
+                          child: Text(
+                            sentence,
+                            key: ValueKey(sentence),
+                            style: context.text.headlineMedium!.copyWith(
+                              color: c.onBoard,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                    Mascot(mood: mood, size: 140, onBoard: true),
+                    Mascot(mood: mood, size: 140, onBoard: true, playful: true),
                   ],
                 ),
                 if (waiting.isNotEmpty) ...[
-                  WaitingCard(waiting.first),
+                  Hang(
+                    key: ValueKey(waiting.first.id),
+                    child: WaitingCard(waiting.first),
+                  ),
                   if (waiting.length > 1)
                     Align(
                       alignment: Alignment.centerRight,
@@ -202,4 +212,51 @@ class _Recent extends StatelessWidget {
         Appear(index: index, child: RunTile(run)),
     ],
   );
+}
+
+/// Papan hijau tetap ada selama memuat, jadi Beranda tidak berkedip.
+class _HomeSkeleton extends StatelessWidget {
+  const _HomeSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        StatusBarStyle(
+          onDark: true,
+          child: Container(
+            height: MediaQuery.paddingOf(context).top + 244,
+            decoration: BoxDecoration(
+              color: c.board,
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(28),
+              ),
+            ),
+          ),
+        ),
+        const Expanded(
+          child: Skeleton(
+            child: SingleChildScrollView(
+              physics: NeverScrollableScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(20, 34, 20, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Bone(height: 24, width: 230),
+                  SizedBox(height: 14),
+                  Bone(height: 56, radius: 14),
+                  SizedBox(height: 40),
+                  Bone(height: 24, width: 190),
+                  SizedBox(height: 16),
+                  Bone(height: 48, radius: 14),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }

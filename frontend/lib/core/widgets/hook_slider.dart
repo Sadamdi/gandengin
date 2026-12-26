@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -27,17 +28,26 @@ class HookSlider extends StatefulWidget {
   State<HookSlider> createState() => _HookSliderState();
 }
 
-class _HookSliderState extends State<HookSlider>
-    with SingleTickerProviderStateMixin {
+class _HookSliderState extends State<HookSlider> with TickerProviderStateMixin {
   static const _height = 68.0;
   static const _thumb = 54.0;
   static const _inset = 6.0;
 
+  /// Lewat titik ini, melepas jari berarti menyetujui.
+  static const _latch = 0.82;
+
   late final _position = AnimationController(vsync: this);
+
+  /// Gelombang yang keluar dari cincin tepat saat kait mengunci.
+  late final _ripple = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 600),
+  );
   bool _sending = false;
 
   @override
   void dispose() {
+    _ripple.dispose();
     _position.dispose();
     super.dispose();
   }
@@ -45,18 +55,28 @@ class _HookSliderState extends State<HookSlider>
   Future<void> _release() async {
     if (_sending) return;
     final duration = context.stillMotion ? Duration.zero : Motion.standard;
-    if (_position.value < 0.82) {
+    if (_position.value < _latch) {
       await _position.animateTo(0, duration: duration, curve: Motion.curve);
       return;
     }
     setState(() => _sending = true);
     HapticFeedback.mediumImpact();
     await _position.animateTo(1, duration: duration, curve: Motion.curve);
+    if (mounted && !context.stillMotion) unawaited(_ripple.forward(from: 0));
     final accepted = await widget.onLatched();
     if (!mounted) return;
     setState(() => _sending = false);
     if (!accepted) {
       await _position.animateTo(0, duration: duration, curve: Motion.curve);
+    }
+  }
+
+  void _drag(double delta) {
+    final before = _position.value;
+    _position.value += delta;
+    // Terasa di jari begitu cincinnya terjangkau, dan begitu lepas lagi.
+    if ((before < _latch) != (_position.value < _latch)) {
+      HapticFeedback.selectionClick();
     }
   }
 
@@ -98,12 +118,11 @@ class _HookSliderState extends State<HookSlider>
                 onTap: _hint,
                 onHorizontalDragUpdate: _sending
                     ? null
-                    : (details) =>
-                          _position.value += details.primaryDelta! / travel,
+                    : (details) => _drag(details.primaryDelta! / travel),
                 onHorizontalDragEnd: (_) => _release(),
                 onHorizontalDragCancel: _release,
                 child: AnimatedBuilder(
-                  animation: _position,
+                  animation: Listenable.merge([_position, _ripple]),
                   builder: (context, _) => _buildTrack(c, travel),
                 ),
               );
@@ -156,7 +175,12 @@ class _HookSliderState extends State<HookSlider>
             top: (_height - 52) / 2,
             child: CustomPaint(
               size: const Size.square(52),
-              painter: _RingPainter(c.primary),
+              painter: _RingPainter(
+                c.primary,
+                // Cincin membesar menyambut kait yang mendekat.
+                reach: ((value - 0.45) / 0.4).clamp(0, 1),
+                ripple: _ripple.value,
+              ),
             ),
           ),
           Positioned(
@@ -195,21 +219,37 @@ class _HookSliderState extends State<HookSlider>
 }
 
 class _RingPainter extends CustomPainter {
-  const _RingPainter(this.color);
+  const _RingPainter(this.color, {required this.reach, required this.ripple});
+
   final Color color;
+  final double reach, ripple;
 
   @override
-  void paint(Canvas canvas, Size size) => canvas.drawCircle(
-    size.center(Offset.zero),
-    19,
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 9
-      ..color = color,
-  );
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final paint = Paint()..style = PaintingStyle.stroke;
+    if (ripple > 0 && ripple < 1) {
+      final out = Curves.easeOutCubic.transform(ripple);
+      canvas.drawCircle(
+        center,
+        24 + 90 * out,
+        paint
+          ..strokeWidth = 8 * (1 - out)
+          ..color = color.withValues(alpha: 1 - ripple),
+      );
+    }
+    canvas.drawCircle(
+      center,
+      19 + 3 * reach,
+      paint
+        ..strokeWidth = 9
+        ..color = color,
+    );
+  }
 
   @override
-  bool shouldRepaint(_RingPainter old) => old.color != color;
+  bool shouldRepaint(_RingPainter old) =>
+      old.color != color || old.reach != reach || old.ripple != ripple;
 }
 
 class _HookPainter extends CustomPainter {

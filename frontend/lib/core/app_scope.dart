@@ -6,6 +6,7 @@ import '../features/proposals/data/proposal_repository.dart';
 import '../features/runs/data/run_repository.dart';
 import '../features/studio/data/script_repository.dart';
 import 'api/api_client.dart';
+import 'session/intro_setting.dart';
 import 'session/session.dart';
 import 'session/theme_setting.dart';
 
@@ -28,6 +29,7 @@ class AppServices {
   final ApiClient api;
   final Session session;
   final ThemeSetting theme = ThemeSetting();
+  final IntroSetting intro = IntroSetting();
   final DataChanges changes = DataChanges();
 
   final ProgramRepository programs;
@@ -39,6 +41,7 @@ class AppServices {
   void dispose() {
     session.dispose();
     theme.dispose();
+    intro.dispose();
     changes.dispose();
     api.close();
   }

@@ -5,6 +5,7 @@ import '../../core/format.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/appear.dart';
 import '../../core/widgets/live_query.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/mascot.dart';
 import '../../core/widgets/pieces.dart';
 import '../../core/widgets/state_view.dart';
@@ -26,6 +27,7 @@ class ApprovalsPage extends StatelessWidget {
         ),
         Expanded(
           child: LiveQuery<List<Approval>>(
+            placeholder: Skeleton.cards(),
             load: (services) => services.approvals.list(),
             builder: (context, approvals, query) {
               if (approvals.isEmpty) {

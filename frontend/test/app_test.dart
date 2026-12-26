@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gandengin/app.dart';
+import 'package:gandengin/core/session/intro_setting.dart';
 import 'package:gandengin/core/widgets/hook_slider.dart';
 import 'package:gandengin/core/widgets/step_chain.dart';
+import 'package:gandengin/features/account/avatar.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -65,7 +67,7 @@ Future<void> openTab(WidgetTester tester, String label) async {
 }
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() => SharedPreferences.setMockInitialValues({IntroSetting.key: true}));
 
   group('masuk', () {
     testWidgets('akun coba menyimpan token dan membuka Beranda', (
@@ -357,6 +359,60 @@ void main() {
     expect(find.text('Pas 30 detik'), findsOneWidget);
   });
 
+  testWidgets('perkenalan tampil sekali dan geserannya bisa dicoba', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await open(tester, server(), token: null);
+    expect(find.text('Agent yang mencari programnya'), findsOneWidget);
+
+    await tapText(tester, 'Lanjut');
+    final start = tester.getTopLeft(find.byType(HookSlider));
+    await tester.dragFrom(start + const Offset(30, 30), const Offset(300, 0));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Begitu caranya'), findsOneWidget);
+
+    await tapText(tester, 'Lanjut');
+    await tapText(tester, 'Mulai pakai');
+    expect(find.text('Coba tanpa daftar'), findsOneWidget);
+    final saved = await SharedPreferences.getInstance();
+    expect(saved.getBool(IntroSetting.key), isTrue);
+  });
+
+  testWidgets('perkenalan bisa dibuka lagi dari Akun', (tester) async {
+    await open(tester, server());
+    await tester.tap(find.byType(AccountButton));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Lihat perkenalan lagi');
+    await tapText(tester, 'Lewati');
+    expect(find.text('Lihat perkenalan lagi'), findsOneWidget);
+  });
+
+  testWidgets('mode baca menghitung mundur dan bisa dibatalkan', (
+    tester,
+  ) async {
+    await open(tester, server({'GET /scripts/scr_1': (_) => samples.script()}));
+    final context = tester.element(find.byType(NavigationBar));
+    unawaited(context.push('/naskah/scr_1/baca'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Jalankan naskah'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1500));
+    expect(find.text('2'), findsOneWidget);
+    await tester.tap(find.byTooltip('Batalkan hitungan'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Jalankan naskah'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Jalankan naskah'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 3100));
+    await tester.pump();
+    expect(find.byTooltip('Jeda'), findsOneWidget);
+    await tester.tap(find.byTooltip('Jeda'));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('tombol di lembar bawah tidak tertimpa navigasi HP', (
     tester,
   ) async {
@@ -411,6 +467,7 @@ void main() {
       '/naskah/scr_1/baca',
       '/riwayat',
       '/akun',
+      '/perkenalan',
     ]) {
       unawaited(context.push(path));
       await tester.pumpAndSettle();

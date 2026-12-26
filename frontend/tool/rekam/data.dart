@@ -1,0 +1,166 @@
+/// Data contoh untuk rekaman. Brand dan angkanya fiktif, sama dengan program
+/// contoh di server, dan namanya diberi tanda "(contoh)" di layar.
+Map<String, Object?> _program(
+  String id,
+  String name,
+  String category,
+  String summary,
+  int percent,
+  int cookieDays,
+  List<String> restrictions,
+) => {
+  'id': id,
+  'source': 'sample',
+  'isSample': true,
+  'name': '$name (contoh)',
+  'category': category,
+  'summary': summary,
+  'commission': {'type': 'one-time', 'label': '$percent%', 'percent': percent},
+  'cookieDays': cookieDays,
+  'verified': false,
+  'restrictions': restrictions,
+  'signupUrl': null,
+};
+
+final dapur = _program(
+  'contoh-dapur-nusa',
+  'Dapur Nusa',
+  'Peralatan dapur',
+  'Wajan dan panci untuk memasak di dapur kecil.',
+  12,
+  7,
+  ['Dilarang menjanjikan gratis ongkir', 'Harga harus sesuai halaman produk'],
+);
+final saji = _program(
+  'contoh-saji-cepat',
+  'Saji Cepat',
+  'Peralatan dapur',
+  'Alat potong dan wadah bekal untuk masak hemat.',
+  8,
+  14,
+  ['Wajib menandai konten berbayar'],
+);
+
+const user = {
+  'id': 'usr_1',
+  'name': 'Rani',
+  'email': 'rani@example.com',
+  'expiresAt': '2027-01-02T03:00:00.000Z',
+};
+
+/// Langkah pencarian. Ada [selesai] langkah yang sudah beres.
+Map<String, Object?> cari(int selesai) {
+  const langkah = [
+    ('Mencari "alat masak"', 'search_programs', '2 program ditemukan'),
+    ('Membuka detail program', 'get_program', 'Dapur Nusa (contoh)'),
+    ('Membuka detail program', 'get_program', 'Saji Cepat (contoh)'),
+    ('Memeriksa pilihan', null, 'Komisi dan aturan sudah dibandingkan'),
+  ];
+  final beres = selesai >= langkah.length;
+  return {
+    'id': 'run_1',
+    'title': 'Mencari alat masak kos',
+    'kind': 'find_programs',
+    'status': beres ? 'succeeded' : 'running',
+    'steps': [
+      for (final (i, (title, tool, summary)) in langkah.indexed)
+        if (i <= selesai)
+          {
+            'id': 'step_$i',
+            'title': title,
+            'tool': tool,
+            'status': i < selesai ? 'succeeded' : 'running',
+            'summary': i < selesai ? summary : null,
+          },
+    ],
+    'result': beres
+        ? {
+            'kind': 'find_programs',
+            'recommendations': [
+              {
+                'program': dapur,
+                'reason': 'Wajan dan panci cocok untuk penonton anak kos, dan komisinya paling tinggi.',
+              },
+              {
+                'program': saji,
+                'reason': 'Masa cookie 14 hari, pas untuk konten bekal.',
+              },
+            ],
+          }
+        : null,
+    'errorMessage': null,
+    'createdAt': '2026-12-26T03:00:00.000Z',
+    'finishedAt': beres ? '2026-12-26T03:00:11.000Z' : null,
+  };
+}
+
+Map<String, Object?> persetujuan(String status) => {
+  'id': 'apv_1',
+  'action': 'send_email',
+  'proposalId': 'prp_1',
+  'status': status,
+  'contentHash': 'a' * 64,
+  'preview': {
+    'from': 'demo@example.com',
+    'to': 'kolab@example.com',
+    'subject': 'Penawaran kerja sama afiliasi Dapur Nusa',
+    'body': 'Halo tim Dapur Nusa,\n\nAku Rani, seorang kreator yang membuat video resep murah untuk anak kos.\n\nAku melihat wajan dan panci dari program ini sangat cocok dibagikan kepada penontonku yang sering memasak di dapur kecil.\n\nJika tim Dapur Nusa tertarik, silakan membalas email ini.\n\nSalam,\nRani',
+  },
+  'impact': 'Mode simulasi',
+  'execution': {
+    'status': status == 'approved' ? 'succeeded' : 'not_started',
+    'mode': 'demo',
+    'message': null,
+  },
+  'createdAt': '2026-12-26T03:00:00.000Z',
+  'decidedAt': status == 'pending' ? null : '2026-12-26T03:01:00.000Z',
+};
+
+Map<String, Object?> naskah({required bool diperiksa}) => {
+  'id': 'scr_1',
+  'programId': 'contoh-dapur-nusa',
+  'programName': 'Dapur Nusa (contoh)',
+  'durationSeconds': 30,
+  'scenes': [
+    {
+      'id': 'scene_1',
+      'role': 'hook',
+      'visual': 'Wajan di atas kompor kos.',
+      'narration': 'Wajan ini dijamin awet selamanya, beli sekarang.',
+    },
+    {
+      'id': 'scene_2',
+      'role': 'reveal',
+      'visual': 'Tunjukkan wajan dari dekat.',
+      'narration':
+          'Kenalin Dapur Nusa, wajan dan panci buat dapur kecil anak kos.',
+    },
+    {
+      'id': 'scene_3',
+      'role': 'proof',
+      'visual': 'Masak telur sampai matang.',
+      'narration': 'Aku pakai buat sarapan, dan cucinya cukup dibilas.',
+    },
+    {
+      'id': 'scene_4',
+      'role': 'cta',
+      'visual': 'Tunjuk tautan di profil.',
+      'narration': 'Kalau mau lihat harganya, tautannya ada di profilku.',
+    },
+  ],
+  'findings': [
+    if (diperiksa)
+      {
+        'id': 'fnd_1',
+        'sceneId': 'scene_1',
+        'quote': 'dijamin awet selamanya',
+        'risk': 'high',
+        'reason': 'Menjanjikan hasil yang tidak bisa dibuktikan.',
+        'suggestion': 'Ceritakan pengalamanmu memakainya.',
+        'rule': {'title': 'Klaim berlebihan', 'url': null},
+      },
+  ],
+  'checkedAt': diperiksa ? '2026-12-26T03:00:00.000Z' : null,
+  'version': 1,
+  'updatedAt': '2026-12-26T03:00:00.000Z',
+};
