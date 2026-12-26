@@ -1,4 +1,5 @@
 import type { Program, ProgramQuery } from '../../contract/schemas';
+import { categoryOf } from './topics';
 
 /** Sumber data program. Sumber MCP nanti cukup memenuhi bentuk ini. */
 export interface ProgramRepository {
@@ -20,7 +21,12 @@ export class SampleProgramRepository implements ProgramRepository {
       .filter((program) => !category || program.category === category)
       .map((program) => {
         const text = `${program.name} ${program.category} ${program.summary}`.toLowerCase();
-        return { program, score: words.filter((word) => text.includes(word)).length };
+        // Kata pendek harus utuh, supaya "tas" tidak cocok dengan "kualitas".
+        const tokens = new Set(text.split(/[^\p{L}\p{N}]+/u));
+        const matches = (word: string) =>
+          (word.length > 3 ? text.includes(word) : tokens.has(word)) ||
+          categoryOf(word) === program.category;
+        return { program, score: words.filter(matches).length };
       });
     // Orang menulis "alat masak kos", bukan kata yang persis ada di data. Kalau tidak ada
     // yang memuat semua katanya, tampilkan yang paling banyak cocok.

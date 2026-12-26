@@ -132,7 +132,34 @@ describe('cek klaim', () => {
   });
 });
 
+describe('pencarian contoh', () => {
+  it('mengenali kata sehari-hari dan tidak mencocokkan potongan kata', async () => {
+    const base = { ...program, summary: 'Bahan berkualitas' };
+    const programs = new SampleProgramRepository([
+      { ...base, id: 'baju', category: 'Fesyen' },
+      { ...base, id: 'meja', category: 'Rumah' },
+    ]);
+    const ids = async (q: string) => (await programs.search({ q })).map(({ id }) => id);
+    expect(await ids('baju')).toEqual(['baju']);
+    expect(await ids('tas')).toEqual(['baju']);
+    expect(await ids('drone')).toEqual([]);
+  });
+});
+
 describe('registri program', () => {
+  it('menerjemahkan kata kunci Indonesia', async () => {
+    const asked: unknown[] = [];
+    const registry = new RegistryProgramRepository({
+      async call(_tool, args) {
+        asked.push(args.query);
+        return { programs: [] };
+      },
+    });
+    await registry.search({ q: 'baju anak' });
+    await registry.search({ q: 'hosting' });
+    expect(asked).toEqual(['fashion', 'hosting']);
+  });
+
   it('membuang kolom untuk AI dan tidak menebak komisi', async () => {
     const calls: string[] = [];
     const registry = new RegistryProgramRepository({

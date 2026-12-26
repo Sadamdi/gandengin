@@ -6,7 +6,7 @@ import { inventedNumbers } from './grounding';
 import { programFacts } from './programFacts';
 
 const draftSchema = z.object({
-  subject: z.string().trim().min(5).max(150),
+  subject: z.string().trim().min(5).max(150).regex(/^[^\r\n]*$/),
   body: z.string().trim().min(200).max(4000),
 });
 export type ProposalDraft = z.infer<typeof draftSchema>;

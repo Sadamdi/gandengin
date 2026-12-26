@@ -129,7 +129,8 @@ export const proposalSchema = z.object({
 export const proposalUpdateSchema = z.object({
   version,
   recipientEmail: z.email().max(200).optional(),
-  subject: z.string().trim().min(1).max(200).optional(),
+  /** Satu baris, supaya tidak bisa menyelipkan kepala email lain. */
+  subject: z.string().trim().min(1).max(200).regex(/^[^\r\n]*$/).optional(),
   body: z.string().trim().min(1).max(10_000).optional(),
 });
 

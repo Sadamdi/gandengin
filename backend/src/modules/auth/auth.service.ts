@@ -22,6 +22,12 @@ export class AuthService {
     15 * 60 * 1000,
     'Terlalu banyak percobaan. Coba lagi 15 menit lagi.',
   );
+  /** Menahan satu jaringan yang mencoba banyak email sekaligus. */
+  private readonly networkFailures = new RateLimit(
+    50,
+    15 * 60 * 1000,
+    'Terlalu banyak percobaan dari jaringan ini. Coba lagi 15 menit lagi.',
+  );
   private readonly newAccounts = new RateLimit(
     20,
     60 * 60 * 1000,
@@ -37,10 +43,12 @@ export class AuthService {
     // Per alamat IP, supaya orang lain tidak bisa mengunci akun ini.
     const key = `${ip}|${email}`;
     this.failures.check(key);
+    this.networkFailures.check(ip);
     const account = await this.repository.findAccount(email);
     const valid = await verifyPassword(password, account?.passwordHash ?? (await this.decoy));
     if (!account || !valid) {
       this.failures.count(key);
+      this.networkFailures.count(ip);
       throw new AppError('UNAUTHORIZED', 'Email atau kata sandi salah.');
     }
     this.failures.reset(key);

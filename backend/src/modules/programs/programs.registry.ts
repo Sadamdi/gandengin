@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Program, ProgramQuery } from '../../contract/schemas';
 import type { McpClient } from '../../lib/mcpClient';
 import type { ProgramRepository } from './programs.repository';
+import { registryQuery } from './topics';
 
 export const registryTools = ['search_programs', 'get_program'] as const;
 
@@ -70,7 +71,7 @@ export class RegistryProgramRepository implements ProgramRepository {
   async search({ q, category }: ProgramQuery): Promise<Program[]> {
     if (!q && !category) return [];
     const data = await this.call('search_programs', {
-      ...(q && { query: q }),
+      ...(q && { query: registryQuery(q) }),
       ...(category && { category }),
     });
     const programs = z.object({ programs: z.array(z.unknown()) }).safeParse(data);
