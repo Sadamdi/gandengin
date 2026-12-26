@@ -264,6 +264,11 @@ void main() {
         }),
       );
       expect(find.text('Satu email menunggu izinmu'), findsOneWidget);
+      // Pembaca layar mendengar kartunya sebagai tombol tersendiri.
+      expect(
+        find.bySemanticsLabel(RegExp('^Menunggu keputusanmu')),
+        findsOneWidget,
+      );
       await tapText(tester, 'Tawaran ulasan');
       expect(find.text('Halo tim Dapur Nusa.'), findsOneWidget);
       expect(find.textContaining('Mode simulasi'), findsOneWidget);
