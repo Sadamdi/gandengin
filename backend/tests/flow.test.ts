@@ -179,7 +179,7 @@ describe.skipIf(!url)('alur asli dengan database', () => {
       .filter((e) => e.auth)
       .map((e) => `${e.method} ${e.path}`)
       .filter((name) => !seen.has(name));
-    expect(untested).toEqual(['post /auth/logout', 'get /me', 'post /connections/email/authorize']);
+    expect(untested).toEqual(['post /auth/logout', 'get /me', 'delete /me', 'post /connections/email/authorize']);
   }, 60_000);
 
   it('dua ketukan bersamaan hanya mengirim sekali', async () => {

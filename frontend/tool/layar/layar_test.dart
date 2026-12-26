@@ -62,7 +62,7 @@ void main() {
     final gambar =
         batas.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     await tester.runAsync(() async {
-      final hasil = await gambar.toImage(pixelRatio: 1.5);
+      final hasil = await gambar.toImage(pixelRatio: 2);
       final isi = await hasil.toByteData(format: ui.ImageByteFormat.png);
       File('build/layar/${tema.name}/$nama.png')
         ..createSync(recursive: true)
@@ -94,6 +94,7 @@ void main() {
       'items': [naskah(diperiksa: true)],
     },
     'GET /scripts/scr_1' => naskah(diperiksa: true),
+    'GET /scripts/scr_2' => naskah(diperiksa: true, dibetulkan: true),
     'GET /approvals' => {
       'items': [persetujuan('pending'), persetujuan('approved')],
     },
@@ -124,7 +125,7 @@ void main() {
         '09-bekerja': '/tugas/run_2',
         '10-izin-surat': '/persetujuan/apv_1',
         '11-naskah': '/naskah/scr_1',
-        '12-baca': '/naskah/scr_1/baca',
+        '12-baca': '/naskah/scr_2/baca',
         '13-caption': '/cek-caption',
         '14-akun': '/akun',
       }.entries) {

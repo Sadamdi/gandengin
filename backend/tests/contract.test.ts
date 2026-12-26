@@ -54,7 +54,8 @@ describe('kontrak API', () => {
     const account = { name: 'Rani', email: 'Rani@example.com', password };
     await call('post', '/auth/register', { body: account });
     expect((await fails('post', '/auth/register', account)).status).toBe(409);
-    await call('post', '/auth/guest', { body: {} });
+    const guest: { token: string } = await call('post', '/auth/guest', { body: {} });
+    await contractCall(app, seen, guest.token, 'delete', '/me');
 
     const found: { items: { id: string }[] } = await call('get', '/programs', { query: { q: 'dapur kecil' } });
     expect(found.items.map((program) => program.id)).toEqual(['contoh-dapur-nusa']);
