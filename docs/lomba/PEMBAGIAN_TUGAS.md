@@ -54,7 +54,7 @@ Urutan pengurangan jika terlambat: AI lokal, lalu video sederhana, lalu sambunga
 - [ ] 31 Des: 3-5 orang mencoba prototipe atau APK, catat di mana mereka bingung
 - [ ] 3 Jan: 3-6 tangkapan layar untuk lampiran proposal
 - [ ] 4 Jan: proposal digabung dan diformat sesuai guidebook
-- [ ] 5 Jan: poster 1080 x 1350 piksel dengan QR Code
+- [ ] 5 Jan: poles poster 1080 x 1350 piksel. Rancangannya ada di `design/poster/poster.png`
 
 ## Dikerjakan bersama
 
