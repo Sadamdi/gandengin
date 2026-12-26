@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/appear.dart';
 import '../../core/widgets/live_query.dart';
 import '../../core/widgets/mascot.dart';
+import '../../core/widgets/pieces.dart';
 import '../../core/widgets/state_view.dart';
 import 'data/run.dart';
 import 'run_tile.dart';
@@ -29,7 +30,7 @@ class HistoryPage extends StatelessWidget {
           onRefresh: query.refresh,
           child: ListView.builder(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+            padding: pagePadding(context),
             itemCount: runs.length + 1,
             itemBuilder: (context, index) {
               if (index == 0) {
