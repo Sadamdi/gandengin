@@ -39,7 +39,8 @@ Guidebook meminta 3 sampai 5 fitur utama.
 | P0 | Rancang proposal | Proposal memakai data program, tanpa angka karangan |
 | P0 | Kirim email | Email hanya terkirim setelah disetujui, dan perubahan isi membatalkan persetujuan lama |
 | P0 | Naskah dan cek klaim | Kalimat berisiko ditandai bersama aturan rujukannya |
-| P1 | Video sederhana | Potong, gabung, dan teks dari template |
+| P1 | Rekam sambil membaca | Naskah bergulir di atas gambar kamera, videonya masuk galeri HP |
+| P1 | Catatan komisi | Yang cair, ditahan, dan terpotong terlihat per bulan |
 
 Jika sampai 31 Desember empat fitur P0 belum tersambung, keluarkan P1 dari cakupan.
 

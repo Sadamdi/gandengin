@@ -6,6 +6,7 @@ Alasan tiap pilihan ada di [arah desain](../docs/design/ARAH_DESAIN.md).
 |---|---|
 | `gandengin-ui.figcraft` | Berkas desain: fondasi, 23 layar terang dan gelap per alur, dan prototipe yang bisa diklik |
 | `render/` | Gambar tiap papan, untuk dilihat tanpa FigCraft |
+| `ilustrasi/` | Skrip Blender untuk 18 ilustrasi aplikasi |
 | `poster/` | Rancangan poster 1080 x 1350 dengan QR ke halaman unduhan |
 | `video/` | Penyusun film promo dan poster bergerak. Hasilnya ada di halaman rilis |
 | `aset/` | Logo, ikon, dan maskot dalam SVG |
@@ -25,6 +26,15 @@ python design/sumber/render.py
 ```
 
 Pilih salah satu cara. Menjalankan skrip menimpa perubahan yang dibuat di FigCraft.
+
+Ilustrasi dirender dengan Blender 5.2, lalu dikecilkan dan dipasang ke aplikasi:
+
+```powershell
+blender --factory-startup --background --python design/ilustrasi/bangun.py -- hasil
+python design/ilustrasi/pasang.py hasil
+```
+
+`render/Aplikasi.png` adalah potret aplikasi versi terbaru. Berkas FigCraft masih menggambarkan versi 0.3.0.
 
 Poster dibuat dari satu tangkapan layar halaman persetujuan: `python design/sumber/poster.py layar.png` (perlu `pip install segno`).
 

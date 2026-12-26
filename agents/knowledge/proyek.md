@@ -4,8 +4,8 @@ Diperbarui 26 Desember 2026.
 
 ## Status
 
-- Selesai: server dan agent, registri program lewat MCP, persetujuan, cek klaim, daftar akun dan akun coba, desain, serta semua layar aplikasi.
-- Belum dibuat: akun email asli (server masih simulasi, aplikasi bisa membuka aplikasi email HP), video, dan AI lokal.
+- Selesai: server dan agent, registri program lewat MCP, persetujuan, cek klaim naskah dan caption, produk sendiri, catatan komisi, rekam video di aplikasi, akun, desain, ilustrasi, semua layar aplikasi, dan halaman web produk.
+- Belum dibuat: akun email asli (server masih simulasi, aplikasi bisa membuka aplikasi email HP), penyuntingan video, dan AI lokal.
 
 ## Keputusan
 
@@ -20,6 +20,7 @@ Diperbarui 26 Desember 2026.
 | 25 Des 2026 | [AI lokal](../../docs/AI_LOKAL.md) sebagai mode pelengkap di HP | Permintaan ketua; pola yang sama sudah pernah dipakai |
 | 26 Des 2026 | Desain dibuat di FigCraft, bukan Figma. Berkasnya ada di `design/` | Permintaan ketua |
 | 26 Des 2026 | Seluruh layar dikerjakan lebih dulu, lalu dipoles anggota lain | Waktu mepet, permintaan ketua |
+| 26 Des 2026 | Aplikasi tidak menghitung pajak komisi sendiri, pengguna menulis potongan yang memang terjadi | TikTok dan DJP berbeda pendapat soal potongan 0,5% mulai 1 Januari 2027 |
 | 26 Des 2026 | Warna jingga hanya untuk hal yang menunggu keputusan pengguna | Supaya kendali manusia terlihat di setiap layar |
 
 Batas fitur masih usulan. Pindahkan ke tabel ini setelah tim setuju.

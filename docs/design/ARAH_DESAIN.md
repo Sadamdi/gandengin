@@ -32,8 +32,18 @@ Hijau berarti pekerjaan agent. **Jingga hanya untuk hal yang menunggu keputusanm
 | aksiLembut | #FFE7D9 | #3D2416 | Latar keputusan |
 | bahaya | #B3261E | #FFB4AB | Gagal, risiko tinggi |
 | papan | #0B4B36 | #103528 | Papan kepala Beranda dan Masuk |
+| panggung | #DDEFE4 | #2A5846 | Alas di belakang gambar produk |
 
 Teks di atas jingga selalu tinta gelap, bukan putih, supaya kontrasnya lolos 4,5:1. Status selalu punya teks atau ikon, tidak hanya warna.
+
+## Ilustrasi
+
+Satu kios, satu dunia. Ke-18 gambar adalah barang yang ada di sekitar afiliator: kios dagangan, lampu cincin, kotak surat, kaleng kerupuk berisi uang, dan produk per kategori. Bentuknya dibuat di Blender lewat `design/ilustrasi`, dengan arsiran dua nada seperti cetak sablon dan cahaya dari kiri atas.
+
+- Bentuk cincin dari logo berulang di lampu, jendela kaleng, dan kaca pembesar.
+- Tidak ada jingga di ilustrasi. Kuning kunyit, merah bata, dan biru kaleng boleh, supaya jingga tetap berarti "menunggu keputusanmu".
+- Gambar produk selalu berdiri di atas warna panggung, supaya terbaca di tema terang dan gelap.
+- Langit di Beranda mengikuti jam di HP: matahari di siang hari, bulan di malam hari.
 
 ## Huruf
 
@@ -63,12 +73,14 @@ Satu kurva: `cubic(0.2, 0, 0, 1)`. Tiga durasi: 140, 260, dan 480 ms.
 | Hitung mundur di mode baca | Memberi waktu menatap kamera | 3 detik |
 | Angka komisi terbang ke detail | Menunjukkan program mana yang dibuka | Mengikuti perpindahan halaman |
 | Isi tab masuk dari arah tab yang dipilih | Menunjukkan letaknya | 260 ms |
+| Gambar produk berpindah dari kartu ke halamannya | Menunjukkan barang yang sama | Mengikuti perpindahan halaman |
+| Kartu mengecil saat ditekan | Sentuhan terasa sebelum halaman terbuka | 140 ms |
 | Kerangka isi saat memuat | Bentuk layar sudah benar sebelum datanya datang | Selama memuat |
 | Isi daftar masuk berurutan | Mengarahkan mata dari atas ke bawah | 260 ms, jeda 40 ms, paling banyak enam |
 
 Yang bergerak terus hanya yang menandai pekerjaan sedang berjalan. Semua gerak dimatikan kalau pengaturan "hapus animasi" di HP aktif, kecuali hitung mundur karena itu fungsi.
 
-Untuk memeriksa gerak tanpa HP, jalankan `flutter test tool/rekam` di `frontend`. Setiap bingkai tersimpan di `build/rekam`.
+Untuk memeriksa gerak tanpa HP, jalankan `flutter test tool/rekam` di `frontend`. Setiap bingkai tersimpan di `build/rekam`. Untuk melihat semua layar terang dan gelap, jalankan `flutter test tool/layar` atau unduh hasil proses `Potret layar` di GitHub.
 
 ## Layar
 
@@ -77,14 +89,16 @@ Untuk memeriksa gerak tanpa HP, jalankan `flutter test tool/rekam` di `frontend`
 | Perkenalan | Coba geser kaitnya, atau lewati |
 | Pembuka, Masuk, Daftar | Masuk, daftar, atau coba dulu |
 | Beranda | Ada yang harus kuputuskan? Kalau tidak, mau promosi apa hari ini? |
-| Cari | Beri tugas ke agent, atau telusuri sendiri |
+| Cari | Beri tugas ke agent, telusuri sendiri, atau tambah produk sendiri |
 | Tugas agent | Lihat langkahnya, lalu pilih hasilnya |
-| Detail program | Cocok atau tidak: komisi, masa cookie, larangan |
+| Detail program | Cocok atau tidak: komisi, kira-kira dapat berapa, larangan |
 | Proposal | Isi penerima dan rapikan kalimat |
-| Persetujuan | Geser untuk mengirim, ubah, atau tolak |
+| Izin | Geser untuk mengirim, ubah, atau tolak |
 | Studio dan naskah | Perbaiki kalimat berisiko |
-| Mode baca | Rekam sambil membaca |
+| Cek caption | Kalimat mana yang harus diubah |
+| Rekam | Baca naskah di atas gambar kamera, lalu simpan ke galeri |
+| Komisi | Mana yang belum cair, dan apa yang harus ditagih |
 | Riwayat | Apa saja yang sudah dikerjakan agent |
-| Akun | Tema, email terhubung, keluar |
+| Akun | Tema, email terhubung, keluar, hapus akun |
 
 Setiap layar yang memuat data punya keadaan memuat, kosong, gagal, dan tanpa internet, masing-masing dengan satu langkah berikutnya.
