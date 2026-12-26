@@ -221,32 +221,45 @@ class _SceneCard extends StatelessWidget {
                     _narration(context, findings),
                     style: context.text.bodyLarge,
                   ),
-                  AnimatedSize(
-                    duration: context.stillMotion
-                        ? Duration.zero
-                        : Motion.standard,
-                    curve: Motion.curve,
-                    alignment: Alignment.topCenter,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final finding in findings)
-                          Appear(
-                            index: 1,
-                            child: _FindingBox(
-                              finding,
-                              onEdit: () => _edit(context, finding),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
+                  _Findings([
+                    for (final finding in findings)
+                      Appear(
+                        index: 1,
+                        child: _FindingBox(
+                          finding,
+                          onEdit: () => _edit(context, finding),
+                        ),
+                      ),
+                  ]),
                 ],
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Kotak temuan yang membuka tempatnya sendiri di dalam kartu.
+class _Findings extends StatelessWidget {
+  const _Findings(this.children);
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final column = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    );
+    // AnimatedSize tidak menerima durasi nol.
+    if (context.stillMotion) return column;
+    return AnimatedSize(
+      duration: Motion.standard,
+      curve: Motion.curve,
+      alignment: Alignment.topCenter,
+      child: column,
     );
   }
 }
