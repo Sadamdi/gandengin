@@ -20,8 +20,10 @@ class ProgramCard extends StatelessWidget {
     final hasNumber = program.commissionLabel.contains(RegExp(r'\d'));
     return Card(
       child: InkWell(
-        onTap: () =>
-            context.push('/program/${Uri.encodeComponent(program.id)}'),
+        onTap: () => context.push(
+          '/program/${Uri.encodeComponent(program.id)}',
+          extra: program,
+        ),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -45,8 +47,8 @@ class ProgramCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text(
-                          program.commissionLabel,
+                        CommissionHero(
+                          program,
                           textAlign: TextAlign.end,
                           style: hasNumber
                               ? context.text.titleLarge!.copyWith(
@@ -55,7 +57,7 @@ class ProgramCard extends StatelessWidget {
                                       ? 18
                                       : 26,
                                 )
-                              : context.text.titleSmall,
+                              : context.text.titleSmall!,
                         ),
                         Text('komisi', style: context.text.bodySmall),
                       ],
@@ -101,4 +103,31 @@ class ProgramCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Angka komisi yang sama di daftar dan di detail. Ia terbang di antara
+/// keduanya, jadi jelas program mana yang sedang dibuka.
+class CommissionHero extends StatelessWidget {
+  const CommissionHero(
+    this.program, {
+    required this.style,
+    this.textAlign,
+    super.key,
+  });
+
+  final Program program;
+  final TextStyle style;
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) => Hero(
+    tag: 'komisi-${program.id}',
+    flightShuttleBuilder: (_, _, _, _, to) => FittedBox(
+      child: Material(
+        type: MaterialType.transparency,
+        child: (to.widget as Hero).child,
+      ),
+    ),
+    child: Text(program.commissionLabel, style: style, textAlign: textAlign),
+  );
 }

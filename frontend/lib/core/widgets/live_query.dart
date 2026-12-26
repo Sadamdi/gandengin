@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
 import '../app_scope.dart';
+import 'motion.dart';
 import 'state_view.dart';
 
 /// Memuat data, lalu memuat ulang tanpa berkedip setiap kali data berubah.
@@ -11,6 +12,8 @@ class LiveQuery<T> extends StatefulWidget {
     required this.load,
     required this.builder,
     this.queryKey,
+    this.initial,
+    this.placeholder = const LoadingView(),
     super.key,
   });
 
@@ -20,6 +23,12 @@ class LiveQuery<T> extends StatefulWidget {
 
   /// Berganti nilai berarti pertanyaannya berbeda, jadi isi lama dibuang.
   final Object? queryKey;
+
+  /// Isi yang sudah diketahui layar sebelumnya, ditampilkan sambil memuat.
+  final T? initial;
+
+  /// Kerangka yang tampil sebelum data pertama datang.
+  final Widget placeholder;
 
   @override
   State<LiveQuery<T>> createState() => LiveQueryState<T>();
@@ -35,6 +44,8 @@ class LiveQueryState<T> extends State<LiveQuery<T>> {
   @override
   void initState() {
     super.initState();
+    _data = widget.initial;
+    _hasData = _data != null;
     _services = AppScope.of(context)..changes.addListener(refresh);
     refresh();
   }
@@ -79,9 +90,19 @@ class LiveQueryState<T> extends State<LiveQuery<T>> {
 
   @override
   Widget build(BuildContext context) {
-    if (_hasData) return widget.builder(context, _data as T, this);
-    if (_error case final error?) return StateView.error(error, _retry);
-    return const LoadingView();
+    final (key, child) = _hasData
+        ? ('isi', widget.builder(context, _data as T, this))
+        : _error != null
+        ? ('galat', StateView.error(_error!, _retry))
+        : ('memuat', widget.placeholder);
+    return Swap(
+      covers: true,
+      child: ColoredBox(
+        key: ValueKey((key, widget.queryKey)),
+        color: Theme.of(context).scaffoldBackgroundColor,
+        child: child,
+      ),
+    );
   }
 }
 

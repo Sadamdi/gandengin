@@ -5,10 +5,14 @@ import '../../core/api/api_client.dart';
 import '../../core/app_scope.dart';
 import '../../core/launch.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/appear.dart';
+import '../../core/widgets/burst.dart';
 import '../../core/widgets/busy_button.dart';
 import '../../core/widgets/hook_slider.dart';
 import '../../core/widgets/live_query.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/mascot.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/pieces.dart';
 import 'approvals_page.dart';
 import 'data/approval.dart';
@@ -70,11 +74,20 @@ class _ApprovalPageState extends State<ApprovalPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (_justApproved case final approval?) return _ApprovedView(approval);
+  Widget build(BuildContext context) => Swap(
+    duration: Motion.slow,
+    covers: true,
+    child: switch (_justApproved) {
+      final approval? => _ApprovedView(approval),
+      null => _review(context),
+    },
+  );
+
+  Widget _review(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Periksa sebelum dikirim')),
       body: LiveQuery<Approval>(
+        placeholder: const Skeleton.detail(),
         load: (services) => services.approvals.get(widget.id),
         builder: (context, approval, _) => Column(
           children: [
@@ -238,20 +251,28 @@ class _ApprovedView extends StatelessWidget {
                 padding: const EdgeInsets.all(28),
                 child: Column(
                   children: [
-                    const Mascot(mood: Mood.done, size: 210),
+                    const Burst(
+                      child: Mascot(mood: Mood.done, size: 210, playful: true),
+                    ),
                     const SizedBox(height: 16),
-                    Text(
-                      approval.isDemo ? 'Izinmu tercatat' : 'Email terkirim',
-                      style: context.text.headlineMedium,
+                    Appear(
+                      index: 3,
+                      child: Text(
+                        approval.isDemo ? 'Izinmu tercatat' : 'Email terkirim',
+                        style: context.text.headlineMedium,
+                      ),
                     ),
                     const SizedBox(height: 8),
-                    Text(
-                      approval.isDemo
-                          ? 'Ini simulasi, jadi brand belum menerima apa pun. Mau mengirimnya sungguhan? Buka aplikasi emailmu, isinya sudah terisi.'
-                          : 'Email sudah dikirim ke ${approval.to}.',
-                      textAlign: TextAlign.center,
-                      style: context.text.bodyLarge!.copyWith(
-                        color: context.colors.muted,
+                    Appear(
+                      index: 5,
+                      child: Text(
+                        approval.isDemo
+                            ? 'Ini simulasi, jadi brand belum menerima apa pun. Mau mengirimnya sungguhan? Buka aplikasi emailmu, isinya sudah terisi.'
+                            : 'Email sudah dikirim ke ${approval.to}.',
+                        textAlign: TextAlign.center,
+                        style: context.text.bodyLarge!.copyWith(
+                          color: context.colors.muted,
+                        ),
                       ),
                     ),
                   ],

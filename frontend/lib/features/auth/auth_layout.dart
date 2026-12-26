@@ -71,7 +71,12 @@ class AuthLayout extends StatelessWidget {
                         // Kakinya berdiri di tepi papan.
                         Transform.translate(
                           offset: const Offset(0, 16),
-                          child: Mascot(mood: mood, size: 172, onBoard: true),
+                          child: Mascot(
+                            mood: mood,
+                            size: 172,
+                            onBoard: true,
+                            playful: true,
+                          ),
                         ),
                       ],
                     ),

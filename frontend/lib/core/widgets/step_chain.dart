@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import 'appear.dart';
+import 'motion.dart';
 
 enum LinkState { done, active, failed, idle }
 
@@ -29,24 +31,24 @@ class StepChain extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       for (final (index, step) in steps.indexed)
-        _LinkRow(
+        // Langkah baru masuk saat server menambahkannya.
+        Appear(
           key: ValueKey(index),
-          step: step,
-          isLast: index == steps.length - 1,
+          index: 0,
+          child: _LinkRow(step: step, isLast: index == steps.length - 1),
         ),
     ],
   );
 }
 
 class _LinkRow extends StatelessWidget {
-  const _LinkRow({required this.step, required this.isLast, super.key});
+  const _LinkRow({required this.step, required this.isLast});
 
   final ChainStep step;
   final bool isLast;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final done = step.state == LinkState.done;
     final status = switch (step.state) {
       LinkState.done => 'selesai',
@@ -66,10 +68,7 @@ class _LinkRow extends StatelessWidget {
                 child: Column(
                   children: [
                     _Link(state: step.state),
-                    if (!isLast)
-                      Expanded(
-                        child: _Connector(color: done ? c.primary : c.line),
-                      ),
+                    if (!isLast) Expanded(child: _Connector(joined: done)),
                   ],
                 ),
               ),
@@ -97,32 +96,42 @@ class _LinkRow extends StatelessWidget {
   }
 }
 
-/// Batang penyambung yang tumbuh dari atas ke bawah.
+/// Batang penyambung. Hijaunya mengalir turun begitu langkahnya selesai.
 class _Connector extends StatelessWidget {
-  const _Connector({required this.color});
+  const _Connector({required this.joined});
 
-  final Color color;
+  final bool joined;
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(begin: 0, end: 1),
-    duration: context.stillMotion ? Duration.zero : Motion.slow,
-    curve: Motion.curve,
-    builder: (context, value, child) => Align(
-      alignment: Alignment.topCenter,
-      heightFactor: 1,
-      child: FractionallySizedBox(heightFactor: value, child: child),
-    ),
-    child: AnimatedContainer(
-      duration: Motion.slow,
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
       width: 6,
       margin: const EdgeInsets.symmetric(vertical: 1),
+      alignment: Alignment.topCenter,
       decoration: BoxDecoration(
-        color: color,
+        color: c.line,
         borderRadius: BorderRadius.circular(3),
       ),
-    ),
-  );
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: joined ? 1 : 0),
+        duration: context.stillMotion ? Duration.zero : Motion.slow,
+        curve: Motion.curve,
+        builder: (context, value, child) => Transform.scale(
+          scaleY: value,
+          alignment: Alignment.topCenter,
+          child: child,
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: c.primary,
+            borderRadius: BorderRadius.circular(3),
+          ),
+          child: const SizedBox.expand(),
+        ),
+      ),
+    );
+  }
 }
 
 class _Link extends StatelessWidget {
@@ -147,7 +156,11 @@ class _Link extends StatelessWidget {
         transitionBuilder: (child, animation) =>
             ScaleTransition(scale: animation, child: child),
         child: switch (state) {
-          LinkState.done => circle(c.primary, Icons.check_rounded, c.onPrimary),
+          LinkState.done => Pop(
+            key: ValueKey(state),
+            from: 0.4,
+            child: circle(c.primary, Icons.check_rounded, c.onPrimary),
+          ),
           LinkState.failed => circle(
             c.danger,
             Icons.close_rounded,

@@ -7,6 +7,7 @@ import '../../core/format.dart';
 import '../../core/session/session.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/live_query.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/pieces.dart';
 import 'avatar.dart';
 
@@ -45,6 +46,7 @@ class AccountPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Akun')),
       body: LiveQuery<User?>(
+        placeholder: const Skeleton.detail(),
         load: (services) async {
           await services.session.ensureUser();
           return services.session.user;
@@ -66,6 +68,11 @@ class AccountPage extends StatelessWidget {
               icon: Icons.history_rounded,
               label: 'Riwayat agent',
               onTap: () => context.push('/riwayat'),
+            ),
+            _Row(
+              icon: Icons.school_rounded,
+              label: 'Lihat perkenalan lagi',
+              onTap: () => context.push('/perkenalan'),
             ),
             _Row(
               icon: Icons.description_rounded,

@@ -4,19 +4,26 @@ import '../../core/launch.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/live_query.dart';
 import '../../core/widgets/pieces.dart';
+import '../../core/widgets/skeleton.dart';
 import '../proposals/new_proposal_sheet.dart';
 import '../studio/new_script_sheet.dart';
 import 'data/program.dart';
+import 'program_card.dart';
 
 class ProgramPage extends StatelessWidget {
-  const ProgramPage({required this.id, super.key});
+  const ProgramPage({required this.id, this.known, super.key});
 
   final String id;
+
+  /// Diisi kalau dibuka dari kartu, jadi isinya langsung tampil.
+  final Program? known;
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Detail program')),
     body: LiveQuery<Program>(
+      initial: known,
+      placeholder: const Skeleton.detail(),
       load: (services) => services.programs.get(id),
       builder: (context, program, _) => Column(
         children: [
@@ -80,8 +87,8 @@ class _Details extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.end,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          program.commissionLabel,
+                        CommissionHero(
+                          program,
                           style:
                               (shortCommission
                                       ? text.displaySmall

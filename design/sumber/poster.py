@@ -24,7 +24,7 @@ def huruf(nama: str, berkas: str, tebal: int) -> str:
     return f"@font-face{{font-family:{nama};font-weight:{tebal};src:url({sumber})}}"
 
 
-def html(layar: Path) -> str:
+def html(layar: str, tambahan: str = "") -> str:
     logo = data(AKAR / "design/aset/logo-di-atas-hijau.svg", "image/svg+xml")
     kait = data(AKAR / "design/aset/kait-tunggu.svg", "image/svg+xml")
     qr = segno.make(UNDUH, error="m").svg_data_uri(dark="#10241C", light=None, border=0)
@@ -59,11 +59,16 @@ h2{{font-size:37px;line-height:1.1;margin-bottom:8px}}
 <p><strong>Menunggu izinmu</strong>Email tertahan sampai kait digeser</p>
 <p><strong>Memeriksa naskah</strong>Klaim berisiko ditandai sebelum rekaman</p>
 </div>
-<div class="hp"><img src="{data(layar, "image/png")}" alt=""></div>
+<div class="hp"><img src="{layar}" alt=""></div>
 <div class="bawah"><img src="{qr}" alt=""><div><h2>Asisten afiliator di HP Android</h2>
 <p>Pindai untuk mengunduh. Bisa dicoba tanpa daftar.<br>Tim pecut-eyay, Tech League GDGoC IPB 2026/27</p></div></div>
 <img class="kait" src="{kait}" alt="">
-</body></html>"""
+{tambahan}</body></html>"""
+
+
+def html_bergerak() -> str:
+    """Poster yang sama, dengan layar HP berjalan dan Kait menarik perhatian ke sana."""
+    return html("", '<script src="data.js"></script><script src="poster.js"></script>')
 
 
 def main() -> None:
@@ -71,7 +76,7 @@ def main() -> None:
     with sync_playwright() as p:
         peramban = p.chromium.launch(channel="chrome")
         halaman = peramban.new_page(viewport={"width": 1080, "height": 1350})
-        halaman.set_content(html(Path(sys.argv[1])))
+        halaman.set_content(html(data(Path(sys.argv[1]), "image/png")))
         halaman.evaluate("document.fonts.ready")
         halaman.screenshot(path=str(TUJUAN))
         peramban.close()

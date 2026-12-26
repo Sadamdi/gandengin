@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
 
@@ -24,6 +25,7 @@ class Mascot extends StatefulWidget {
     required this.mood,
     this.size = 160,
     this.onBoard = false,
+    this.playful = false,
     super.key,
   });
 
@@ -33,14 +35,21 @@ class Mascot extends StatefulWidget {
   /// Di atas papan hijau tua, badannya memakai hijau muda.
   final bool onBoard;
 
+  /// Melompat kalau diketuk. Matikan di dalam kartu yang punya ketukan sendiri.
+  final bool playful;
+
   @override
   State<Mascot> createState() => _MascotState();
 }
 
-class _MascotState extends State<Mascot> with SingleTickerProviderStateMixin {
+class _MascotState extends State<Mascot> with TickerProviderStateMixin {
   late final _life = AnimationController(
     vsync: this,
     duration: const Duration(seconds: 3),
+  );
+  late final _hop = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 760),
   );
 
   @override
@@ -57,6 +66,7 @@ class _MascotState extends State<Mascot> with SingleTickerProviderStateMixin {
 
   /// Hanya bergerak terus selama agent bekerja. Keadaan lain bergerak sekali.
   void _play() {
+    if (widget.mood == Mood.done) _jump();
     if (context.stillMotion) {
       _life.value = 0;
     } else if (widget.mood == Mood.working) {
@@ -66,8 +76,18 @@ class _MascotState extends State<Mascot> with SingleTickerProviderStateMixin {
     }
   }
 
+  void _jump() {
+    if (!context.stillMotion) _hop.forward(from: 0);
+  }
+
+  void _poke() {
+    HapticFeedback.selectionClick();
+    _jump();
+  }
+
   @override
   void dispose() {
+    _hop.dispose();
     _life.dispose();
     super.dispose();
   }
@@ -76,24 +96,32 @@ class _MascotState extends State<Mascot> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     final c = context.colors;
     final target = _Pose.of(widget.mood);
+    final body = TweenAnimationBuilder<_Pose>(
+      tween: _PoseTween(end: target),
+      duration: context.stillMotion ? Duration.zero : Motion.slow,
+      curve: Motion.curve,
+      builder: (context, pose, _) => CustomPaint(
+        size: Size.square(widget.size),
+        painter: _MascotPainter(
+          pose: pose,
+          mood: widget.mood,
+          life: _life,
+          hop: _hop,
+          body: widget.onBoard ? AppColors.mint : c.primary,
+          hook: c.action,
+        ),
+      ),
+    );
     return Semantics(
       label: widget.mood.label,
       image: true,
-      child: TweenAnimationBuilder<_Pose>(
-        tween: _PoseTween(end: target),
-        duration: context.stillMotion ? Duration.zero : Motion.slow,
-        curve: Motion.curve,
-        builder: (context, pose, _) => CustomPaint(
-          size: Size.square(widget.size),
-          painter: _MascotPainter(
-            pose: pose,
-            mood: widget.mood,
-            life: _life,
-            body: widget.onBoard ? AppColors.mint : c.primary,
-            hook: c.action,
-          ),
-        ),
-      ),
+      child: widget.playful
+          ? GestureDetector(
+              excludeFromSemantics: true,
+              onTap: _poke,
+              child: body,
+            )
+          : body,
     );
   }
 }
@@ -188,17 +216,31 @@ class _MascotPainter extends CustomPainter {
     required this.pose,
     required this.mood,
     required this.life,
+    required this.hop,
     required this.body,
     required this.hook,
-  }) : super(repaint: life);
+  }) : super(repaint: Listenable.merge([life, hop]));
 
   static const _face = Color(0xFFFFF6E9);
   static const _ink = Color(0xFF10241C);
 
   final _Pose pose;
   final Mood mood;
-  final Animation<double> life;
+  final Animation<double> life, hop;
   final Color body, hook;
+
+  /// Lompatan: menekuk dulu, melayang, mendarat, lalu kembali tegak.
+  /// Mengembalikan tinggi lompatan dan gepengnya badan.
+  static (double, double) _jump(double t) {
+    if (t <= 0 || t >= 1) return (0, 1);
+    if (t < 0.2) return (0, 1 - 0.12 * sin(t / 0.2 * pi / 2));
+    if (t < 0.65) {
+      final air = (t - 0.2) / 0.45;
+      return (26 * sin(air * pi), 0.88 + 0.12 * air + 0.06 * sin(air * pi));
+    }
+    final settle = (t - 0.65) / 0.35;
+    return (0, 1 - 0.14 * sin(settle * 2 * pi) * (1 - settle));
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -206,6 +248,12 @@ class _MascotPainter extends CustomPainter {
     final t = life.value;
     final wave = sin(t * 2 * pi);
     final working = mood == Mood.working;
+    final (height, stretch) = _jump(hop.value);
+    // Gepeng dan memanjang dari telapak kaki.
+    canvas
+      ..translate(97, 180 - height)
+      ..scale(2 - stretch, stretch)
+      ..translate(-97, -180);
 
     final leg = _stroke(body, 15);
     canvas
@@ -225,7 +273,7 @@ class _MascotPainter extends CustomPainter {
     final swing = switch (mood) {
       Mood.waiting || Mood.done => sin(t * 6 * pi) * 0.16 * (1 - t),
       Mood.working => sin(t * 4 * pi) * 0.10,
-      _ => 0.0,
+      _ => sin(hop.value * 4 * pi) * 0.22 * (1 - hop.value),
     };
     canvas
       ..translate(shoulder.dx, shoulder.dy)

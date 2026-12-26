@@ -4,6 +4,7 @@ import '../../core/format.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/appear.dart';
 import '../../core/widgets/live_query.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/mascot.dart';
 import '../../core/widgets/pieces.dart';
 import '../../core/widgets/state_view.dart';
@@ -17,6 +18,7 @@ class HistoryPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Riwayat agent')),
     body: LiveQuery<List<Run>>(
+      placeholder: Skeleton.cards(height: 56),
       load: (services) => services.runs.list(),
       builder: (context, runs, query) {
         if (runs.isEmpty) {

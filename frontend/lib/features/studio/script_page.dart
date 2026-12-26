@@ -5,16 +5,27 @@ import 'package:go_router/go_router.dart';
 import '../../core/app_scope.dart';
 import '../../core/launch.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/appear.dart';
 import '../../core/widgets/busy_button.dart';
 import '../../core/widgets/live_query.dart';
+import '../../core/widgets/motion.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/pieces.dart';
 import 'data/script.dart';
 import 'studio_page.dart';
 
-class ScriptPage extends StatelessWidget {
+class ScriptPage extends StatefulWidget {
   const ScriptPage({required this.id, super.key});
 
   final String id;
+
+  @override
+  State<ScriptPage> createState() => _ScriptPageState();
+}
+
+class _ScriptPageState extends State<ScriptPage> {
+  String get id => widget.id;
+  bool _checking = false;
 
   Future<void> _copy(BuildContext context, Script script) async {
     await Clipboard.setData(ClipboardData(text: script.plainText));
@@ -22,7 +33,13 @@ class ScriptPage extends StatelessWidget {
   }
 
   Future<void> _check(BuildContext context) async {
-    final script = await AppScope.of(context).scripts.check(id);
+    final Script script;
+    setState(() => _checking = true);
+    try {
+      script = await AppScope.of(context).scripts.check(id);
+    } finally {
+      if (mounted) setState(() => _checking = false);
+    }
     if (!context.mounted) return;
     showMessage(
       context,
@@ -36,10 +53,16 @@ class ScriptPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Naskah')),
     body: LiveQuery<Script>(
+      placeholder: const Skeleton.detail(),
       load: (services) => services.scripts.get(id),
       builder: (context, script, _) => Column(
         children: [
-          Expanded(child: _scenes(context, script)),
+          Expanded(
+            child: ScanSweep(
+              active: _checking,
+              child: _scenes(context, script),
+            ),
+          ),
           BottomActions(
             children: [
               Row(
@@ -102,7 +125,10 @@ class ScriptPage extends StatelessWidget {
       for (final (index, scene) in script.scenes.indexed)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: _SceneCard(number: index + 1, script: script, scene: scene),
+          child: Appear(
+            index: index,
+            child: _SceneCard(number: index + 1, script: script, scene: scene),
+          ),
         ),
     ],
   );
@@ -193,8 +219,26 @@ class _SceneCard extends StatelessWidget {
                     _narration(context, findings),
                     style: context.text.bodyLarge,
                   ),
-                  for (final finding in findings)
-                    _FindingBox(finding, onEdit: () => _edit(context, finding)),
+                  AnimatedSize(
+                    duration: context.stillMotion
+                        ? Duration.zero
+                        : Motion.standard,
+                    curve: Motion.curve,
+                    alignment: Alignment.topCenter,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final finding in findings)
+                          Appear(
+                            index: 1,
+                            child: _FindingBox(
+                              finding,
+                              onEdit: () => _edit(context, finding),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),

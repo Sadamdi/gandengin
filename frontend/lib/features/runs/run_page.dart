@@ -9,6 +9,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/appear.dart';
 import '../../core/widgets/busy_button.dart';
 import '../../core/widgets/mascot.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/pieces.dart';
 import '../../core/widgets/state_view.dart';
 import '../../core/widgets/step_chain.dart';
@@ -99,19 +100,26 @@ class _RunPageState extends State<RunPage> {
               : 'Tugas agent',
         ),
       ),
-      body: switch ((run, _error)) {
-        (_, final error?) => StateView.error(error, () {
-          setState(() => _error = null);
-          _poll();
-        }),
-        (null, _) => const LoadingView(),
-        (final run?, _) => ListView(
-          padding: pagePadding(context),
-          children: run.isRunning || run.recommendations.isEmpty
-              ? _progress(run)
-              : _results(run),
-        ),
-      },
+      body: Swap(
+        child: switch ((run, _error)) {
+          (_, final error?) => StateView.error(error, () {
+            setState(() => _error = null);
+            _poll();
+          }),
+          (null, _) => const LoadingView(),
+          (final run?, _) when run.isRunning || run.recommendations.isEmpty =>
+            ListView(
+              key: const ValueKey('langkah'),
+              padding: pagePadding(context),
+              children: _progress(run),
+            ),
+          (final run?, _) => ListView(
+            key: const ValueKey('hasil'),
+            padding: pagePadding(context),
+            children: _results(run),
+          ),
+        },
+      ),
       bottomNavigationBar: run?.isRunning ?? false
           ? BottomActions(
               children: [

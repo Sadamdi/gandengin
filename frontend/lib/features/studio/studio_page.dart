@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/appear.dart';
 import '../../core/widgets/live_query.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/mascot.dart';
 import '../../core/widgets/pieces.dart';
 import '../../core/widgets/state_view.dart';
@@ -24,6 +25,7 @@ class StudioPage extends StatelessWidget {
         ),
         Expanded(
           child: LiveQuery<List<Script>>(
+            placeholder: Skeleton.cards(height: 112),
             load: (services) => services.scripts.list(),
             builder: (context, scripts, query) {
               if (scripts.isEmpty) {
