@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gandengin/app.dart';
 import 'package:gandengin/core/session/intro_setting.dart';
 import 'package:gandengin/core/widgets/hook_slider.dart';
 import 'package:gandengin/core/widgets/step_chain.dart';
@@ -12,79 +11,8 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_api.dart';
+import 'harness.dart';
 import 'samples.dart' as samples;
-
-/// Jawaban bawaan. [overrides] mengganti alamat tertentu.
-Responder server([
-  Map<String, Object? Function(Map<String, Object?>)>? overrides,
-]) => (route, body) {
-  if (overrides?[route] case final answer?) return answer(body);
-  return switch (route) {
-    'GET /me' => samples.user,
-    'GET /programs?q' => {
-      'items': [samples.program],
-    },
-    'GET /programs/contoh-dapur' => samples.program,
-    _ when route.startsWith('GET /') => {'items': <Object>[]},
-    _ => <String, Object?>{},
-  };
-};
-
-Future<FakeServer> open(
-  WidgetTester tester,
-  Responder respond, {
-  String? token = 'token-uji',
-  Size size = const Size(390, 844),
-  double textScale = 1,
-}) async {
-  tester.view
-    ..devicePixelRatio = 1
-    ..physicalSize = size;
-  tester.platformDispatcher.textScaleFactorTestValue = textScale;
-  // Tanpa animasi berulang, pumpAndSettle bisa selesai.
-  tester.platformDispatcher.accessibilityFeaturesTestValue =
-      const FakeAccessibilityFeatures(disableAnimations: true);
-  addTearDown(tester.view.reset);
-  addTearDown(tester.platformDispatcher.clearAllTestValues);
-  final fake = FakeServer(respond, token: token);
-  await tester.pumpWidget(
-    GandenginApp(services: fake.services, animateSplash: false),
-  );
-  await tester.pumpAndSettle();
-  return fake;
-}
-
-/// Menggulir sampai [text] terlihat. Isi daftar yang jauh belum dibuat.
-Future<void> reveal(WidgetTester tester, String text) async {
-  if (find.text(text).evaluate().isNotEmpty) return;
-  await tester.scrollUntilVisible(
-    find.text(text),
-    200,
-    scrollable: find
-        .byWidgetPredicate(
-          (widget) =>
-              widget is Scrollable &&
-              widget.axisDirection == AxisDirection.down,
-        )
-        .first,
-  );
-  await tester.pumpAndSettle();
-}
-
-Future<void> tapText(WidgetTester tester, String text) async {
-  await reveal(tester, text);
-  await tester.ensureVisible(find.text(text).first);
-  await tester.pumpAndSettle();
-  await tester.tap(find.text(text).first);
-  await tester.pumpAndSettle();
-}
-
-Future<void> openTab(WidgetTester tester, String label) async {
-  await tester.tap(
-    find.descendant(of: find.byType(NavigationBar), matching: find.text(label)),
-  );
-  await tester.pumpAndSettle();
-}
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({IntroSetting.key: true}));
@@ -375,6 +303,8 @@ void main() {
     await tapText(tester, 'Simpan adegan');
     final scenes = saved!['scenes']! as List<Object?>;
     expect(scenes.single, containsPair('narration', 'Mudah dibersihkan.'));
+    await tester.drag(find.byType(ListView), const Offset(0, 2000));
+    await tester.pumpAndSettle();
     expect(find.text('Belum diperiksa'), findsOneWidget);
 
     await tapText(tester, 'Rekam');
@@ -710,15 +640,17 @@ void main() {
         },
         'GET /runs/run_1': (_) => samples.run(result: samples.recommendations),
         'GET /scripts': (_) => {
-          'items': [samples.script()],
+          'items': [samples.plannedScript],
         },
-        'GET /scripts/scr_1': (_) => samples.script(),
+        'GET /scripts/scr_1': (_) => samples.plannedScript,
         'GET /proposals/prp_1': (_) => samples.proposal(),
         'GET /my-programs': (_) => {
           'items': [samples.ownProgram],
         },
         'GET /my-programs/own_1': (_) => samples.ownProgram,
-        'GET /commissions': (_) => {'items': samples.commissions},
+        'GET /commissions': (_) => {
+          'items': [samples.commissions.first, samples.appealed],
+        },
       }),
       size: const Size(320, 640),
       textScale: 1.5,
@@ -738,6 +670,8 @@ void main() {
       '/naskah/scr_1',
       '/naskah/scr_1/baca',
       '/riwayat',
+      '/komisi/kms_1/banding',
+      '/komisi/kms_2/banding',
       '/akun',
       '/perkenalan',
     ]) {

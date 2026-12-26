@@ -26,14 +26,19 @@ class _AppShellState extends State<AppShell> {
     _services = AppScope.of(context)..changes.addListener(_countWaiting);
     _countWaiting();
     _services.sharedText.addListener(_openShared);
-    // Aplikasi bisa dibuka langsung oleh teks yang dibagikan.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _openShared());
+    _services.reminders.addListener(_openReminder);
+    // Aplikasi bisa dibuka langsung oleh teks yang dibagikan atau pengingat.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _openShared();
+      _openReminder();
+    });
   }
 
   @override
   void dispose() {
     _services.changes.removeListener(_countWaiting);
     _services.sharedText.removeListener(_openShared);
+    _services.reminders.removeListener(_openReminder);
     super.dispose();
   }
 
@@ -42,6 +47,11 @@ class _AppShellState extends State<AppShell> {
     if (_services.sharedText.take() case final text?) {
       context.push('/cek-caption', extra: text);
     }
+  }
+
+  void _openReminder() {
+    if (!mounted) return;
+    if (_services.reminders.take() case final id?) context.push('/naskah/$id');
   }
 
   Future<void> _countWaiting() async {

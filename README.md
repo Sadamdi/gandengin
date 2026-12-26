@@ -4,7 +4,7 @@ Asisten agen AI untuk afiliator yang bekerja dari HP: mencari produk, menulis na
 
 Karya tim `pecut-eyay` untuk Tech League GDGoC IPB 2026/27, cabang Software Development.
 
-> **Versi 0.4.0, 26 Desember 2026.** Alur dari mencari produk sampai merekam video dan mencatat komisi sudah berjalan di aplikasi. Pengiriman email dari server masih simulasi.
+> **Versi 0.5.0, 27 Desember 2026.** Alur dari mencari produk sampai merekam video dan mencatat komisi sudah berjalan di aplikasi. Pengiriman email dari server masih simulasi.
 
 ![Beranda, hasil pencarian, halaman program, studio, dan komisi](design/render/Aplikasi.png)
 
@@ -12,9 +12,9 @@ Karya tim `pecut-eyay` untuk Tech League GDGoC IPB 2026/27, cabang Software Deve
 
 1. **Cari produk.** Agent mencari program afiliasi, menampilkan langkah dan alat yang dipakai, lalu menjelaskan alasannya. Produk dari etalase sendiri juga bisa dimasukkan.
 2. **Proposal dan izin.** Agent menulis draf dari data program. Email tidak keluar sebelum pengguna menggeser kait. Kalau isinya berubah, izinnya batal.
-3. **Naskah dan cek klaim.** Naskah video per adegan, dengan tanda pada kalimat yang berisiko melanggar aturan. Caption dari aplikasi lain bisa diperiksa juga.
-4. **Rekam.** Naskah bergulir di atas gambar kamera sesuai lama videonya. Hasilnya masuk ke galeri HP.
-5. **Komisi.** Catatan yang cair, menunggu, ditahan, dan terpotong, dengan grafik per bulan.
+3. **Naskah dan cek klaim.** Naskah video per adegan, dengan tanda pada kalimat yang berisiko melanggar aturan. Agent juga menulis caption dan tagarnya. Caption dari aplikasi lain bisa diperiksa juga.
+4. **Rekam.** Naskah bergulir di atas gambar kamera sesuai lama videonya. Hasilnya masuk ke galeri HP. Jadwalkan tayangnya, nanti HP mengingatkan.
+5. **Komisi.** Catatan yang cair, menunggu, ditahan, dan terpotong, dengan grafik per bulan. Untuk yang ditahan, agent menyusun surat banding dari alasan platform dan ceritamu.
 
 Rinciannya ada di [ringkasan produk](docs/product/BRIEF.md).
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/format.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/appear.dart';
 import '../../core/widgets/art.dart';
@@ -10,6 +11,7 @@ import '../../core/widgets/pieces.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/state_view.dart';
 import 'data/script.dart';
+import 'data/script_repository.dart';
 
 class StudioPage extends StatelessWidget {
   const StudioPage({super.key});
@@ -47,6 +49,7 @@ class StudioPage extends StatelessWidget {
                       ),
                     )
                   else ...[
+                    _Agenda(ScriptRepository.planned(scripts)),
                     Row(
                       children: [
                         Expanded(
@@ -81,6 +84,62 @@ class StudioPage extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Konten yang belum tayang, urut waktu.
+class _Agenda extends StatelessWidget {
+  const _Agenda(this.scripts);
+
+  final List<Script> scripts;
+
+  @override
+  Widget build(BuildContext context) {
+    if (scripts.isEmpty) return const SizedBox.shrink();
+    final c = context.colors, text = context.text;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Jadwal tayang', style: text.titleLarge),
+          const SizedBox(height: 4),
+          for (final script in scripts)
+            InkWell(
+              onTap: () => context.push('/naskah/${script.id}'),
+              borderRadius: BorderRadius.circular(14),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  children: [
+                    ProductStage(script.art, size: 48, radius: 12),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            formatSchedule(script.publishAt!),
+                            style: text.titleMedium,
+                          ),
+                          Text(
+                            script.isLate
+                                ? 'Lewat jadwal, ${script.programName}'
+                                : script.programName,
+                            style: text.bodyMedium!.copyWith(
+                              color: script.isLate ? c.danger : null,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Jalan pintas untuk teks yang tidak punya naskah.

@@ -30,6 +30,17 @@ sequenceDiagram
   S-->>HP: langkah dan hasil
 ```
 
+## Dua tulisan singkat
+
+Dikerjakan langsung tanpa riwayat tugas, karena selesai dalam beberapa detik.
+
+| Tulisan | Yang dilakukan model | Yang dijaga server |
+|---|---|---|
+| Caption dan tagar | Menulis caption dan 3 sampai 6 tagar dari naskah | Klaim berisiko ditolak sebelum disimpan, termasuk di tagar. Hasilnya lalu diperiksa lagi lewat cek klaim. Caption dibuang kalau naskahnya diubah |
+| Surat banding | Menyusun surat dari alasan platform dan cerita pengguna, menyebut bukti yang perlu disiapkan dan kelemahan ceritanya | Hanya untuk komisi yang ditahan. Pasal dan angka yang tidak ada di data ditolak. Server tidak mengirim suratnya |
+
+Isi pemberitahuan platform ditempel pengguna, jadi diperlakukan sebagai data. Perintah di dalamnya tidak diikuti.
+
 ## Penjaga di kode server
 
 1. **Angka tidak boleh dikarang.** Setiap angka di hasil model harus ada di data program atau tulisan pengguna. Angka yang ditulis dengan huruf juga ditolak. Kalau tidak cocok, model diminta memperbaiki, dan tugas dihentikan kalau tetap gagal.

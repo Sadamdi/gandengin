@@ -27,6 +27,7 @@ String formatDay(DateTime time, {DateTime? now}) {
   final today = DateUtils.dateOnly(now ?? DateTime.now());
   final days = today.difference(DateUtils.dateOnly(time)).inDays;
   return switch (days) {
+    -1 => 'Besok',
     0 => 'Hari ini',
     1 => 'Kemarin',
     _ when time.year == today.year => '${time.day} ${_months[time.month - 1]}',
@@ -36,6 +37,10 @@ String formatDay(DateTime time, {DateTime? now}) {
 
 String formatClock(DateTime time) =>
     '${'${time.hour}'.padLeft(2, '0')}.${'${time.minute}'.padLeft(2, '0')}';
+
+/// Misalnya "Besok pukul 19.00".
+String formatSchedule(DateTime time, {DateTime? now}) =>
+    '${formatDay(time, now: now)} pukul ${formatClock(time)}';
 
 /// Jam untuk hari ini, tanggal untuk hari lain.
 String formatWhen(DateTime time) {

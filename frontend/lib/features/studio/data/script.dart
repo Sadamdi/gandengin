@@ -87,6 +87,29 @@ class Finding {
   };
 }
 
+class Caption {
+  const Caption({
+    required this.text,
+    required this.hashtags,
+    required this.findings,
+  });
+
+  factory Caption.fromJson(Json json) => Caption(
+    text: json['text']! as String,
+    hashtags: (json['hashtags']! as List<Object?>).cast<String>(),
+    findings: [
+      for (final finding in json['findings']! as List<Object?>)
+        Finding.fromJson(finding! as Json),
+    ],
+  );
+
+  final String text;
+  final List<String> hashtags;
+  final List<Finding> findings;
+
+  String get plainText => '$text\n\n${hashtags.join(' ')}';
+}
+
 /// Bentuknya mengikuti `scriptSchema` di backend/src/contract/schemas.ts.
 class Script {
   const Script({
@@ -98,6 +121,9 @@ class Script {
     required this.findings,
     required this.isChecked,
     required this.version,
+    this.caption,
+    this.publishAt,
+    this.publishedAt,
   });
 
   factory Script.fromJson(Json json) => Script(
@@ -115,6 +141,12 @@ class Script {
     ],
     isChecked: json['checkedAt'] != null,
     version: json['version']! as int,
+    caption: switch (json['caption']) {
+      final Json caption => Caption.fromJson(caption),
+      _ => null,
+    },
+    publishAt: _time(json['publishAt']),
+    publishedAt: _time(json['publishedAt']),
   );
 
   final String id;
@@ -127,6 +159,17 @@ class Script {
   /// Salah berarti naskah berubah sejak pemeriksaan terakhir.
   final bool isChecked;
   final int version;
+
+  /// Null kalau belum dibuat, atau naskahnya sudah berubah.
+  final Caption? caption;
+  final DateTime? publishAt;
+  final DateTime? publishedAt;
+
+  static DateTime? _time(Object? value) =>
+      value is String ? DateTime.parse(value).toLocal() : null;
+
+  bool get isPlanned => publishAt != null && publishedAt == null;
+  bool get isLate => isPlanned && publishAt!.isBefore(DateTime.now());
 
   Art get art => Art.forProduct(programCategory, programName);
 

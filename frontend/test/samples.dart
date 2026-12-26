@@ -159,3 +159,27 @@ Map<String, Object?> script({bool checked = true, int version = 1}) => {
   'version': version,
   'updatedAt': '2026-12-26T03:00:00.000Z',
 };
+
+const caption = {
+  'text': 'Dapur kecil tetap enak dipakai masak.',
+  'hashtags': ['#dapurkecil', '#anakkos', '#masak'],
+  'findings': <Object>[],
+};
+
+/// Naskah yang captionnya sudah ada dan jadwalnya sudah lewat.
+final plannedScript = {
+  ...script(),
+  'caption': caption,
+  'publishAt': '2026-01-02T12:00:00.000Z',
+  'publishedAt': null,
+};
+
+final appealed = {
+  ...commissions.last as Map<String, Object?>,
+  'appeal': {
+    'body': 'Halo tim, saya meminta komisi ini ditinjau ulang.',
+    'evidence': ['Berkas video mentah'],
+    'weakness': 'Alasan retur belum dijawab.',
+    'createdAt': '2026-12-27T03:00:00.000Z',
+  },
+};

@@ -8,6 +8,7 @@ erDiagram
   users ||--o{ runs : memberi
   users ||--o{ proposals : punya
   users ||--o{ scripts : punya
+  users ||--o{ commissions : mencatat
   users ||--o| connections : menghubungkan
   runs ||--|{ run_steps : berisi
   proposals ||--o{ approvals : diajukan
@@ -56,7 +57,18 @@ erDiagram
     text program_id
     jsonb scenes
     jsonb findings
+    jsonb caption
+    timestamptz publish_at
+    timestamptz published_at
     int version }
+  commissions { text id PK
+    text user_id FK
+    text program_name
+    bigint amount
+    bigint deducted
+    text status
+    date earned_on
+    jsonb appeal }
   connections { text user_id PK, FK
     text account_email
     text encrypted_token

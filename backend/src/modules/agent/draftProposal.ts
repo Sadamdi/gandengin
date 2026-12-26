@@ -3,7 +3,7 @@ import type { Program } from '../../contract/schemas';
 import type { Ai } from '../../lib/ai';
 import { converse, defineTool, ToolRejection } from './conversation';
 import { programFacts } from './programFacts';
-import { rejectUnfinished } from './textRules';
+import { realNewlines, rejectUnfinished } from './textRules';
 
 const draftSchema = z.object({
   subject: z.string().trim().min(5).max(150).regex(/^[^\r\n]*$/),
@@ -28,7 +28,7 @@ export async function draftProposal(
         throw new ToolRejection('Subjek jangan huruf besar semua.');
       }
       rejectUnfinished(text, [input]);
-      return { done: draft };
+      return { done: { ...draft, body: realNewlines(draft.body) } };
     },
   );
   return (await converse(ai, {
