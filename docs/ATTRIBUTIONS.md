@@ -10,7 +10,7 @@ Guidebook mewajibkan sumber kutipan, data, aset, dan pustaka dicantumkan. Tambah
 | [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) | Huruf judul | OFL 1.1 | `frontend/assets/fonts` |
 | [Figtree](https://github.com/erikdkennedy/figtree) | Huruf isi | OFL 1.1 | `frontend/assets/fonts` |
 | [Material Icons](https://github.com/google/material-design-icons), gaya rounded | Ikon di aplikasi dan desain | Apache 2.0 | Bawaan Flutter, `design/ikon` |
-| [FigCraft](https://github.com/storytold/figcraft) | Alat menggambar desain, tidak ikut dipasang di aplikasi | Lihat repo-nya | `design/` |
+| [FigCraft](https://github.com/storytold/figcraft) | Alat menggambar desain, tidak ikut dipasang di aplikasi | Apache 2.0 | `design/` |
 
 Logo, maskot Kait, dan ikon aplikasi digambar sendiri lewat `design/sumber/gambar.py`.
 
