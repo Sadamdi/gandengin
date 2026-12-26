@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/brand_mark.dart';
 import '../../core/widgets/mascot.dart';
+import '../../core/widgets/status_bar.dart';
 
 /// Papan hijau berisi logo, judul, dan maskot, dengan formulir di bawahnya.
 class AuthLayout extends StatelessWidget {
@@ -27,50 +28,53 @@ class AuthLayout extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ColoredBox(
-              color: c.board,
-              child: SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 8, 0),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 24),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              BrandMark(
-                                size: 44,
-                                ring: c.onBoard,
-                                background: c.board,
-                              ),
-                              const SizedBox(height: 20),
-                              Text(
-                                title,
-                                style: context.text.headlineMedium!.copyWith(
-                                  color: c.onBoard,
+            StatusBarStyle(
+              onDark: true,
+              child: ColoredBox(
+                color: c.board,
+                child: SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 20, 8, 0),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 24),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                BrandMark(
+                                  size: 44,
+                                  ring: c.onBoard,
+                                  background: c.board,
                                 ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                subtitle,
-                                style: context.text.bodyMedium!.copyWith(
-                                  color: c.onBoardMuted,
+                                const SizedBox(height: 20),
+                                Text(
+                                  title,
+                                  style: context.text.headlineMedium!.copyWith(
+                                    color: c.onBoard,
+                                  ),
                                 ),
-                              ),
-                            ],
+                                const SizedBox(height: 8),
+                                Text(
+                                  subtitle,
+                                  style: context.text.bodyMedium!.copyWith(
+                                    color: c.onBoardMuted,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                      // Kakinya berdiri di tepi papan.
-                      Transform.translate(
-                        offset: const Offset(0, 16),
-                        child: Mascot(mood: mood, size: 172, onBoard: true),
-                      ),
-                    ],
+                        // Kakinya berdiri di tepi papan.
+                        Transform.translate(
+                          offset: const Offset(0, 16),
+                          child: Mascot(mood: mood, size: 172, onBoard: true),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

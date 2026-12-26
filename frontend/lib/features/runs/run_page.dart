@@ -172,6 +172,13 @@ class _RunPageState extends State<RunPage> {
           icon: Icons.refresh_rounded,
           onPressed: () async => context.pop(),
         ),
+      ] else if (run.status == RunStatus.succeeded &&
+          run.documentId == null) ...[
+        const SizedBox(height: 24),
+        FilledButton(
+          onPressed: () => context.pop(),
+          child: const Text('Coba kata lain'),
+        ),
       ],
     ];
   }

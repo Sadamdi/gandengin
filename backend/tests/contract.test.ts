@@ -58,6 +58,11 @@ describe('kontrak API', () => {
 
     const found: { items: { id: string }[] } = await call('get', '/programs', { query: { q: 'dapur kecil' } });
     expect(found.items.map((program) => program.id)).toEqual(['contoh-dapur-nusa']);
+    // Kalimat bebas tetap menemukan yang paling dekat, dan kata sambung tidak dihitung.
+    const loose: typeof found = await call('get', '/programs', { query: { q: 'alat masak untuk kos' } });
+    expect(loose.items.map((program) => program.id)).toEqual(['contoh-dapur-nusa', 'contoh-saji-cepat']);
+    const none: typeof found = await call('get', '/programs', { query: { q: 'untuk drone' } });
+    expect(none.items).toEqual([]);
     await call('get', '/programs/{id}', { id: 'contoh-dapur-nusa' });
 
     const search = await finishRun({ kind: 'find_programs', niche: 'peralatan dapur' });

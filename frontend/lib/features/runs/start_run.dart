@@ -54,43 +54,48 @@ class _SearchTaskState extends State<SearchTask> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextField(
-          controller: _niche,
-          enabled: !_busy,
-          maxLength: 80,
-          textInputAction: TextInputAction.search,
-          onChanged: (_) {
-            if (_problem != null) setState(() => _problem = null);
-          },
-          onSubmitted: (_) => _start(),
-          decoration: InputDecoration(
-            hintText: 'Contoh: alat masak kos',
-            errorText: _problem,
-            counterText: '',
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 17,
-            ),
-            suffixIcon: Padding(
-              padding: const EdgeInsets.all(5),
-              child: IconButton.filled(
-                onPressed: _busy ? null : _start,
-                tooltip: 'Suruh agent mencari',
-                style: IconButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+        Semantics(
+          container: true,
+          child: TextField(
+            controller: _niche,
+            enabled: !_busy,
+            maxLength: 80,
+            textInputAction: TextInputAction.search,
+            onChanged: (_) {
+              if (_problem != null) setState(() => _problem = null);
+            },
+            onSubmitted: (_) => _start(),
+            decoration: InputDecoration(
+              hintText: 'Contoh: alat masak kos',
+              errorText: _problem,
+              counterText: '',
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 17,
+              ),
+              suffixIcon: Padding(
+                padding: const EdgeInsets.all(5),
+                child: IconButton.filled(
+                  onPressed: _busy ? null : _start,
+                  tooltip: 'Suruh agent mencari',
+                  style: IconButton.styleFrom(
+                    // Isian mewarnai ikonnya sendiri, jadi warnanya ditulis di sini.
+                    foregroundColor: c.onPrimary,
+                    minimumSize: const Size(48, 48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
+                  icon: _busy
+                      ? SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 3,
+                            color: c.muted,
+                          ),
+                        )
+                      : const Icon(Icons.search_rounded),
                 ),
-                icon: _busy
-                    ? SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 3,
-                          color: c.muted,
-                        ),
-                      )
-                    : const Icon(Icons.search_rounded),
               ),
             ),
           ),
