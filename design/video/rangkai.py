@@ -46,6 +46,8 @@ def data() -> dict:
         "rekaman": "../../frontend/build/rekam",
         "kunci": KUNCI,
         "klip": [rekaman(**k) for k in KLIP],
+        "poster": [[0, 118], [1.0, 118], [2.4, 170], [4.6, 245], [8.0, 245]],
+        "posterLompat": 2.5,
         # Dua busur terakhir logo: cincin yang lewat di depan kait.
         "silang": "/>".join(silang[-3:]),
         "maskot": {s: gambar.svg(gambar.maskot(s, badan="#5CC79A"), "100%", 200) for s in ("bingung", "selesai")},
@@ -92,7 +94,7 @@ def main() -> None:
         perintah = ["ffmpeg", "-y", "-v", "error", "-framerate", str(LAJU), "-i", str(folder / "%04d.jpg")]
         if nama != "poster":
             suara = folder.parent / "musik.wav"
-            musik.buat(suara, lama, KUNCI, pindah=[4.5, 11.5, 17.0, 22.9], letup=[7.9, 18.6, 20.6, 21.6])
+            musik.buat(suara, lama, KUNCI, pindah=[4.5, 11.5, 17.0, 22.9], letup=[6.6, 7.2, 7.8, 8.3, 20.4, 20.9, 21.4])
             perintah += ["-i", str(suara), "-c:a", "aac", "-b:a", "192k"]
         perintah += ["-c:v", "libx264", "-crf", "19", "-preset", "medium", "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
         subprocess.run([*perintah, "-shortest", str(HASIL / f"gandengin-{nama}.mp4")], check=True)
