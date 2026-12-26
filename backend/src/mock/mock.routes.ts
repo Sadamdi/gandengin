@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import {
+  appealRequestSchema,
   approvalQuerySchema,
   claimCheckRequestSchema,
   commissionRequestSchema,
@@ -7,6 +8,7 @@ import {
   ownProgramRequestSchema,
   proposalUpdateSchema,
   runRequestSchema,
+  scheduleRequestSchema,
   scriptUpdateSchema,
 } from '../contract/schemas';
 import { sendData } from '../lib/apiResponse';
@@ -44,6 +46,11 @@ export function mockRoutes(store: MockStore): Router {
   );
   r.post('/scripts/:id/check', (req, res) => sendData(res, store.checkScript(req.params.id)));
 
+  r.post('/scripts/:id/caption', (req, res) => sendData(res, store.captionScript(req.params.id)));
+  r.patch('/scripts/:id/schedule', (req, res) =>
+    sendData(res, store.scheduleScript(req.params.id, parse(scheduleRequestSchema, req.body))),
+  );
+
   r.post('/claims/check', (req, res) =>
     sendData(res, store.checkText(parse(claimCheckRequestSchema, req.body))),
   );
@@ -69,6 +76,11 @@ export function mockRoutes(store: MockStore): Router {
   r.patch('/commissions/:id', (req, res) => {
     const { id } = store.getCommission(req.params.id);
     sendData(res, store.saveCommission(parse(commissionRequestSchema, req.body), id));
+  });
+  r.post('/commissions/:id/appeal', (req, res) => {
+    const { id } = store.getCommission(req.params.id);
+    parse(appealRequestSchema, req.body);
+    sendData(res, store.appealCommission(id));
   });
   r.delete('/commissions/:id', (req, res) => {
     store.removeCommission(req.params.id);

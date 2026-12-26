@@ -69,6 +69,8 @@ export const testPersona = {
   draft_proposal: 'uji',
   draft_script: 'uji',
   check_claims: 'uji',
+  draft_caption: 'uji',
+  draft_appeal: 'uji',
 };
 
 export const testProgram: Program = {

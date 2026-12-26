@@ -182,6 +182,11 @@ export const findingSchema = z.object({
   suggestion: z.string(),
   rule: z.object({ title: z.string(), url: z.url().nullable() }),
 });
+export const captionSchema = z.object({
+  text: z.string(),
+  hashtags: z.array(z.string()),
+  findings: z.array(findingSchema),
+});
 export const scriptSchema = z.object({
   id,
   programId: id,
@@ -193,12 +198,23 @@ export const scriptSchema = z.object({
   findings: z.array(findingSchema),
   /** Null berarti naskah berubah sejak pemeriksaan terakhir. */
   checkedAt: time.nullable(),
+  /** Null kalau belum dibuat, atau naskahnya sudah berubah. */
+  caption: captionSchema.nullable(),
+  /** Rencana tayang. Aplikasi tidak mengunggah apa pun. */
+  publishAt: time.nullable(),
+  /** Diisi saat pengguna menandai kontennya sudah tayang. */
+  publishedAt: time.nullable(),
   version,
   updatedAt: time,
 });
 export const scriptUpdateSchema = z.object({
   version,
   scenes: z.array(sceneSchema).min(1).max(12),
+});
+
+export const scheduleRequestSchema = z.object({
+  publishAt: time.nullable(),
+  published: z.boolean().default(false),
 });
 
 // Cek kalimat bebas, misalnya caption. Teksnya tidak disimpan.
@@ -223,7 +239,23 @@ export const commissionSchema = z.object({
   status: z.enum(['waiting', 'paid', 'held']),
   earnedOn: z.iso.date(),
   note: z.string(),
+  /** Surat untuk disalin sendiri ke platform. Server tidak mengirimnya. */
+  appeal: z
+    .object({
+      body: z.string(),
+      evidence: z.array(z.string()),
+      weakness: z.string().nullable(),
+      createdAt: time,
+    })
+    .nullable(),
   updatedAt: time,
+});
+export const appealRequestSchema = z.object({
+  /** Alasan penahanan dari platform, disalin apa adanya. */
+  notice: z.string().trim().min(10).max(2000),
+  /** Kejadian sebenarnya menurut pengguna. */
+  explanation: z.string().trim().min(10).max(1000),
+  scriptId: id.optional(),
 });
 export const commissionRequestSchema = z
   .object({
@@ -257,6 +289,7 @@ export type OwnProgramRequest = z.infer<typeof ownProgramRequestSchema>;
 export type ClaimCheckRequest = z.infer<typeof claimCheckRequestSchema>;
 export type Commission = z.infer<typeof commissionSchema>;
 export type CommissionRequest = z.infer<typeof commissionRequestSchema>;
+export type AppealRequest = z.infer<typeof appealRequestSchema>;
 export type RunRequest = z.infer<typeof runRequestSchema>;
 export type Run = z.infer<typeof runSchema>;
 export type RunResult = z.infer<typeof runResultSchema>;
@@ -267,4 +300,5 @@ export type ApprovalQuery = z.infer<typeof approvalQuerySchema>;
 export type DecisionRequest = z.infer<typeof decisionRequestSchema>;
 export type Script = z.infer<typeof scriptSchema>;
 export type ScriptUpdate = z.infer<typeof scriptUpdateSchema>;
+export type ScheduleRequest = z.infer<typeof scheduleRequestSchema>;
 export type Connection = z.infer<typeof connectionSchema>;

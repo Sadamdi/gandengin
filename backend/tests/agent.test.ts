@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { rulesFor } from '../src/modules/agent/claimRules';
 import { checkClaims } from '../src/modules/agent/checkClaims';
+import { draftAppeal, type AppealInput } from '../src/modules/agent/draftAppeal';
+import { draftCaption } from '../src/modules/agent/draftCaption';
 import { draftProposal } from '../src/modules/agent/draftProposal';
 import { draftScript } from '../src/modules/agent/draftScript';
 import { findPrograms } from '../src/modules/agent/findPrograms';
 import { inventedNumbers } from '../src/modules/agent/grounding';
 import { parsePersona } from '../src/modules/agent/persona';
+import type { Script } from '../src/contract/schemas';
 import type { TaskContext } from '../src/modules/agent/task';
 import { SampleProgramRepository } from '../src/modules/programs/programs.repository';
 import { RegistryProgramRepository } from '../src/modules/programs/programs.registry';
@@ -58,6 +61,60 @@ describe('mencari program', () => {
   it('berhenti kalau model berputar terus', async () => {
     const ai = scriptedAi(...Array.from({ length: 20 }, () => [submit('Asal pilih saja.')]));
     await expect(run(ai)).rejects.toThrow('belum menemukan hasil');
+  });
+});
+
+describe('caption', () => {
+  const script = {
+    scenes: [{ id: 'scn_1', role: 'hook', visual: 'Dapur', narration: 'Dapur kecil jadi rapi' }],
+  } as Script;
+  const save = (text: string, ...tags: string[]): [string, object][] => [
+    ['save_caption', { text, hashtags: ['#dapurkecil', '#anakkos', ...tags] }],
+  ];
+
+  it('menolak angka karangan dan klaim berisiko, termasuk di tagar', async () => {
+    const good = 'Dapur sempit tetap bisa ditata pelan-pelan.';
+    const ai = scriptedAi(
+      save('Sudah dipakai 5000 orang di rumah.', '#dapur'),
+      save(good, '#produk_terbaik'),
+      save(good, '#dapur', '#Dapur'),
+    );
+    const result = await draftCaption({ ai, persona }, { script, program }, signal);
+    expect(result).toEqual({ text: good, hashtags: ['#dapurkecil', '#anakkos', '#Dapur'] });
+    expect(ai.received[0]).toContain('5000');
+    expect(ai.received[1]).toContain('terbaik');
+  });
+});
+
+describe('surat banding', () => {
+  const input: AppealInput = {
+    creatorName: 'Uji',
+    commission: { programName: 'Dapur', amount: 120_000, earnedOn: '2026-12-20', note: '' },
+    notice: 'Konten dianggap tidak asli.',
+    explanation: 'Videonya kurekam sendiri di dapur.',
+    script: null,
+  };
+  const save = (text: string): [string, object][] => [
+    ['save_appeal', { body: text, evidence: ['Berkas video mentah'], weakness: null }],
+  ];
+  const letter = 'Halo tim, saya meminta komisi Rp120.000 dari 20 Desember 2026 ditinjau ulang. '.repeat(3);
+
+  it('menolak pasal dan angka yang tidak ada di data', async () => {
+    const ai = scriptedAi(
+      save(`${letter} Ini diatur di undang-undang.`),
+      save(`${letter} Sudah 3 kali terjadi.`),
+      save(letter),
+    );
+    const result = await draftAppeal({ ai, persona }, input, signal);
+    expect(result.body).toBe(letter.trim());
+    expect(ai.received[0]).toContain('hukum');
+    expect(ai.received[1]).toContain('3');
+  });
+
+  it('boleh menyebut pasal yang ditulis platform', async () => {
+    const ai = scriptedAi(save(`${letter} Saya sudah membaca Pasal yang disebut.`));
+    const notice = 'Melanggar Pasal konten asli.';
+    await expect(draftAppeal({ ai, persona }, { ...input, notice }, signal)).resolves.toBeDefined();
   });
 });
 

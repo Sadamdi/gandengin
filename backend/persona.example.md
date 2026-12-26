@@ -12,3 +12,9 @@ Tulis gaya naskah video pendek.
 
 # check_claims
 Tulis cara menilai kalimat yang berisiko.
+
+# draft_caption
+Tulis gaya caption dan cara memilih tagar.
+
+# draft_appeal
+Tulis susunan dan nada surat banding komisi.

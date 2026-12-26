@@ -21,6 +21,7 @@ import { AuthService } from './modules/auth/auth.service';
 import { claimRoutes } from './modules/claims/claims.routes';
 import { CommissionRepository } from './modules/commissions/commissions.repository';
 import { commissionRoutes } from './modules/commissions/commissions.routes';
+import { CommissionService } from './modules/commissions/commissions.service';
 import { connectionRoutes } from './modules/connections/connections.routes';
 import { healthRoutes } from './modules/health/health.routes';
 import { OwnProgramRepository } from './modules/programs/ownPrograms.repository';
@@ -106,7 +107,9 @@ function userRoutes(
   const proposals = new ProposalRepository(pool);
   const approvals = new ApprovalRepository(pool, env.EMAIL_FROM);
   const scripts = new ScriptRepository(pool);
-  const scriptService = new ScriptService(scripts, programs, ai, persona.check_claims);
+  const scriptService = new ScriptService(scripts, programs, ai, persona);
+  const commissions = new CommissionRepository(pool);
+  const commissionService = new CommissionService(commissions, scripts, ai, persona.draft_appeal);
   const runs = new RunRepository(pool, env);
   const runService = new RunService({
     runs,
@@ -122,14 +125,17 @@ function userRoutes(
 
   // Batas per akun saja bisa dilewati dengan membuat banyak akun coba.
   router.use('/runs', limitByIp(60, 60, ['POST']));
-  router.use(['/claims/check', '/scripts/:id/check'], limitByIp(120, 60, ['POST']));
+  router.use(
+    ['/claims/check', '/scripts/:id/check', '/scripts/:id/caption', '/commissions/:id/appeal'],
+    limitByIp(120, 60, ['POST']),
+  );
   router.use('/runs', runRoutes(runs, runService));
   router.use('/proposals', proposalRoutes(proposals, approvals));
   router.use('/approvals', approvalRoutes(approvals));
   router.use('/scripts', scriptRoutes(scripts, scriptService));
   router.use('/my-programs', ownProgramRoutes(ownPrograms));
   router.use('/claims', claimRoutes(scriptService));
-  router.use('/commissions', commissionRoutes(new CommissionRepository(pool)));
+  router.use('/commissions', commissionRoutes(commissions, commissionService));
   router.use('/connections', connectionRoutes());
   return router;
 }

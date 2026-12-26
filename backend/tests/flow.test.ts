@@ -141,6 +141,21 @@ describe.skipIf(!url)('alur asli dengan database', () => {
     const checked: Script = await call('post', '/scripts/{id}/check', { id });
     expect(checked.checkedAt).not.toBeNull();
 
+    current = scriptedAi(
+      [['save_caption', { text: 'Dapur kecil jadi enak dipakai.', hashtags: ['#dapur', '#kos', '#rapi'] }]],
+      [noFindings],
+    );
+    const captioned: Script = await call('post', '/scripts/{id}/caption', { id });
+    expect(captioned).toMatchObject({ version: 2, caption: { hashtags: ['#dapur', '#kos', '#rapi'], findings: [] } });
+    const publishAt = '2027-01-02T12:00:00.000Z';
+    const planned: Script = await call('patch', '/scripts/{id}/schedule', { id, body: { publishAt } });
+    expect(planned).toMatchObject({ publishAt, publishedAt: null });
+    const aired: Script = await call('patch', '/scripts/{id}/schedule', { id, body: { publishAt, published: true } });
+    expect(aired.publishedAt).not.toBeNull();
+    // Caption lama tidak cocok lagi setelah naskah diubah, tetapi jadwalnya tetap.
+    const rewritten: Script = await call('patch', '/scripts/{id}', { id, body: { version: 2, scenes: script.scenes } });
+    expect(rewritten).toMatchObject({ caption: null, publishAt });
+
     const product: Program = await call('post', '/my-programs', {
       body: { name: 'Sepatu etalaseku', category: 'Olahraga', commissionPercent: 7.5, restrictions: ['Dilarang pamer hasil'] },
     });
@@ -171,6 +186,14 @@ describe.skipIf(!url)('alur asli dengan database', () => {
     const commission: Commission = await call('post', '/commissions', { body: entry });
     expect(commission).toMatchObject({ ...entry, deducted: 0, note: '' });
     await call('patch', '/commissions/{id}', { id: commission.id, body: { ...entry, deducted: 600 } });
+    await call('patch', '/commissions/{id}', { id: commission.id, body: { ...entry, status: 'held' } });
+    const letter = 'Saya meminta komisi Rp120.000 ini ditinjau ulang karena videonya saya rekam sendiri. '.repeat(3);
+    current = scriptedAi([['save_appeal', { body: letter, evidence: ['Berkas video mentah'], weakness: null }]]);
+    const appealed: Commission = await call('post', '/commissions/{id}/appeal', {
+      id: commission.id,
+      body: { notice: 'Konten dianggap tidak asli.', explanation: 'Videonya kurekam sendiri.', scriptId: id },
+    });
+    expect(appealed.appeal).toMatchObject({ body: letter.trim(), evidence: ['Berkas video mentah'] });
     await call('delete', '/commissions/{id}', { id: commission.id });
 
     for (const path of ['/runs', '/proposals', '/scripts', '/commissions', '/connections']) await call('get', path);
@@ -229,6 +252,11 @@ describe.skipIf(!url)('alur asli dengan database', () => {
       .delete(`/api/v1/commissions/${commission.id}`)
       .set('Authorization', `Bearer ${tokens[1]}`);
     expect(remove.status).toBe(404);
+    const appeal = await request(app)
+      .post(`/api/v1/commissions/${commission.id}/appeal`)
+      .set('Authorization', `Bearer ${tokens[1]}`)
+      .send({ notice: 'Konten dianggap tidak asli.', explanation: 'Videonya kurekam sendiri.' });
+    expect(appeal.status).toBe(404);
     expect((await other('/commissions')).body.data.items).toEqual([]);
   }, 30_000);
 
