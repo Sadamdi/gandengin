@@ -98,7 +98,10 @@ class _AppealViewState extends State<_AppealView> {
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
             children: [
-              Text(widget.entry.programName, style: context.text.headlineSmall),
+              Text(
+                widget.entry.programName,
+                style: context.text.headlineMedium,
+              ),
               Text(
                 '${formatRupiah(widget.entry.net)}, ${formatDay(widget.entry.earnedOn)}',
                 style: context.text.bodyMedium,
