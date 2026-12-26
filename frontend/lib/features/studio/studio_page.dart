@@ -160,7 +160,7 @@ class CheckTag extends StatelessWidget {
             tone: TagTone.good,
           )
         : Tag(
-            '$count kalimat perlu dilihat',
+            '$count temuan perlu dilihat',
             icon: Icons.warning_rounded,
             tone: TagTone.bad,
           );

@@ -26,9 +26,11 @@ class Tag extends StatelessWidget {
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(9),
-        border: tone == TagTone.neutral
-            ? Border.all(color: c.line, width: 1.5)
-            : null,
+        // Selalu bergaris tepi supaya tinggi semua label sama.
+        border: Border.all(
+          color: tone == TagTone.neutral ? c.line : background,
+          width: 1.5,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

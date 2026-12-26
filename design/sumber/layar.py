@@ -153,7 +153,7 @@ def beranda():
     return _papan_beranda("Satu email menunggu izinmu", "tunggu", keputusan, 320) + _tanya(378) + (
         "<div class=isi style='position:absolute;left:0;right:0;top:548px'><div class=baris><span class='j j2 tumbuh'>Terakhir dikerjakan</span><span class=b style='color:var(--utama);font-size:14px' data-ke='Riwayat|push|left'>Semua</span></div>"
         + _tugas("travel_explore", "Mencari alat masak kos", "3 program cocok", "", "Hasil pencarian")
-        + _tugas("movie", "Naskah Dapur Nusa, 30 detik", "1 kalimat perlu dilihat", "<span class='pil m'>Cek</span>", "Naskah") + "</div>" + nav("Beranda"))
+        + _tugas("movie", "Naskah Dapur Nusa, 30 detik", "1 temuan perlu dilihat", "<span class='pil m'>Cek</span>", "Naskah") + "</div>" + nav("Beranda"))
 
 
 def beranda_kosong():
@@ -176,7 +176,7 @@ def cari():
         "<div class=isi style='gap:14px;padding-top:8px'><div class='j j1'>Cari program</div>"
         f"<div class=papan style='border-radius:20px;padding:16px;display:flex;gap:12px;align-items:center' data-ke='Tugas berjalan|push|left'><div class=tumbuh><div class='j j2'>Suruh agent mencari</div><div style='font-size:14px;line-height:20px;color:var(--diPapanRedup);margin-top:2px'>Ia membandingkan komisi dan syarat untukmu</div></div>{kait('siap', 84, '#5CC79A')}</div>"
         f"<div class=isian>{ik('search', 20, 'var(--redup)')}<span style='color:var(--redup)'>Telusuri nama atau kategori</span></div><div class=baris style='gap:8px;white-space:nowrap'>{pil}</div>"
-        + _program("Dapur Nusa", "Peralatan dapur", "12%", "Cookie 7 hari", "2 larangan") + _program("Saji Cepat", "Peralatan dapur", "8%", "Cookie 14 hari", "1 larangan") + "</div>" + nav("Cari"))
+        + _program("Dapur Nusa", "Peralatan dapur", "12%", "Cookie 7 hari", "2 aturan") + _program("Saji Cepat", "Peralatan dapur", "8%", "Cookie 14 hari", "1 aturan") + "</div>" + nav("Cari"))
 
 
 def tugas():
@@ -189,17 +189,17 @@ def tugas():
 def hasil():
     return status() + atas("Hasil pencarian", "Cari") + (
         f"<div class=isi style='gap:14px'><div class=baris style='gap:12px'>{kait('selesai', 84)}<div class=tumbuh><div class='j j2'>2 program cocok untuk alat masak kos</div><div class=k>4 langkah, 11 detik</div></div></div>"
-        + _program("Dapur Nusa", "Peralatan dapur", "12%", "Cookie 7 hari", "2 larangan", "Wajan dan pancinya memang untuk dapur kecil, dan komisinya paling besar di kategori ini.")
-        + _program("Saji Cepat", "Peralatan dapur", "8%", "Cookie 14 hari", "1 larangan", "Wadah bekal cocok untuk anak kos. Masa cookie lebih panjang.")
+        + _program("Dapur Nusa", "Peralatan dapur", "12%", "Cookie 7 hari", "2 aturan", "Wajan dan pancinya memang untuk dapur kecil, dan komisinya paling besar di kategori ini.")
+        + _program("Saji Cepat", "Peralatan dapur", "8%", "Cookie 14 hari", "1 aturan", "Wadah bekal cocok untuk anak kos. Masa cookie lebih panjang.")
         + "</div>")
 
 
 def detail():
-    baris = lambda i, t: f"<div class=baris style='gap:12px;min-height:44px'>{ik(i, 20, 'var(--bahaya)')}<span>{t}</span></div>"
+    baris = lambda i, t: f"<div class=baris style='gap:12px;min-height:44px'>{ik(i, 20, 'var(--utama)')}<span>{t}</span></div>"
     return status() + atas("Detail program", "Hasil pencarian") + (
         "<div class=isi style='gap:16px'><div><span class='pil n'>Contoh, bukan brand asli</span><div class='j j1' style='margin-top:10px'>Dapur Nusa</div><div style='margin-top:4px;color:var(--redup)'>Wajan dan panci untuk dapur kecil.</div></div>"
         "<div class='kartu baris' style='padding:18px 20px'><div class=tumbuh><div class='j' style='font-size:44px;line-height:46px;color:var(--utama)'>12%</div><div class=k>komisi per penjualan</div></div><div style='width:1.5px;height:56px;background:var(--garis)'></div><div style='padding-left:20px'><div class='j' style='font-size:28px;line-height:46px'>7 hari</div><div class=k>masa cookie</div></div></div>"
-        "<div><div class='j j2' style='margin-bottom:4px'>Yang dilarang</div>" + baris("block", "Menjanjikan gratis ongkir") + baris("block", "Harga berbeda dari halaman produk") + "</div>"
+        "<div><div class='j j2' style='margin-bottom:4px'>Aturan program</div>" + baris("gavel", "Dilarang menjanjikan gratis ongkir") + baris("gavel", "Harga harus sesuai halaman produk") + "</div>"
         f"<div class=baris style='gap:12px;align-items:flex-start'>{ik('info', 20, 'var(--redup)')}<span class=k>Belum diverifikasi. Cek lagi syaratnya di halaman resmi sebelum mendaftar.</span></div></div>"
         "<div class=bawah style='flex-direction:column'><div class=tb data-ke='Buat proposal|slideIn|top'>Buat proposal</div><div class='tb garis' data-ke='Buat naskah|slideIn|top'>Buat naskah video</div></div>")
 
@@ -276,7 +276,7 @@ def studio():
     kartu = lambda judul, ket, pil, lebar: f"<div class=kartu data-ke='Naskah|push|left'><div class='j j2'>{judul}</div><div class=k>{ket}</div><div class=baris style='gap:3px;margin:12px 0'>" + "".join(f"<div style='flex:{l};height:10px;border-radius:4px;background:var(--utama);opacity:{o}'></div>" for l, o in lebar) + f"</div>{pil}</div>"
     return status() + (
         "<div class=isi style='gap:14px;padding-top:8px'><div class='j j1'>Studio</div><div class=k>Naskah video pendek, diperiksa dulu sebelum kamu rekam.</div>"
-        + kartu("Dapur Nusa", "30 detik, 4 adegan", f"<span class='pil m'>{ik('warning', 16)}1 kalimat perlu dilihat</span>", [(5, 1), (9, .7), (10, .5), (6, .3)])
+        + kartu("Dapur Nusa", "30 detik, 4 adegan", f"<span class='pil m'>{ik('warning', 16)}1 temuan perlu dilihat</span>", [(5, 1), (9, .7), (10, .5), (6, .3)])
         + kartu("Saji Cepat", "45 detik, 5 adegan", f"<span class=pil>{ik('check', 16)}Tidak ada temuan</span>", [(5, 1), (12, .7), (10, .5), (12, .4), (6, .3)])
         + kartu("Kulit Teduh", "20 detik, 3 adegan", f"<span class='pil n'>{ik('refresh', 16)}Berubah, belum diperiksa lagi</span>", [(5, 1), (9, .6), (6, .3)])
         + f"</div><div style='position:absolute;right:20px;bottom:98px;width:174px' class=tb data-ke='Buat naskah|slideIn|top'>{ik('add')}Naskah baru</div>" + nav("Studio"))
