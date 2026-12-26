@@ -289,20 +289,27 @@ class _OwnShelf extends StatelessWidget {
                               heroTag: programHero(program),
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            program.name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: context.text.titleMedium,
-                          ),
-                          Text(
-                            program.percent == null
-                                ? program.category
-                                : 'Komisi ${program.commissionLabel}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: context.text.bodyMedium,
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  program.name,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: context.text.titleMedium,
+                                ),
+                                Text(
+                                  program.percent == null
+                                      ? program.category
+                                      : 'Komisi ${program.commissionLabel}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: context.text.bodyMedium,
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),

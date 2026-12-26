@@ -25,6 +25,7 @@ export const endpoints: Endpoint[] = [
   { method: 'post', path: '/auth/guest', summary: 'Buat akun coba yang dihapus setelah 7 hari', auth: false, status: 201, body: s.guestRequestSchema, data: s.sessionSchema, errors: ['VALIDATION', 'RATE_LIMITED'] },
   { method: 'post', path: '/auth/logout', summary: 'Keluar dan matikan sesi ini', auth: true, status: 200, data: z.object({}), errors: ['UNAUTHORIZED'] },
   { method: 'get', path: '/me', summary: 'Pengguna yang sedang masuk', auth: true, status: 200, data: s.userSchema, errors: ['UNAUTHORIZED'] },
+  { method: 'delete', path: '/me', summary: 'Hapus akun beserta seluruh isinya', auth: true, status: 200, data: z.object({}), errors: ['UNAUTHORIZED'] },
 
   { method: 'get', path: '/programs', summary: 'Cari program afiliasi', auth: false, status: 200, query: s.programQuerySchema, data: list(s.programSchema), errors: ['VALIDATION'] },
   { method: 'get', path: '/programs/{id}', summary: 'Detail program', auth: false, status: 200, data: s.programSchema, errors: ['NOT_FOUND'] },

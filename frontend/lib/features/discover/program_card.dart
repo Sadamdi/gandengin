@@ -100,21 +100,22 @@ class TopProgramCard extends StatelessWidget {
               height: 176,
               color: c.stage,
               padding: const EdgeInsets.fromLTRB(16, 12, 0, 0),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  const Tag(
-                    'Pilihan utama',
-                    icon: Icons.check_rounded,
-                    tone: TagTone.solid,
+                  Align(
+                    alignment: Alignment.bottomRight,
+                    child: Hero(
+                      tag: programHero(program),
+                      child: ArtImage(program.art, height: 164),
+                    ),
                   ),
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.bottomRight,
-                      child: Hero(
-                        tag: programHero(program),
-                        child: ArtImage(program.art, height: 164),
-                      ),
+                  const Align(
+                    alignment: Alignment.topLeft,
+                    child: Tag(
+                      'Pilihan utama',
+                      icon: Icons.check_rounded,
+                      tone: TagTone.solid,
                     ),
                   ),
                 ],

@@ -188,6 +188,10 @@ class _StageBar extends StatelessWidget {
           height: 28,
           decoration: BoxDecoration(
             color: c.background,
+            // Menutup celah tipis di sambungan dengan isi halaman.
+            boxShadow: [
+              BoxShadow(color: c.background, offset: const Offset(0, 1.5)),
+            ],
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           ),
         ),
@@ -205,6 +209,8 @@ class _Facts extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors, text = context.text;
     final short = program.commissionLabel.length <= 6;
+    // Produk sendiri tidak punya masa cookie.
+    final cookie = !program.isOwn;
     return IntrinsicHeight(
       child: Row(
         children: [
@@ -223,25 +229,26 @@ class _Facts extends StatelessWidget {
               ],
             ),
           ),
-          VerticalDivider(color: c.line, width: 33, thickness: 1.5),
-          Expanded(
-            flex: 2,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.end,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  program.cookieDays == null
-                      ? 'Tidak tercatat'
-                      : '${program.cookieDays} hari',
-                  style: program.cookieDays == null
-                      ? text.titleSmall
-                      : text.titleLarge!.copyWith(fontSize: 24),
-                ),
-                Text('masa cookie', style: text.bodyMedium),
-              ],
+          if (cookie) VerticalDivider(color: c.line, width: 33, thickness: 1.5),
+          if (cookie)
+            Expanded(
+              flex: 2,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    program.cookieDays == null
+                        ? 'Tidak tercatat'
+                        : '${program.cookieDays} hari',
+                    style: program.cookieDays == null
+                        ? text.titleSmall
+                        : text.titleLarge!.copyWith(fontSize: 24),
+                  ),
+                  Text('masa cookie', style: text.bodyMedium),
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );

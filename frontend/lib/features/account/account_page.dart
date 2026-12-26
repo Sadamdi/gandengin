@@ -8,6 +8,7 @@ import '../../core/session/session.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/live_query.dart';
 import '../../core/widgets/skeleton.dart';
+import '../../core/widgets/busy_button.dart';
 import '../../core/widgets/pieces.dart';
 import 'avatar.dart';
 
@@ -93,7 +94,12 @@ class AccountPage extends StatelessWidget {
                 }
               },
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 4),
+            DangerTextButton(
+              label: 'Hapus akun dan semua isinya',
+              onPressed: services.session.deleteAccount,
+            ),
+            const SizedBox(height: 12),
             Text(
               'Gandengin ${AppConfig.version}',
               textAlign: TextAlign.center,

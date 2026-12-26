@@ -62,6 +62,10 @@ export class AuthService {
     if (token) await this.repository.deleteSession(hashToken(token));
   }
 
+  async deleteAccount({ id }: User): Promise<void> {
+    await this.repository.deleteAccount(id);
+  }
+
   async authenticate(header: string | undefined): Promise<User> {
     const token = readToken(header);
     const user = token ? await this.repository.findSessionUser(hashToken(token)) : null;

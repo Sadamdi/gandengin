@@ -84,7 +84,11 @@ describe.skipIf(!url)('database', () => {
     const other = (await post('guest', {})).body.data;
     const { rowCount } = await pool.query('select 1 from users where id = $1', [guest.user.id]);
     expect(rowCount).toBe(0);
-    await pool.query('delete from users where id = any($1)', [[user.id, other.user.id]]);
+    const remove = () => request(app).delete('/api/v1/me').set('Authorization', `Bearer ${other.token}`);
+    expect((await remove()).status).toBe(200);
+    expect((await remove()).status).toBe(401);
+    expect(await pool.query('select 1 from users where id = $1', [other.user.id])).toHaveProperty('rowCount', 0);
+    await pool.query('delete from users where id = $1', [user.id]);
   }, 30_000);
 
   it('membatasi percobaan masuk yang salah', async () => {

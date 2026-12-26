@@ -46,6 +46,7 @@ Semua endpoint sudah dibuat. Kalau database, model AI, atau persona belum diisi,
 | POST | `/auth/guest` | Buat akun coba yang dihapus setelah 7 hari | | Asli |
 | POST | `/auth/logout` | Keluar dan matikan sesi ini | Ya | Asli |
 | GET | `/me` | Pengguna yang sedang masuk | Ya | Asli |
+| DELETE | `/me` | Hapus akun beserta seluruh isinya | Ya | Asli |
 | GET, POST | `/my-programs` | Lihat dan tambah produk sendiri | Ya | Asli |
 | GET, PATCH, DELETE | `/my-programs/{id}` | Baca, ganti, dan sembunyikan produk sendiri | Ya | Asli |
 | POST | `/runs` | Beri tugas ke agent | Ya | Asli |

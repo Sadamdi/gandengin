@@ -74,6 +74,7 @@ Future<void> reveal(WidgetTester tester, String text) async {
 Future<void> tapText(WidgetTester tester, String text) async {
   await reveal(tester, text);
   await tester.ensureVisible(find.text(text).first);
+  await tester.pumpAndSettle();
   await tester.tap(find.text(text).first);
   await tester.pumpAndSettle();
 }
@@ -418,6 +419,18 @@ void main() {
     expect(find.text('Coba tanpa daftar'), findsOneWidget);
     final saved = await SharedPreferences.getInstance();
     expect(saved.getBool(IntroSetting.key), isTrue);
+  });
+
+  testWidgets('hapus akun butuh dua ketukan lalu keluar', (tester) async {
+    final fake = await open(tester, server());
+    unawaited(tester.element(find.byType(NavigationBar)).push('/akun'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Hapus akun dan semua isinya');
+    expect(fake.requests, isNot(contains('DELETE /me')));
+    await tapText(tester, 'Ketuk sekali lagi untuk menghapus');
+    expect(fake.requests, contains('DELETE /me'));
+    expect(find.text('Akunmu dan semua isinya sudah dihapus.'), findsOneWidget);
+    expect(find.text('Masuk'), findsWidgets);
   });
 
   testWidgets('perkenalan bisa dibuka lagi dari Akun', (tester) async {

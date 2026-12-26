@@ -1,4 +1,5 @@
-"""Mencoba APK rilis di emulator seperti pengguna: perbarui, perkenalan, cari, setujui, naskah.
+"""Mencoba APK rilis di emulator seperti pengguna: perbarui, perkenalan, cari, setujui,
+naskah, rekam video, cek caption, komisi, dan produk sendiri.
 
     python uji.py apk-lama.apk apk-baru.apk 0.3.0 folder-hasil
 
@@ -70,10 +71,12 @@ def ketuk(teks: str, **pilihan) -> None:
     time.sleep(1.5)
 
 
-def isi(teks: str) -> None:
-    kotak = next((k for _, k, kelas in isi_layar() if kelas.endswith("EditText")), None)
-    if kotak is None:
-        gagal("tidak ada kolom isian")
+def isi(teks: str, ke: int = 0) -> None:
+    """Mengetik di kolom isian nomor [ke], dihitung dari atas."""
+    kolom = [k for _, k, kelas in isi_layar() if kelas.endswith("EditText")]
+    if len(kolom) <= ke:
+        gagal(f"tidak ada kolom isian ke-{ke + 1}")
+    kotak = kolom[ke]
     adb("shell", f"input tap {(kotak[0] + kotak[2]) // 2} {(kotak[1] + kotak[3]) // 2}")
     time.sleep(1.5)
     adb("shell", "input text " + teks.replace(" ", "%s"))
@@ -172,13 +175,13 @@ def main() -> None:
     ketuk("Dapur Nusa", gulir=True)
     ketuk("Buat naskah video")
     ketuk("Tulis naskah")
-    cari("Mode baca", detik=120)
+    cari("Rekam", detik=120)
     time.sleep(2)
     lihat("naskah")
     ketuk("Periksa")
     time.sleep(6)
     lihat("naskah-diperiksa")
-    ketuk("Mode baca")
+    ketuk("Rekam")
     cari("Jalankan naskah")
     lihat("mode-baca")
     ketuk("Jalankan naskah")
@@ -188,6 +191,26 @@ def main() -> None:
     lihat("naskah-berjalan")
     cari("100, Kemajuan naskah", detik=90)
     lihat("naskah-selesai")
+
+    print("Merekam video")
+    for izin in ("CAMERA", "RECORD_AUDIO"):
+        adb("shell", f"pm grant {PAKET} android.permission.{izin}")
+    ketuk("Nyalakan kamera")
+    kiri, atas, kanan, bawah = cari("Mulai merekam")
+    tombol = f"input tap {(kiri + kanan) // 2} {(atas + bawah) // 2}"
+    time.sleep(2)
+    lihat("kamera")
+    adb("shell", tombol)
+    time.sleep(8)
+    lihat("merekam")
+    adb("shell", tombol)
+    cari("Video tersimpan", detik=60)
+    lihat("video-tersimpan")
+    video = adb("shell", "content query --uri content://media/external/video/media --projection _data:duration")
+    print("  ", video.strip())
+    if "Gandengin" not in video:
+        gagal("video tidak ada di galeri")
+    ketuk("Rekam lagi")
     ketuk("Tutup mode baca")
 
     print("Buka ulang")
@@ -195,6 +218,41 @@ def main() -> None:
     buka()
     cari("Mau promosi apa hari ini?", detik=60)
     lihat("buka-ulang")
+
+    print("Cek caption dari aplikasi lain")
+    bagikan = "am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT"
+    adb("shell", f"{bagikan} 'Dijamin nomor satu dan pasti awet selamanya' -n {PAKET}/.MainActivity")
+    ketuk("Periksa caption")
+    cari("perlu dilihat", detik=60)
+    lihat("cek-caption")
+    adb("shell", "input keyevent 4")
+    time.sleep(1.5)
+
+    print("Catatan komisi")
+    ketuk("Komisi")
+    ketuk("Catat komisi pertama")
+    isi("Wajan Dapur Nusa")
+    isi("1250000", ke=1)
+    ketuk("Sudah cair")
+    lihat("lembar-komisi")
+    ketuk("Simpan", gulir=True)
+    cari("Rp1.250.000")
+    lihat("komisi")
+
+    print("Produk sendiri")
+    ketuk("Cari")
+    ketuk("Tambah produkmu")
+    isi("Sepatu lari ringan")
+    ketuk("Olahraga")
+    lihat("lembar-produk")
+    ketuk("Simpan produk", gulir=True)
+    ketuk("Sepatu lari ringan")
+    cari("Buat naskah video")
+    time.sleep(1)
+    lihat("produk-sendiri")
+    adb("shell", "input keyevent 4")
+    time.sleep(1.5)
+    ketuk("Beranda")
     ketuk("Akun")
     cari("Lihat perkenalan lagi", gulir=True)
     lihat("akun")
