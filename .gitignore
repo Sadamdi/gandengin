@@ -30,3 +30,8 @@ google-services.json
 agents/work/**/source/
 agents/work/**/outputs/
 
+
+# Film promo, dibuat ulang oleh design/video/rangkai.py
+design/video/hasil/
+design/video/data.js
+design/video/poster.html

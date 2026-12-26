@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -30,11 +32,23 @@ class ApprovalPage extends StatefulWidget {
 class _ApprovalPageState extends State<ApprovalPage> {
   /// Diisi setelah pengguna menyetujui di halaman ini.
   Approval? _justApproved;
+  Timer? _celebration;
+
+  @override
+  void dispose() {
+    _celebration?.cancel();
+    super.dispose();
+  }
 
   Future<bool> _approve(Approval approval) async {
     try {
       final result = await AppScope.of(context).approvals.approve(approval);
-      if (mounted) setState(() => _justApproved = result);
+      if (!mounted) return true;
+      // Beri waktu untuk melihat kait dan cincinnya menyatu.
+      _celebration = Timer(
+        context.stillMotion ? Duration.zero : const Duration(milliseconds: 650),
+        () => setState(() => _justApproved = result),
+      );
       return true;
     } catch (error) {
       if (mounted) showMessage(context, ApiException.describe(error));

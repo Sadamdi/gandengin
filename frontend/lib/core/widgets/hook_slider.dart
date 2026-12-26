@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
+import 'brand_mark.dart';
+import 'motion.dart';
 
 /// Menarik kait ke cincin untuk menyetujui. Dibuat sebagai geseran, bukan
 /// tombol, supaya email tidak terkirim karena salah sentuh.
@@ -45,6 +47,9 @@ class _HookSliderState extends State<HookSlider> with TickerProviderStateMixin {
   );
   bool _sending = false;
 
+  /// Kait dan cincin sudah menyatu, dan tidak bisa ditarik lagi.
+  bool _joined = false;
+
   @override
   void dispose() {
     _ripple.dispose();
@@ -53,7 +58,7 @@ class _HookSliderState extends State<HookSlider> with TickerProviderStateMixin {
   }
 
   Future<void> _release() async {
-    if (_sending) return;
+    if (_sending || _joined) return;
     final duration = context.stillMotion ? Duration.zero : Motion.standard;
     if (_position.value < _latch) {
       await _position.animateTo(0, duration: duration, curve: Motion.curve);
@@ -65,7 +70,10 @@ class _HookSliderState extends State<HookSlider> with TickerProviderStateMixin {
     if (mounted && !context.stillMotion) unawaited(_ripple.forward(from: 0));
     final accepted = await widget.onLatched();
     if (!mounted) return;
-    setState(() => _sending = false);
+    setState(() {
+      _sending = false;
+      _joined = accepted;
+    });
     if (!accepted) {
       await _position.animateTo(0, duration: duration, curve: Motion.curve);
     }
@@ -82,7 +90,7 @@ class _HookSliderState extends State<HookSlider> with TickerProviderStateMixin {
 
   /// Ketukan biasa menunjukkan arah gesernya.
   Future<void> _hint() async {
-    if (_sending || context.stillMotion) return;
+    if (_sending || _joined || context.stillMotion) return;
     await _position.animateTo(0.14, duration: Motion.quick);
     if (mounted) {
       await _position.animateTo(
@@ -99,13 +107,13 @@ class _HookSliderState extends State<HookSlider> with TickerProviderStateMixin {
     return Semantics(
       button: true,
       label: widget.label,
-      onTap: _sending ? null : widget.onTapInstead,
+      onTap: _sending || _joined ? null : widget.onTapInstead,
       child: ExcludeSemantics(
         child: FocusableActionDetector(
           actions: {
             ActivateIntent: CallbackAction<ActivateIntent>(
               onInvoke: (_) {
-                if (!_sending) widget.onTapInstead();
+                if (!_sending && !_joined) widget.onTapInstead();
                 return null;
               },
             ),
@@ -116,7 +124,7 @@ class _HookSliderState extends State<HookSlider> with TickerProviderStateMixin {
               return GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: _hint,
-                onHorizontalDragUpdate: _sending
+                onHorizontalDragUpdate: _sending || _joined
                     ? null
                     : (details) => _drag(details.primaryDelta! / travel),
                 onHorizontalDragEnd: (_) => _release(),
@@ -154,7 +162,10 @@ class _HookSliderState extends State<HookSlider> with TickerProviderStateMixin {
             top: 0,
             bottom: 0,
             width: value == 0 ? 0 : left + _thumb + _inset,
-            child: ColoredBox(color: c.actionSoft),
+            child: AnimatedContainer(
+              duration: context.stillMotion ? Duration.zero : Motion.slow,
+              color: _joined ? c.primarySoft : c.actionSoft,
+            ),
           ),
           Positioned.fill(
             left: _thumb + 16,
@@ -170,47 +181,54 @@ class _HookSliderState extends State<HookSlider> with TickerProviderStateMixin {
               ),
             ),
           ),
-          Positioned(
-            right: _inset + 1,
-            top: (_height - 52) / 2,
-            child: CustomPaint(
-              size: const Size.square(52),
-              painter: _RingPainter(
-                c.primary,
-                // Cincin membesar menyambut kait yang mendekat.
-                reach: ((value - 0.45) / 0.4).clamp(0, 1),
-                ripple: _ripple.value,
+          if (!_joined || _ripple.isAnimating)
+            Positioned(
+              right: _inset + 1,
+              top: (_height - 52) / 2,
+              child: CustomPaint(
+                size: const Size.square(52),
+                painter: _RingPainter(
+                  c.primary,
+                  // Cincin membesar menyambut kait yang mendekat.
+                  reach: ((value - 0.45) / 0.4).clamp(0, 1),
+                  visible: !_joined,
+                  ripple: _ripple.value,
+                ),
               ),
             ),
-          ),
           Positioned(
             left: left,
             top: (_height - _thumb) / 2,
-            child: Container(
-              width: _thumb,
-              height: _thumb,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: c.action,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: _sending
-                  ? SizedBox.square(
-                      dimension: 24,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 4,
-                        color: c.onAction,
-                      ),
-                    )
-                  : Transform.rotate(
-                      // Kait berputar masuk saat mendekati cincin.
-                      angle: value * pi / 2,
-                      child: CustomPaint(
-                        size: const Size.square(34),
-                        painter: _HookPainter(c.onAction),
-                      ),
+            child: _joined
+                ? Pop(
+                    from: 0.6,
+                    child: BrandMark(size: _thumb, background: c.primarySoft),
+                  )
+                : Container(
+                    width: _thumb,
+                    height: _thumb,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: c.action,
+                      borderRadius: BorderRadius.circular(16),
                     ),
-            ),
+                    child: _sending
+                        ? SizedBox.square(
+                            dimension: 24,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 4,
+                              color: c.onAction,
+                            ),
+                          )
+                        : Transform.rotate(
+                            // Kait berputar masuk saat mendekati cincin.
+                            angle: value * pi / 2,
+                            child: CustomPaint(
+                              size: const Size.square(34),
+                              painter: _HookPainter(c.onAction),
+                            ),
+                          ),
+                  ),
           ),
         ],
       ),
@@ -219,10 +237,16 @@ class _HookSliderState extends State<HookSlider> with TickerProviderStateMixin {
 }
 
 class _RingPainter extends CustomPainter {
-  const _RingPainter(this.color, {required this.reach, required this.ripple});
+  const _RingPainter(
+    this.color, {
+    required this.reach,
+    required this.ripple,
+    required this.visible,
+  });
 
   final Color color;
   final double reach, ripple;
+  final bool visible;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -232,12 +256,13 @@ class _RingPainter extends CustomPainter {
       final out = Curves.easeOutCubic.transform(ripple);
       canvas.drawCircle(
         center,
-        24 + 90 * out,
+        24 + 120 * out,
         paint
-          ..strokeWidth = 8 * (1 - out)
+          ..strokeWidth = 3 + 12 * (1 - out)
           ..color = color.withValues(alpha: 1 - ripple),
       );
     }
+    if (!visible) return;
     canvas.drawCircle(
       center,
       19 + 3 * reach,
@@ -249,7 +274,10 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.color != color || old.reach != reach || old.ripple != ripple;
+      old.color != color ||
+      old.reach != reach ||
+      old.ripple != ripple ||
+      old.visible != visible;
 }
 
 class _HookPainter extends CustomPainter {
