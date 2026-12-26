@@ -250,3 +250,36 @@ final komisi = <Object>[
   _komisi(4, 'Sambal Rasa Nenek', 820000, 0, 'paid', '2026-11-11'),
   _komisi(5, 'Tas kanvas Lemari Lina', 560000, 0, 'paid', '2026-10-18'),
 ];
+
+/// Naskah yang captionnya sudah ada dan tayangnya sudah direncanakan.
+final terjadwal = {
+  ...naskah(diperiksa: true),
+  'caption': {
+    'text': 'Dapur kos sempit bukan alasan jajan terus. Ini caraku menata alat masak supaya tetap enak dipakai.',
+    'hashtags': ['#dapurkecil', '#anakkos', '#masakdikos'],
+    'findings': <Object>[],
+  },
+  'publishAt': '2027-01-02T12:00:00.000Z',
+  'publishedAt': null,
+};
+
+/// Dua komisi yang ditahan: suratnya sudah ada, dan yang belum dibuat.
+final ditahan = <Object>[
+  {
+    ..._komisi(0, 'Wajan Dapur Nusa', 350000, 0, 'held', '2026-12-18'),
+    'id': 'kms_banding',
+    'appeal': {
+      'body': 'Kepada Tim Peninjau Program Afiliasi,\n\nSehubungan dengan penahanan komisi sebesar Rp350.000 tanggal 18 Desember 2026, saya mengajukan peninjauan ulang.\n\nPemberitahuan menyebut konten terindikasi tidak asli. Video tersebut saya rekam sendiri di dapur kos saya, dan berkas mentahnya masih tersimpan.\n\nSaya bersedia melampirkan bukti kalau diperlukan.\n\nHormat saya,\nRani',
+      'evidence': [
+        'Berkas video mentah di HP',
+        'Tangkapan layar pemberitahuan',
+      ],
+      'weakness': 'Kamu belum menyebut kapan videonya direkam.',
+      'createdAt': '2026-12-27T03:00:00.000Z',
+    },
+  },
+  {
+    ..._komisi(0, 'Serum Kulit Teduh', 210000, 0, 'held', '2026-12-15'),
+    'id': 'kms_ditahan',
+  },
+];
