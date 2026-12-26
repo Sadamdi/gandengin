@@ -5,7 +5,7 @@ import '../app_scope.dart';
 import '../theme/app_colors.dart';
 import 'motion.dart';
 
-/// Empat tujuan utama. Angka di Persetujuan adalah satu-satunya jingga di sini,
+/// Lima tujuan utama. Angka di Persetujuan adalah satu-satunya jingga di sini,
 /// karena hanya itu yang menunggu pengguna.
 class AppShell extends StatefulWidget {
   const AppShell({required this.shell, super.key});
@@ -25,12 +25,23 @@ class _AppShellState extends State<AppShell> {
     super.initState();
     _services = AppScope.of(context)..changes.addListener(_countWaiting);
     _countWaiting();
+    _services.sharedText.addListener(_openShared);
+    // Aplikasi bisa dibuka langsung oleh teks yang dibagikan.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openShared());
   }
 
   @override
   void dispose() {
     _services.changes.removeListener(_countWaiting);
+    _services.sharedText.removeListener(_openShared);
     super.dispose();
+  }
+
+  void _openShared() {
+    if (!mounted) return;
+    if (_services.sharedText.take() case final text?) {
+      context.push('/cek-caption', extra: text);
+    }
   }
 
   Future<void> _countWaiting() async {
@@ -86,7 +97,12 @@ class _AppShellState extends State<AppShell> {
               selectedIcon: Pop(child: Icon(Icons.movie_rounded)),
               label: 'Studio',
             ),
-            NavigationDestination(icon: approvals, label: 'Persetujuan'),
+            NavigationDestination(icon: approvals, label: 'Izin'),
+            const NavigationDestination(
+              icon: Icon(Icons.savings_rounded),
+              selectedIcon: Pop(child: Icon(Icons.savings_rounded)),
+              label: 'Komisi',
+            ),
           ],
         ),
       ),

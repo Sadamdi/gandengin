@@ -5,6 +5,24 @@ const _months = [
   'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
 ];
 
+const _monthNames = [
+  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', //
+  'Agustus', 'September', 'Oktober', 'November', 'Desember',
+];
+
+String formatMonth(DateTime time) =>
+    '${_monthNames[time.month - 1]} ${time.year}';
+
+String shortMonth(int month) => _months[month - 1];
+
+/// 1250000 menjadi "1.250.000".
+String formatNumber(int value) => value.toString().replaceAllMapped(
+  RegExp(r'(?<=\d)(?=(\d{3})+$)'),
+  (_) => '.',
+);
+
+String formatRupiah(int value) => 'Rp${formatNumber(value)}';
+
 String formatDay(DateTime time, {DateTime? now}) {
   final today = DateUtils.dateOnly(now ?? DateTime.now());
   final days = today.difference(DateUtils.dateOnly(time)).inDays;

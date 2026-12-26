@@ -13,6 +13,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.primary,
     required this.onPrimary,
     required this.primarySoft,
+    required this.stage,
     required this.action,
     required this.onAction,
     required this.actionSoft,
@@ -34,6 +35,7 @@ class AppColors extends ThemeExtension<AppColors> {
     primary: Color(0xFF0B6B4B),
     onPrimary: Color(0xFFFFFFFF),
     primarySoft: Color(0xFFDDEFE4),
+    stage: Color(0xFFDDEFE4),
     action: Color(0xFFFF7A3D),
     onAction: Color(0xFF2A1206),
     actionSoft: Color(0xFFFFE7D9),
@@ -55,6 +57,7 @@ class AppColors extends ThemeExtension<AppColors> {
     primary: Color(0xFF5CC79A),
     onPrimary: Color(0xFF06281B),
     primarySoft: Color(0xFF173A2B),
+    stage: Color(0xFF2A5846),
     action: Color(0xFFFF8E58),
     onAction: Color(0xFF2A1206),
     actionSoft: Color(0xFF3D2416),
@@ -72,6 +75,10 @@ class AppColors extends ThemeExtension<AppColors> {
 
   final Color background, surface, ink, muted, line;
   final Color primary, onPrimary, primarySoft;
+
+  /// Latar di belakang gambar produk. Lebih terang dari kartu di tema gelap,
+  /// supaya benda berwarna tua tetap terlihat.
+  final Color stage;
   final Color action, onAction, actionSoft, onActionSoft;
   final Color danger, dangerSoft;
   final Color board, boardInner, onBoard, onBoardMuted;
@@ -92,6 +99,7 @@ class AppColors extends ThemeExtension<AppColors> {
       primary: mix(primary, other.primary),
       onPrimary: mix(onPrimary, other.onPrimary),
       primarySoft: mix(primarySoft, other.primarySoft),
+      stage: mix(stage, other.stage),
       action: mix(action, other.action),
       onAction: mix(onAction, other.onAction),
       actionSoft: mix(actionSoft, other.actionSoft),

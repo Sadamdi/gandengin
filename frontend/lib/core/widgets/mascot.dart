@@ -223,6 +223,7 @@ class _MascotPainter extends CustomPainter {
 
   static const _face = Color(0xFFFFF6E9);
   static const _ink = Color(0xFF10241C);
+  static const _shadow = Color(0xFF0A3A2C);
 
   final _Pose pose;
   final Mood mood;
@@ -255,18 +256,22 @@ class _MascotPainter extends CustomPainter {
       ..scale(2 - stretch, stretch)
       ..translate(-97, -180);
 
-    final leg = _stroke(body, 15);
-    canvas
-      ..drawLine(const Offset(80, 150), const Offset(80, 174), leg)
-      ..drawLine(const Offset(114, 150), const Offset(114, 174), leg);
+    _tube(canvas, body, 15, (canvas, paint) {
+      canvas
+        ..drawLine(const Offset(80, 150), const Offset(80, 174), paint)
+        ..drawLine(const Offset(114, 150), const Offset(114, 174), paint);
+    });
 
     // Badan naik turun sedikit saat bekerja. Kaki tetap di tempat.
     canvas.translate(0, working ? wave * 2.5 : 0);
-    canvas.drawPath(_arm(pose.left), leg);
+    _tube(canvas, body, 15, (canvas, paint) {
+      canvas.drawPath(_arm(pose.left), paint);
+    });
     const center = Offset(97, 104);
-    canvas
-      ..drawCircle(center, 50, Paint()..color = _face)
-      ..drawCircle(center, 50, _stroke(body, 18));
+    canvas.drawCircle(center, 50, Paint()..color = _face);
+    _tube(canvas, body, 18, (canvas, paint) {
+      canvas.drawCircle(center, 50, paint);
+    });
 
     canvas.save();
     final shoulder = Offset(pose.right[0], pose.right[1]);
@@ -278,9 +283,11 @@ class _MascotPainter extends CustomPainter {
     canvas
       ..translate(shoulder.dx, shoulder.dy)
       ..rotate(swing)
-      ..translate(-shoulder.dx, -shoulder.dy)
-      ..drawPath(_arm(pose.right), _stroke(hook, 16))
-      ..restore();
+      ..translate(-shoulder.dx, -shoulder.dy);
+    _tube(canvas, hook, 16, (canvas, paint) {
+      canvas.drawPath(_arm(pose.right), paint);
+    });
+    canvas.restore();
 
     _paintEyes(canvas, t, look: working ? sin(t * 2 * pi) * 5 : 0);
     _paintMouth(canvas);
@@ -365,6 +372,23 @@ class _MascotPainter extends CustomPainter {
     ..moveTo(p[0], p[1])
     ..cubicTo(p[2], p[3], p[4], p[5], p[6], p[7])
     ..cubicTo(p[8], p[9], p[10], p[11], p[12], p[13]);
+
+  /// Arsiran dua nada, sama dengan ilustrasinya: warna bayangan memenuhi
+  /// bentuknya, lalu warna terang digambar lebih tipis dan bergeser ke arah
+  /// cahaya di kiri atas.
+  static void _tube(
+    Canvas canvas,
+    Color color,
+    double width,
+    void Function(Canvas canvas, Paint paint) draw,
+  ) {
+    draw(canvas, _stroke(Color.lerp(color, _shadow, 0.32)!, width));
+    canvas
+      ..save()
+      ..translate(-width * 0.1, -width * 0.1);
+    draw(canvas, _stroke(color, width * 0.72));
+    canvas.restore();
+  }
 
   static Paint _stroke(Color color, double width) => Paint()
     ..style = PaintingStyle.stroke

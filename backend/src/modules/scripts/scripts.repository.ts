@@ -4,7 +4,7 @@ import { AppError } from '../../lib/errors';
 import { newId } from '../../lib/ids';
 
 const columns = `id, program_id as "programId", program_name as "programName",
-  duration_seconds as "durationSeconds", scenes, findings, checked_at as "checkedAt", version,
+  program_category as "programCategory", duration_seconds as "durationSeconds", scenes, findings, checked_at as "checkedAt", version,
   updated_at as "updatedAt"`;
 
 type Row = Omit<Script, 'checkedAt' | 'updatedAt'> & { checkedAt: Date | null; updatedAt: Date };
@@ -20,17 +20,18 @@ export class ScriptRepository {
 
   async create(
     userId: string,
-    draft: Pick<Script, 'programId' | 'programName' | 'durationSeconds' | 'scenes'>,
+    draft: Pick<Script, 'programId' | 'programName' | 'programCategory' | 'durationSeconds' | 'scenes'>,
   ): Promise<string> {
     const id = newId('scr');
     await this.pool.query(
-      `insert into scripts (id, user_id, program_id, program_name, duration_seconds, scenes)
-       values ($1, $2, $3, $4, $5, $6)`,
+      `insert into scripts (id, user_id, program_id, program_name, program_category, duration_seconds, scenes)
+       values ($1, $2, $3, $4, $5, $6, $7)`,
       [
         id,
         userId,
         draft.programId,
         draft.programName,
+        draft.programCategory,
         draft.durationSeconds,
         JSON.stringify(draft.scenes),
       ],

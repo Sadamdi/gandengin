@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/brand_mark.dart';
+import '../../core/widgets/kios_scene.dart';
 import '../../core/widgets/mascot.dart';
 import '../../core/widgets/status_bar.dart';
 
@@ -35,49 +36,38 @@ class AuthLayout extends StatelessWidget {
                 child: SafeArea(
                   bottom: false,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 20, 8, 0),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.only(bottom: 24),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                BrandMark(
-                                  size: 44,
-                                  ring: c.onBoard,
-                                  background: c.board,
-                                ),
-                                const SizedBox(height: 20),
-                                Text(
-                                  title,
-                                  style: context.text.headlineMedium!.copyWith(
-                                    color: c.onBoard,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  subtitle,
-                                  style: context.text.bodyMedium!.copyWith(
-                                    color: c.onBoardMuted,
-                                  ),
-                                ),
-                              ],
-                            ),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: BrandMark(
+                            size: 40,
+                            ring: c.onBoard,
+                            background: c.board,
                           ),
                         ),
-                        // Kakinya berdiri di tepi papan.
-                        Transform.translate(
-                          offset: const Offset(0, 16),
-                          child: Mascot(
-                            mood: mood,
-                            size: 172,
-                            onBoard: true,
-                            playful: true,
+                        const SizedBox(height: 14),
+                        Text(
+                          title,
+                          style: context.text.headlineMedium!.copyWith(
+                            color: c.onBoard,
                           ),
                         ),
+                        const SizedBox(height: 6),
+                        Text(
+                          subtitle,
+                          style: context.text.bodyMedium!.copyWith(
+                            color: c.onBoardMuted,
+                          ),
+                        ),
+                        KiosScene(
+                          mood: mood,
+                          height: (MediaQuery.sizeOf(context).height * 0.2)
+                              .clamp(110, 180),
+                        ),
+                        const SizedBox(height: 8),
                       ],
                     ),
                   ),

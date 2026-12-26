@@ -1,17 +1,25 @@
+import 'dart:async';
+
+import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:gal/gal.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/live_query.dart';
+import '../../core/widgets/mascot.dart';
 import '../../core/widgets/motion.dart';
+import '../../core/widgets/pieces.dart';
 import '../../core/widgets/status_bar.dart';
 import 'data/script.dart';
+import 'recorder.dart';
 
 /// Naskah berjalan selama merekam. Lajunya mengikuti lama video yang dipilih,
-/// dan bisa digeser dengan jari kapan saja.
+/// dan bisa digeser dengan jari kapan saja. Kameranya boleh dinyalakan, jadi
+/// naskah dibaca sambil direkam.
 class PrompterPage extends StatelessWidget {
   const PrompterPage({required this.id, super.key});
 
@@ -45,11 +53,14 @@ class _Prompter extends StatefulWidget {
 
 class _PrompterState extends State<_Prompter> with TickerProviderStateMixin {
   static const _cream = Color(0xFFFFF6E9);
+  static const _record = Color(0xFFD23B2F);
   static const _speeds = [0.75, 1.0, 1.25, 1.5];
 
   final _scroll = ScrollController();
   late final Ticker _ticker = createTicker(_advance);
   Duration _last = Duration.zero;
+  final _recorder = Recorder();
+  bool _opening = false, _saving = false;
   double _speed = 1;
 
   /// Tiga detik untuk menatap kamera sebelum naskah berjalan.
@@ -72,15 +83,61 @@ class _PrompterState extends State<_Prompter> with TickerProviderStateMixin {
       if (mounted) ScaffoldMessenger.of(context).clearSnackBars();
     });
     _scroll.addListener(() => setState(() {}));
+    _recorder.addListener(_cameraChanged);
   }
 
   @override
   void dispose() {
     _keepAwake(false);
     _countdown.dispose();
+    _recorder.dispose();
     _ticker.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+  /// Kamera yang diambil sistem menghentikan naskahnya juga.
+  void _cameraChanged() {
+    if (!mounted) return;
+    if (!_recorder.isOpen && _ticker.isActive) _ticker.stop();
+    setState(() {});
+  }
+
+  Future<void> _toggleCamera() async {
+    if (_opening || _saving) return;
+    setState(() => _opening = true);
+    try {
+      _recorder.isOpen ? await _recorder.close() : await _recorder.open();
+    } on RecorderProblem catch (problem) {
+      if (mounted) showMessage(context, problem.message);
+    } finally {
+      if (mounted) setState(() => _opening = false);
+    }
+  }
+
+  Future<void> _switchCamera() async {
+    try {
+      await _recorder.switchCamera();
+    } on RecorderProblem catch (problem) {
+      if (mounted) showMessage(context, problem.message);
+    }
+  }
+
+  /// Berhenti membaca, menyimpan videonya, lalu memberi tahu letaknya.
+  Future<void> _finishRecording() async {
+    if (_saving || !_recorder.isRecording) return;
+    if (_ticker.isActive) _ticker.stop();
+    setState(() => _saving = true);
+    try {
+      await _recorder.save();
+      if (!mounted) return;
+      _scroll.jumpTo(0);
+      await showSheet<void>(context, (_) => const _SavedSheet());
+    } on RecorderProblem catch (problem) {
+      if (mounted) showMessage(context, problem.message);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   Future<void> _keepAwake(bool on) async {
@@ -100,6 +157,12 @@ class _PrompterState extends State<_Prompter> with TickerProviderStateMixin {
     if (next >= position.maxScrollExtent) {
       _scroll.jumpTo(position.maxScrollExtent);
       _pause();
+      // Sisakan sebentar supaya kata terakhir tidak terpotong.
+      if (_recorder.isRecording) {
+        Timer(const Duration(milliseconds: 1200), () {
+          if (mounted) _finishRecording();
+        });
+      }
     } else {
       _scroll.jumpTo(next);
     }
@@ -108,17 +171,34 @@ class _PrompterState extends State<_Prompter> with TickerProviderStateMixin {
   void _pause() => setState(_ticker.stop);
 
   void _toggle() {
+    if (_saving) return;
+    if (_recorder.isRecording) {
+      _finishRecording();
+      return;
+    }
     if (_ticker.isActive) return _pause();
     if (_countdown.isAnimating) return setState(_countdown.reset);
     if (_scroll.offset >= _scroll.position.maxScrollExtent) _scroll.jumpTo(0);
     // Melanjutkan dari tengah tidak perlu menunggu.
-    if (_scroll.offset > 0) return _start();
+    if (_scroll.offset > 0 && !_recorder.isOpen) {
+      _start();
+      return;
+    }
     setState(() {
       _countdown.forward(from: 0);
     });
   }
 
-  void _start() {
+  Future<void> _start() async {
+    if (_recorder.isOpen) {
+      try {
+        await _recorder.record();
+      } on RecorderProblem catch (problem) {
+        if (mounted) showMessage(context, problem.message);
+        return;
+      }
+      if (!mounted) return;
+    }
     _last = Duration.zero;
     setState(() {
       _ticker.start();
@@ -140,6 +220,24 @@ class _PrompterState extends State<_Prompter> with TickerProviderStateMixin {
     final size = MediaQuery.sizeOf(context);
     final counting = _countdown.isAnimating;
     final playing = _ticker.isActive || counting;
+    final filming = _recorder.isOpen;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (filming) _Viewfinder(_recorder.camera!),
+        _controls(context, size, counting, playing, filming),
+      ],
+    );
+  }
+
+  Widget _controls(
+    BuildContext context,
+    Size size,
+    bool counting,
+    bool playing,
+    bool filming,
+  ) {
+    final recording = _recorder.isRecording;
     return SafeArea(
       child: Column(
         children: [
@@ -162,7 +260,27 @@ class _PrompterState extends State<_Prompter> with TickerProviderStateMixin {
                     style: context.text.titleMedium!.copyWith(color: _cream),
                   ),
                 ),
-                const SizedBox(width: 48),
+                if (_recorder.canSwitch && !playing)
+                  IconButton(
+                    onPressed: _switchCamera,
+                    tooltip: 'Ganti kamera',
+                    color: _cream,
+                    icon: const Icon(Icons.cameraswitch_rounded),
+                  ),
+                if (recording)
+                  const _RecordingLight()
+                else
+                  IconButton(
+                    onPressed: playing || _opening ? null : _toggleCamera,
+                    tooltip: filming ? 'Matikan kamera' : 'Nyalakan kamera',
+                    color: _cream,
+                    disabledColor: _cream.withValues(alpha: 0.4),
+                    icon: Icon(
+                      filming
+                          ? Icons.videocam_off_rounded
+                          : Icons.videocam_rounded,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -190,9 +308,9 @@ class _PrompterState extends State<_Prompter> with TickerProviderStateMixin {
                       controller: _scroll,
                       padding: EdgeInsets.fromLTRB(
                         24,
-                        size.height * 0.16,
+                        size.height * (filming ? 0.06 : 0.16),
                         24,
-                        size.height * 0.5,
+                        size.height * (filming ? 0.7 : 0.5),
                       ),
                       children: [
                         for (final scene in widget.script.scenes)
@@ -203,7 +321,9 @@ class _PrompterState extends State<_Prompter> with TickerProviderStateMixin {
                               style: context.text.headlineMedium!.copyWith(
                                 color: _cream,
                                 fontWeight: FontWeight.w700,
-                                fontSize: 34,
+                                // Lebih kecil saat merekam supaya mata tidak
+                                // jauh dari kamera.
+                                fontSize: filming ? 27 : 34,
                                 height: 1.35,
                               ),
                             ),
@@ -224,14 +344,20 @@ class _PrompterState extends State<_Prompter> with TickerProviderStateMixin {
                   onPressed: _toggle,
                   tooltip: counting
                       ? 'Batalkan hitungan'
+                      : recording
+                      ? 'Selesai merekam'
+                      : filming
+                      ? 'Mulai merekam'
                       : playing
                       ? 'Jeda'
                       : 'Jalankan naskah',
                   iconSize: 32,
                   style: IconButton.styleFrom(
                     minimumSize: const Size(64, 64),
-                    backgroundColor: AppColors.mint,
-                    foregroundColor: const Color(0xFF06281B),
+                    backgroundColor: filming ? _record : AppColors.mint,
+                    foregroundColor: filming
+                        ? Colors.white
+                        : const Color(0xFF06281B),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
                     ),
@@ -239,6 +365,10 @@ class _PrompterState extends State<_Prompter> with TickerProviderStateMixin {
                   icon: Icon(
                     counting
                         ? Icons.close_rounded
+                        : recording
+                        ? Icons.stop_rounded
+                        : filming
+                        ? Icons.fiber_manual_record_rounded
                         : playing
                         ? Icons.pause_rounded
                         : Icons.play_arrow_rounded,
@@ -250,7 +380,9 @@ class _PrompterState extends State<_Prompter> with TickerProviderStateMixin {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'Pas ${(widget.script.durationSeconds / _speed).round()} detik',
+                        _saving
+                            ? 'Menyimpan video'
+                            : 'Pas ${(widget.script.durationSeconds / _speed).round()} detik',
                         style: context.text.titleSmall!.copyWith(color: _cream),
                       ),
                       const SizedBox(height: 10),
@@ -281,6 +413,111 @@ class _PrompterState extends State<_Prompter> with TickerProviderStateMixin {
       ),
     );
   }
+}
+
+/// Gambar kamera memenuhi layar, dengan atas dan bawah digelapkan supaya
+/// naskah dan tombolnya tetap terbaca.
+class _Viewfinder extends StatelessWidget {
+  const _Viewfinder(this.camera);
+
+  final CameraController camera;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = camera.value.previewSize;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ClipRect(
+          child: FittedBox(
+            fit: BoxFit.cover,
+            child: SizedBox(
+              // Ukuran dari kamera selalu mendatar.
+              width: size?.height ?? 1080,
+              height: size?.width ?? 1920,
+              child: CameraPreview(camera),
+            ),
+          ),
+        ),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xD907100C),
+                Color(0x8007100C),
+                Color(0x0007100C),
+                Color(0x0007100C),
+                Color(0xCC07100C),
+              ],
+              stops: [0, 0.32, 0.5, 0.74, 0.92],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Tanda bahwa kamera sedang menyimpan gambar dan suara.
+class _RecordingLight extends StatelessWidget {
+  const _RecordingLight();
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    liveRegion: true,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      child: Row(
+        spacing: 6,
+        children: [
+          const Icon(
+            Icons.fiber_manual_record_rounded,
+            size: 14,
+            color: Color(0xFFFF6B5E),
+          ),
+          Text(
+            'Merekam',
+            style: context.text.titleSmall!.copyWith(
+              color: const Color(0xFFFFF6E9),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _SavedSheet extends StatelessWidget {
+  const _SavedSheet();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const Center(child: Mascot(mood: Mood.done, size: 120, playful: true)),
+      const SizedBox(height: 8),
+      Text(
+        'Video tersimpan',
+        textAlign: TextAlign.center,
+        style: context.text.titleLarge,
+      ),
+      const SizedBox(height: 4),
+      Text(
+        'Ada di galeri, album ${Recorder.album}. Videonya tidak diunggah ke mana pun.',
+        textAlign: TextAlign.center,
+        style: context.text.bodyMedium,
+      ),
+      const SizedBox(height: 18),
+      FilledButton(onPressed: Gal.open, child: const Text('Lihat di galeri')),
+      const SizedBox(height: 10),
+      OutlinedButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Rekam lagi'),
+      ),
+    ],
+  );
 }
 
 /// Angka 3, 2, 1 di dalam cincin yang habis bersama waktunya.

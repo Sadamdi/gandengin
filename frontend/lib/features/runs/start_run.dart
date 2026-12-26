@@ -4,9 +4,19 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/api_client.dart';
 import '../../core/app_scope.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/art.dart';
 import '../../core/widgets/live_query.dart';
+import '../../core/widgets/pressable.dart';
 
-const suggestedNiches = ['Peralatan dapur', 'Perawatan kulit', 'Olahraga'];
+const suggestedNiches = {
+  'Peralatan dapur': Art.dapur,
+  'Perawatan kulit': Art.kulit,
+  'Makanan': Art.makanan,
+  'Fesyen': Art.fesyen,
+  'Olahraga': Art.olahraga,
+  'Elektronik': Art.elektronik,
+  'Rumah': Art.rumah,
+};
 
 /// Isian tugas pencarian. Dipakai di Beranda dan Cari.
 class SearchTask extends StatefulWidget {
@@ -100,17 +110,20 @@ class _SearchTaskState extends State<SearchTask> {
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           clipBehavior: Clip.none,
           child: Row(
-            spacing: 8,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 10,
             children: [
-              for (final niche in suggestedNiches)
-                ActionChip(
-                  label: Text(niche),
-                  onPressed: _busy ? null : () => _start(niche.toLowerCase()),
+              for (final MapEntry(key: niche, value: art)
+                  in suggestedNiches.entries)
+                _NicheTile(
+                  niche: niche,
+                  art: art,
+                  onTap: _busy ? null : () => _start(niche.toLowerCase()),
                 ),
             ],
           ),
@@ -118,4 +131,52 @@ class _SearchTaskState extends State<SearchTask> {
       ],
     );
   }
+}
+
+/// Jenis produk yang bisa langsung dicari, dengan gambar barangnya.
+class _NicheTile extends StatelessWidget {
+  const _NicheTile({
+    required this.niche,
+    required this.art,
+    required this.onTap,
+  });
+
+  final String niche;
+  final Art art;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 100,
+    child: Semantics(
+      button: true,
+      child: Pressable(
+        onTap: onTap,
+        color: Colors.transparent,
+        radius: 18,
+        child: Column(
+          children: [
+            Container(
+              height: 84,
+              padding: const EdgeInsets.all(6),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: context.colors.stage,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: ArtImage(art),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(2, 8, 2, 6),
+              child: Text(
+                niche,
+                textAlign: TextAlign.center,
+                style: context.text.labelMedium,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

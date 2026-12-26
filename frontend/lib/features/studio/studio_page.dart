@@ -3,10 +3,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/appear.dart';
+import '../../core/widgets/art.dart';
 import '../../core/widgets/live_query.dart';
 import '../../core/widgets/skeleton.dart';
-import '../../core/widgets/mascot.dart';
 import '../../core/widgets/pieces.dart';
+import '../../core/widgets/pressable.dart';
 import '../../core/widgets/state_view.dart';
 import 'data/script.dart';
 
@@ -27,52 +28,54 @@ class StudioPage extends StatelessWidget {
           child: LiveQuery<List<Script>>(
             placeholder: Skeleton.cards(height: 112),
             load: (services) => services.scripts.list(),
-            builder: (context, scripts, query) {
-              if (scripts.isEmpty) {
-                return StateView(
-                  mood: Mood.ready,
-                  title: 'Belum ada naskah',
-                  message: 'Pilih satu program, lalu tekan Buat naskah video. Kalimat berisiko ditandai sebelum kamu merekam.',
-                  action: FilledButton(
-                    onPressed: () => context.go('/cari'),
-                    child: const Text('Pilih program'),
-                  ),
-                );
-              }
-              return RefreshIndicator(
-                onRefresh: query.refresh,
-                child: ListView.builder(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                  itemCount: scripts.length + 2,
-                  itemBuilder: (context, index) {
-                    if (index == 0) {
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: Text(
-                          'Naskah video pendek, diperiksa dulu sebelum kamu rekam.',
-                          style: context.text.bodyMedium,
-                        ),
-                      );
-                    }
-                    if (index == scripts.length + 1) {
-                      return OutlinedButton.icon(
+            builder: (context, scripts, query) => RefreshIndicator(
+              onRefresh: query.refresh,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                children: [
+                  const _CaptionInvite(),
+                  const SizedBox(height: 28),
+                  if (scripts.isEmpty)
+                    StateView(
+                      art: Art.studio,
+                      title: 'Belum ada naskah',
+                      message: 'Pilih satu produk, lalu agent menulis naskahnya. Kalimat berisiko ditandai sebelum kamu merekam.',
+                      action: FilledButton(
                         onPressed: () => context.go('/cari'),
-                        icon: const Icon(Icons.add_rounded),
-                        label: const Text('Pilih program untuk naskah baru'),
-                      );
-                    }
-                    return Padding(
+                        child: const Text('Pilih produk'),
+                      ),
+                    )
+                  else ...[
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Naskah video',
+                            style: context.text.titleLarge,
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: () => context.go('/cari'),
+                          icon: const Icon(Icons.add_rounded, size: 20),
+                          label: const Text('Buat'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                  ],
+                  for (final (index, script) in scripts.indexed)
+                    Padding(
                       padding: const EdgeInsets.only(bottom: 14),
                       child: Appear(
-                        index: index - 1,
-                        child: _ScriptCard(scripts[index - 1]),
+                        key: ValueKey(script.id),
+                        index: index,
+                        child: _ScriptCard(script),
                       ),
-                    );
-                  },
-                ),
-              );
-            },
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
       ],
@@ -80,32 +83,126 @@ class StudioPage extends StatelessWidget {
   );
 }
 
+/// Jalan pintas untuk teks yang tidak punya naskah.
+class _CaptionInvite extends StatelessWidget {
+  const _CaptionInvite();
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    button: true,
+    child: Pressable(
+      onTap: () => context.push('/cek-caption'),
+      color: context.colors.stage,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Cek caption', style: context.text.titleLarge),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Tempel teksnya, lihat kalimat mana yang berisiko.',
+                    style: context.text.bodyMedium!.copyWith(
+                      color: context.colors.ink,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const ArtImage(Art.caption, width: 118, height: 118),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Kartu naskah dengan sampul tegak, seperti video pendek di profil.
 class _ScriptCard extends StatelessWidget {
   const _ScriptCard(this.script);
 
   final Script script;
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: InkWell(
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    button: true,
+    child: Pressable(
       onTap: () => context.push('/naskah/${script.id}'),
       child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        padding: const EdgeInsets.all(10),
+        child: Row(
           children: [
-            Text(script.programName, style: context.text.titleLarge),
-            Text(
-              '${script.durationSeconds} detik, ${script.scenes.length} adegan',
-              style: context.text.bodyMedium,
+            _Cover(script),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(script.programName, style: context.text.titleLarge),
+                  Text(
+                    '${script.scenes.length} adegan',
+                    style: context.text.bodyMedium,
+                  ),
+                  const SizedBox(height: 10),
+                  SceneStrip(script.scenes),
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: CheckTag(script),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 12),
-            SceneStrip(script.scenes),
-            const SizedBox(height: 12),
-            Align(alignment: Alignment.centerLeft, child: CheckTag(script)),
+            const SizedBox(width: 6),
           ],
         ),
       ),
+    ),
+  );
+}
+
+class _Cover extends StatelessWidget {
+  const _Cover(this.script);
+
+  final Script script;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 84,
+    height: 132,
+    decoration: BoxDecoration(
+      color: context.colors.stage,
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        ArtImage(script.art, width: 76),
+        Positioned(
+          left: 6,
+          bottom: 6,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(
+              color: const Color(0xCC10241C),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              '${script.durationSeconds} dtk',
+              semanticsLabel: '${script.durationSeconds} detik',
+              textScaler: TextScaler.noScaling,
+              style: context.text.labelSmall!.copyWith(
+                color: const Color(0xFFFFF6E9),
+              ),
+            ),
+          ),
+        ),
+      ],
     ),
   );
 }

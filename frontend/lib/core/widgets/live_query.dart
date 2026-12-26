@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
@@ -79,10 +81,23 @@ class LiveQueryState<T> extends State<LiveQuery<T>> {
       });
     } catch (error) {
       if (!mounted || request != _request) return;
-      setState(() => _error = error);
-      if (_hasData) showMessage(context, ApiException.describe(error));
+      final cause = _cause(error);
+      setState(() => _error = cause);
+      if (_hasData) showMessage(context, ApiException.describe(cause));
     }
   }
+
+  /// Beberapa permintaan sekaligus membungkus galatnya. Yang ditampilkan adalah
+  /// sebab pertamanya.
+  static Object _cause(Object error) => switch (error) {
+    ParallelWaitError(errors: (final AsyncError? a, final AsyncError? b)) =>
+      (a ?? b)?.error ?? error,
+    ParallelWaitError(
+      errors: (final AsyncError? a, final AsyncError? b, final AsyncError? c),
+    ) =>
+      (a ?? b ?? c)?.error ?? error,
+    _ => error,
+  };
 
   void _retry() {
     setState(() => _error = null);

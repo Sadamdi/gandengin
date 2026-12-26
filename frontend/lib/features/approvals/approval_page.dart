@@ -18,6 +18,7 @@ import '../../core/widgets/motion.dart';
 import '../../core/widgets/pieces.dart';
 import 'approvals_page.dart';
 import 'data/approval.dart';
+import 'postage.dart';
 
 /// Isi email persis seperti yang akan dikirim, dan tempat memutuskannya.
 class ApprovalPage extends StatefulWidget {
@@ -216,11 +217,28 @@ class _Letter extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+            padding: const EdgeInsets.fromLTRB(16, 14, 12, 12),
             child: Column(
               children: [
-                row('Dari', approval.from),
-                row('Kepada', approval.to),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        children: [
+                          row('Dari', approval.from),
+                          row('Kepada', approval.to),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Postage(
+                      cancelledOn: approval.status == ApprovalStatus.approved
+                          ? approval.decidedAt
+                          : null,
+                    ),
+                  ],
+                ),
                 row('Subjek', approval.subject),
               ],
             ),

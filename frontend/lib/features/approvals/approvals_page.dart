@@ -4,9 +4,9 @@ import 'package:go_router/go_router.dart';
 import '../../core/format.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/appear.dart';
+import '../../core/widgets/art.dart';
 import '../../core/widgets/live_query.dart';
 import '../../core/widgets/skeleton.dart';
-import '../../core/widgets/mascot.dart';
 import '../../core/widgets/pieces.dart';
 import '../../core/widgets/state_view.dart';
 import 'data/approval.dart';
@@ -23,7 +23,7 @@ class ApprovalsPage extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-          child: Text('Persetujuan', style: context.text.headlineMedium),
+          child: Text('Izin', style: context.text.headlineMedium),
         ),
         Expanded(
           child: LiveQuery<List<Approval>>(
@@ -32,7 +32,7 @@ class ApprovalsPage extends StatelessWidget {
             builder: (context, approvals, query) {
               if (approvals.isEmpty) {
                 return StateView(
-                  mood: Mood.ready,
+                  art: Art.surat,
                   title: 'Belum ada yang perlu izinmu',
                   message: 'Proposal yang kamu ajukan muncul di sini. Tidak ada email yang keluar sebelum kamu setuju.',
                   action: FilledButton(

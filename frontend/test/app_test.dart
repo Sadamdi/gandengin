@@ -133,7 +133,7 @@ void main() {
     });
   });
 
-  testWidgets('keempat tab punya keadaan kosong yang mengarahkan', (
+  testWidgets('kelima tab punya keadaan kosong yang mengarahkan', (
     tester,
   ) async {
     await open(tester, server());
@@ -141,7 +141,8 @@ void main() {
       'Beranda': 'Mau promosi apa hari ini?',
       'Cari': 'Dapur Nusa',
       'Studio': 'Belum ada naskah',
-      'Persetujuan': 'Belum ada yang perlu izinmu',
+      'Izin': 'Belum ada yang perlu izinmu',
+      'Komisi': 'Belum ada catatan',
     };
     for (final MapEntry(key: label, value: text) in tabs.entries) {
       await openTab(tester, label);
@@ -175,6 +176,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1 program cocok'), findsOneWidget);
     expect(find.textContaining('Cocok untuk dapur kecil.'), findsOneWidget);
+    expect(find.text('Pilihan utama'), findsOneWidget);
     expect(find.text('Syarat tidak tercatat'), findsOneWidget);
     expect(find.text('Contoh'), findsOneWidget);
   });
@@ -355,7 +357,7 @@ void main() {
     expect(scenes.single, containsPair('narration', 'Mudah dibersihkan.'));
     expect(find.text('Belum diperiksa'), findsOneWidget);
 
-    await tapText(tester, 'Mode baca');
+    await tapText(tester, 'Rekam');
     expect(find.text('Pas 30 detik'), findsOneWidget);
   });
 
@@ -374,7 +376,7 @@ void main() {
     await tester.pumpAndSettle();
     await tapText(tester, 'Periksa lagi');
     expect(find.text('1 temuan perlu dilihat.'), findsOneWidget);
-    await tapText(tester, 'Mode baca');
+    await tapText(tester, 'Rekam');
     expect(find.byTooltip('Jalankan naskah'), findsOneWidget);
     expect(find.text('1 temuan perlu dilihat.'), findsNothing);
   });
@@ -449,6 +451,193 @@ void main() {
     );
   });
 
+  testWidgets('produk sendiri bisa ditambah lalu dibuatkan naskah', (
+    tester,
+  ) async {
+    Map<String, Object?>? saved, task;
+    var own = <Object>[];
+    await open(
+      tester,
+      server({
+        'GET /my-programs': (_) => {'items': own},
+        'POST /my-programs': (body) {
+          saved = body;
+          own = [samples.ownProgram];
+          return samples.ownProgram;
+        },
+        'GET /my-programs/own_1': (_) => samples.ownProgram,
+        'POST /runs': (body) {
+          task = body;
+          return samples.run(kind: 'draft_script', status: 'running');
+        },
+        'GET /runs/run_1': (_) => samples.run(
+          kind: 'draft_script',
+          result: {'kind': 'draft_script', 'scriptId': 'scr_1'},
+        ),
+        'GET /scripts/scr_1': (_) => samples.script(),
+      }),
+    );
+    await openTab(tester, 'Cari');
+    await tapText(tester, 'Tambah produkmu');
+    await tapText(tester, 'Simpan produk');
+    expect(find.text('Tulis nama produknya.'), findsOneWidget);
+
+    Future<void> fill(int index, String text) => tester.enterText(
+      find
+          .descendant(
+            of: find.byType(BottomSheet),
+            matching: find.byType(TextField),
+          )
+          .at(index),
+      text,
+    );
+    await fill(0, 'Sepatu lari ringan');
+    await tapText(tester, 'Olahraga');
+    await fill(2, '7,5');
+    await fill(3, 'Dilarang pamer hasil\n\nHarga sesuai halaman');
+    await fill(4, 'toko.example/sepatu');
+    await tapText(tester, 'Simpan produk');
+    expect(saved, {
+      'name': 'Sepatu lari ringan',
+      'category': 'Olahraga',
+      'summary': '',
+      'commissionPercent': 7.5,
+      'restrictions': ['Dilarang pamer hasil', 'Harga sesuai halaman'],
+      'productUrl': 'https://toko.example/sepatu',
+    });
+
+    await tapText(tester, 'Sepatu lari ringan');
+    expect(find.text('Dilarang pamer hasil'), findsOneWidget);
+    // 7,5 persen dari sepuluh barang seharga seratus ribu.
+    expect(find.text('Rp75.000'), findsOneWidget);
+    await tapText(tester, 'Buat naskah video');
+    await tapText(tester, 'Tulis naskah');
+    expect(task, containsPair('programId', 'own_1'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+  });
+
+  group('cek caption', () {
+    const check = 'POST /claims/check';
+
+    testWidgets('menandai kalimat berisiko lalu bisa diubah', (tester) async {
+      final sent = <Object?>[];
+      await open(
+        tester,
+        server({
+          check: (body) {
+            sent.add(body['text']);
+            return {
+              'findings': sent.length == 1
+                  ? samples.script()['findings']
+                  : <Object>[],
+            };
+          },
+        }),
+      );
+      await openTab(tester, 'Studio');
+      await tapText(tester, 'Cek caption');
+      await tapText(tester, 'Periksa caption');
+      expect(find.text('Tulis atau tempel captionnya dulu.'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'Dijamin awet!');
+      await tapText(tester, 'Periksa caption');
+      expect(find.text('1 kalimat perlu dilihat'), findsOneWidget);
+      expect(find.text('Risiko tinggi: Klaim berlebihan'), findsOneWidget);
+
+      await tapText(tester, 'Ubah teks');
+      await tester.enterText(find.byType(TextField), 'Kupakai tiap hari.');
+      await tapText(tester, 'Periksa caption');
+      expect(find.text('Tidak ada temuan'), findsOneWidget);
+      expect(find.textContaining('Bukan jaminan lolos'), findsOneWidget);
+      expect(sent, ['Dijamin awet!', 'Kupakai tiap hari.']);
+    });
+
+    testWidgets('teks dari aplikasi lain langsung terbuka', (tester) async {
+      final fake = await open(tester, server());
+      fake.services.sharedText.value = 'Dijamin murah';
+      await tester.pumpAndSettle();
+      expect(find.text('Dijamin murah'), findsOneWidget);
+      expect(find.text('Periksa caption'), findsOneWidget);
+      expect(fake.services.sharedText.value, isNull);
+      expect(fake.requests, isNot(contains(check)));
+    });
+  });
+
+  testWidgets('komisi dicatat, dijumlahkan, dan bisa dihapus', (tester) async {
+    Map<String, Object?>? saved;
+    var items = <Object>[];
+    final fake = await open(
+      tester,
+      server({
+        'GET /commissions': (_) => {'items': items},
+        'POST /commissions': (body) {
+          saved = body;
+          items = samples.commissions;
+          return items.first;
+        },
+        'DELETE /commissions/kms_2': (_) {
+          items = [items.first];
+          return <String, Object?>{};
+        },
+      }),
+    );
+    await openTab(tester, 'Komisi');
+    await tapText(tester, 'Catat komisi pertama');
+    await tapText(tester, 'Simpan');
+    expect(find.text('Tulis jumlah komisinya.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).at(0), 'Wajan Dapur Nusa');
+    await tester.enterText(find.byType(TextField).at(1), '1250000');
+    expect(find.text('1.250.000'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(2), '6250');
+    await tapText(tester, 'Sudah cair');
+    await tapText(tester, 'Simpan');
+    expect(saved, containsPair('amount', 1250000));
+    expect(saved, containsPair('deducted', 6250));
+    expect(saved, containsPair('status', 'paid'));
+
+    // Yang ditampilkan adalah komisi setelah dipotong.
+    expect(find.text('Rp1.243.750'), findsWidgets);
+    expect(find.text('Rp300.000'), findsWidgets);
+    expect(find.text('Komisi bersih per bulan'), findsOneWidget);
+
+    await tapText(tester, 'Sepatu lari');
+    await tapText(tester, 'Hapus catatan');
+    expect(fake.requests, isNot(contains('DELETE /commissions/kms_2')));
+    await tapText(tester, 'Ketuk sekali lagi untuk menghapus');
+    expect(fake.requests, contains('DELETE /commissions/kms_2'));
+    expect(find.text('Sepatu lari'), findsNothing);
+  });
+
+  testWidgets('kamera yang tidak ada dijelaskan, naskah tetap bisa dibaca', (
+    tester,
+  ) async {
+    await open(tester, server({'GET /scripts/scr_1': (_) => samples.script()}));
+    final context = tester.element(find.byType(NavigationBar));
+    unawaited(context.push('/naskah/scr_1/baca'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Nyalakan kamera'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kamera tidak bisa dibuka.'), findsOneWidget);
+    expect(find.byTooltip('Jalankan naskah'), findsOneWidget);
+  });
+
+  testWidgets('Beranda tetap terbuka walau catatan komisi gagal dimuat', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      server({
+        'GET /commissions': (_) =>
+            const ApiFailure(500, 'INTERNAL', 'Galat server.'),
+      }),
+    );
+    expect(find.text('Mau promosi apa hari ini?'), findsOneWidget);
+    await openTab(tester, 'Komisi');
+    expect(find.text('Galat server.'), findsOneWidget);
+  });
+
   testWidgets('tetap rapi di layar kecil dengan huruf besar', (tester) async {
     final fake = await open(
       tester,
@@ -469,17 +658,24 @@ void main() {
         },
         'GET /scripts/scr_1': (_) => samples.script(),
         'GET /proposals/prp_1': (_) => samples.proposal(),
+        'GET /my-programs': (_) => {
+          'items': [samples.ownProgram],
+        },
+        'GET /my-programs/own_1': (_) => samples.ownProgram,
+        'GET /commissions': (_) => {'items': samples.commissions},
       }),
       size: const Size(320, 640),
       textScale: 1.5,
     );
     // Luapan tata letak otomatis menggagalkan tes.
-    for (final tab in ['Cari', 'Studio', 'Persetujuan', 'Beranda']) {
+    for (final tab in ['Cari', 'Studio', 'Izin', 'Komisi', 'Beranda']) {
       await openTab(tester, tab);
     }
     final context = tester.element(find.byType(NavigationBar));
     for (final path in [
       '/program/contoh-dapur',
+      '/program/own_1',
+      '/cek-caption',
       '/tugas/run_1',
       '/proposal/prp_1',
       '/persetujuan/apv_1',

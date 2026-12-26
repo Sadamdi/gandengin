@@ -303,6 +303,7 @@ export class MockStore {
       const script: Script = {
         ...base,
         id: newId('scr'),
+        programCategory: program.category,
         durationSeconds: input.durationSeconds,
         scenes: [
           { id: 'scn_1', role: 'hook', visual: 'Dapur sempit yang berantakan', narration: 'Dapur kecil sering bikin repot?' },

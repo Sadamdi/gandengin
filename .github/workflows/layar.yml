@@ -1,0 +1,41 @@
+name: Potret layar
+
+# Memotret semua layar dengan data contoh, terang dan gelap.
+# Hasilnya bisa diunduh dari halaman proses ini, bagian Artifacts.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/layar.yml
+      - frontend/assets/**
+      - frontend/lib/**
+      - frontend/tool/layar/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: layar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  potret:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.8
+          cache: true
+      - run: flutter pub get
+      - run: flutter test tool/layar
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: layar
+          path: frontend/build/layar
+          retention-days: 7

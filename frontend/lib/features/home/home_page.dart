@@ -5,6 +5,7 @@ import '../../core/app_scope.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/appear.dart';
 import '../../core/widgets/brand_mark.dart';
+import '../../core/widgets/kios_scene.dart';
 import '../../core/widgets/live_query.dart';
 import '../../core/widgets/mascot.dart';
 import '../../core/widgets/motion.dart';
@@ -13,22 +14,38 @@ import '../../core/widgets/status_bar.dart';
 import '../account/avatar.dart';
 import '../approvals/data/approval.dart';
 import '../approvals/waiting_card.dart';
+import '../commissions/commission_banner.dart';
+import '../commissions/data/commission.dart';
 import '../runs/data/run.dart';
 import '../runs/run_tile.dart';
 import '../runs/start_run.dart';
 
-typedef _HomeData = ({List<Approval> waiting, List<Run> runs});
+typedef _HomeData = ({
+  List<Approval> waiting,
+  List<Run> runs,
+  CommissionSummary? commissions,
+});
 
 /// Menjawab dua hal: ada yang harus kuputuskan, dan mau promosi apa hari ini.
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
   Future<_HomeData> _load(AppServices services) async {
-    final (waiting, runs) = await (
+    final (waiting, runs, commissions) = await (
       services.approvals.pending(),
       services.runs.list(),
+      _commissions(services),
     ).wait;
-    return (waiting: waiting, runs: runs);
+    return (waiting: waiting, runs: runs, commissions: commissions);
+  }
+
+  /// Catatan komisi hanya pelengkap di sini, jadi galatnya tidak menutup Beranda.
+  Future<CommissionSummary?> _commissions(AppServices services) async {
+    try {
+      return await services.commissions.summary();
+    } on Exception {
+      return null;
+    }
   }
 
   @override
@@ -44,7 +61,7 @@ class HomePage extends StatelessWidget {
         children: [
           _Board(waiting: data.waiting, runs: data.runs),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 32, 20, 32),
+            padding: const EdgeInsets.fromLTRB(20, 28, 20, 32),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -54,6 +71,10 @@ class HomePage extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 const SearchTask(),
+                if (data.commissions case final summary?) ...[
+                  const SizedBox(height: 36),
+                  CommissionBanner(summary),
+                ],
                 const SizedBox(height: 32),
                 _Recent(data.runs),
               ],
@@ -85,9 +106,10 @@ class _Board extends StatelessWidget {
         Mood.working,
         'Agent sedang bekerja untukmu',
       ),
-      _ when runs.isEmpty => (Mood.ready, 'Siap digandeng, mulai dari mana?'),
+      _ when runs.isEmpty => (Mood.ready, 'Kiosmu siap. Mulai dari mana?'),
       _ => (Mood.ready, 'Tidak ada yang menunggumu'),
     };
+    final tall = MediaQuery.sizeOf(context).height;
     return Stack(
       children: [
         // Kartu keputusan menggantung keluar dari papan.
@@ -126,26 +148,23 @@ class _Board extends StatelessWidget {
                     const AccountButton(),
                   ],
                 ),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: 14, bottom: 16),
-                        child: Swap(
-                          alignment: Alignment.topLeft,
-                          child: Text(
-                            sentence,
-                            key: ValueKey(sentence),
-                            style: context.text.headlineMedium!.copyWith(
-                              color: c.onBoard,
-                            ),
-                          ),
-                        ),
-                      ),
+                const SizedBox(height: 10),
+                Swap(
+                  alignment: Alignment.topLeft,
+                  child: Text(
+                    sentence,
+                    key: ValueKey(sentence),
+                    style: context.text.headlineMedium!.copyWith(
+                      color: c.onBoard,
                     ),
-                    Mascot(mood: mood, size: 140, onBoard: true, playful: true),
-                  ],
+                  ),
+                ),
+                const SizedBox(height: 6),
+                KiosScene(
+                  mood: mood,
+                  height: waiting.isEmpty
+                      ? (tall * 0.27).clamp(150, 240)
+                      : (tall * 0.19).clamp(120, 170),
                 ),
                 if (waiting.isNotEmpty) ...[
                   Hang(
@@ -161,15 +180,7 @@ class _Board extends StatelessWidget {
                       ),
                     ),
                 ] else
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 24),
-                    child: Text(
-                      'Sebut produknya, agent mencari program afiliasi dan menjelaskan alasannya.',
-                      style: context.text.bodyMedium!.copyWith(
-                        color: c.onBoardMuted,
-                      ),
-                    ),
-                  ),
+                  const SizedBox(height: 14),
               ],
             ),
           ),
@@ -227,7 +238,10 @@ class _HomeSkeleton extends StatelessWidget {
         StatusBarStyle(
           onDark: true,
           child: Container(
-            height: MediaQuery.paddingOf(context).top + 244,
+            height:
+                MediaQuery.paddingOf(context).top +
+                126 +
+                (MediaQuery.sizeOf(context).height * 0.27).clamp(150, 240),
             decoration: BoxDecoration(
               color: c.board,
               borderRadius: const BorderRadius.vertical(

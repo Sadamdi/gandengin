@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
 import '../theme/app_colors.dart';
+import 'art.dart';
 import 'mascot.dart';
 
 /// Keadaan kosong, gagal, atau selesai: maskot, sebab, dan satu langkah berikutnya.
 class StateView extends StatelessWidget {
   const StateView({
-    required this.mood,
     required this.title,
+    this.mood = Mood.ready,
+    this.art,
     required this.message,
     this.action,
     this.mascotSize = 160,
@@ -20,6 +22,7 @@ class StateView extends StatelessWidget {
         error is ApiException && {'NETWORK', 'TIMEOUT'}.contains(error.code);
     return StateView(
       mood: Mood.confused,
+      art: offline ? Art.putus : null,
       title: offline ? 'Server tidak terjangkau' : 'Gagal memuat',
       message: offline
           ? 'Agent bekerja di server, jadi perlu internet. Yang sudah tersimpan tetap aman.'
@@ -33,6 +36,9 @@ class StateView extends StatelessWidget {
   }
 
   final Mood mood;
+
+  /// Menggantikan maskot.
+  final Art? art;
   final String title;
   final String message;
   final Widget? action;
@@ -47,7 +53,10 @@ class StateView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Mascot(mood: mood, size: mascotSize, playful: true),
+            if (art case final art?)
+              ArtImage(art, height: mascotSize * 1.25)
+            else
+              Mascot(mood: mood, size: mascotSize, playful: true),
             const SizedBox(height: 12),
             Text(
               title,
