@@ -222,7 +222,7 @@ def main() -> None:
     if "Gandengin" not in video:
         gagal("video tidak ada di galeri")
     ketuk("Rekam lagi")
-    ketuk("Tutup mode baca")
+    ketuk("Tutup naskah")
 
     print("Buka ulang")
     adb("shell", f"am force-stop {PAKET}")
@@ -253,11 +253,11 @@ def main() -> None:
     print("Produk sendiri")
     ketuk("Cari")
     ketuk("Tambah produkmu")
-    isi("Sepatu lari ringan")
-    ketuk("Olahraga")
+    isi("Serum wajah malam")
+    ketuk("Perawatan kulit")
     lihat("lembar-produk")
     ketuk("Simpan produk", gulir=True)
-    ketuk("Sepatu lari ringan")
+    ketuk("Serum wajah malam")
     cari("Buat naskah video")
     time.sleep(1)
     lihat("produk-sendiri")
