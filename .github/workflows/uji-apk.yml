@@ -1,0 +1,86 @@
+name: Uji APK
+
+# Mencoba APK yang sudah ditandatangani di emulator, sebelum rilis terbit.
+# APK-nya diambil dari rilis draf bernama uji-<versi>. Panduan: docs/RELEASE.md
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/uji-apk.yml
+      - frontend/tool/uji/**
+
+permissions: {}
+
+concurrency:
+  group: uji-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ambil:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # rilis draf hanya terbaca dengan izin tulis
+    outputs:
+      versi: ${{ steps.apk.outputs.versi }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          versi=$(sed -nE 's/^version: *([0-9.]+).*/\1/p' frontend/pubspec.yaml)
+          mkdir -p apk/lama apk/baru
+          if gh release download "uji-$versi" --dir apk/baru; then
+            (cd apk/baru && sha256sum -c SHA256SUMS.txt)
+            gh release download --dir apk/lama --pattern '*.apk'
+            echo "versi=$versi" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Tidak ada draf uji-$versi, jadi tidak ada yang diuji."
+          fi
+      - if: steps.apk.outputs.versi
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: apk
+          retention-days: 3
+
+  emulator:
+    needs: ambil
+    if: needs.ambil.outputs.versi
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { abi: arm32, android: 30 }
+          - { abi: arm64, android: 34 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: apk
+      - name: Aktifkan KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: ${{ matrix.android }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: false
+          script: python3 frontend/tool/uji/uji.py apk/lama/*-${{ matrix.abi }}.apk apk/baru/*-${{ matrix.abi }}.apk ${{ needs.ambil.outputs.versi }} hasil
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layar-${{ matrix.abi }}
+          path: hasil
+          retention-days: 14
