@@ -198,9 +198,9 @@ def detail():
     baris = lambda i, t: f"<div class=baris style='gap:12px;min-height:44px'>{ik(i, 20, 'var(--utama)')}<span>{t}</span></div>"
     return status() + atas("Detail program", "Hasil pencarian") + (
         "<div class=isi style='gap:16px'><div><span class='pil n'>Contoh, bukan brand asli</span><div class='j j1' style='margin-top:10px'>Dapur Nusa</div><div style='margin-top:4px;color:var(--redup)'>Wajan dan panci untuk dapur kecil.</div></div>"
-        "<div class='kartu baris' style='padding:18px 20px'><div class=tumbuh><div class='j' style='font-size:44px;line-height:46px;color:var(--utama)'>12%</div><div class=k>komisi per penjualan</div></div><div style='width:1.5px;height:56px;background:var(--garis)'></div><div style='padding-left:20px'><div class='j' style='font-size:28px;line-height:46px'>7 hari</div><div class=k>masa cookie</div></div></div>"
+        "<div class='kartu baris' style='padding:18px 20px'><div class=tumbuh><div class='j' style='font-size:44px;line-height:46px;color:var(--utama)'>12%</div><div class=k>komisi</div></div><div style='width:1.5px;height:56px;background:var(--garis)'></div><div style='padding-left:20px'><div class='j' style='font-size:28px;line-height:46px'>7 hari</div><div class=k>masa cookie</div></div></div>"
         "<div><div class='j j2' style='margin-bottom:4px'>Aturan program</div>" + baris("gavel", "Dilarang menjanjikan gratis ongkir") + baris("gavel", "Harga harus sesuai halaman produk") + "</div>"
-        f"<div class=baris style='gap:12px;align-items:flex-start'>{ik('info', 20, 'var(--redup)')}<span class=k>Belum diverifikasi. Cek lagi syaratnya di halaman resmi sebelum mendaftar.</span></div></div>"
+        f"<div class=baris style='gap:12px;align-items:flex-start'>{ik('info', 20, 'var(--redup)')}<span class=k>Program ini fiktif. Pakai untuk mencoba alurnya dari awal sampai akhir.</span></div></div>"
         "<div class=bawah style='flex-direction:column'><div class=tb data-ke='Buat proposal|slideIn|top'>Buat proposal</div><div class='tb garis' data-ke='Buat naskah|slideIn|top'>Buat naskah video</div></div>")
 
 
@@ -279,13 +279,12 @@ def studio():
         + kartu("Dapur Nusa", "30 detik, 4 adegan", f"<span class='pil m'>{ik('warning', 16)}1 temuan perlu dilihat</span>", [(5, 1), (9, .7), (10, .5), (6, .3)])
         + kartu("Saji Cepat", "45 detik, 5 adegan", f"<span class=pil>{ik('check', 16)}Tidak ada temuan</span>", [(5, 1), (12, .7), (10, .5), (12, .4), (6, .3)])
         + kartu("Kulit Teduh", "20 detik, 3 adegan", f"<span class='pil n'>{ik('refresh', 16)}Berubah, belum diperiksa lagi</span>", [(5, 1), (9, .6), (6, .3)])
-        + f"</div><div style='position:absolute;right:20px;bottom:98px;width:174px' class=tb data-ke='Buat naskah|slideIn|top'>{ik('add')}Naskah baru</div>" + nav("Studio"))
+        + f"<div class='tb garis' data-ke='Cari|push|left'>{ik('add')}Pilih program untuk naskah baru</div></div>" + nav("Studio"))
 
 
 def buat_naskah():
-    pilih = lambda n, on: f"<div class=baris style='gap:12px;height:52px'><svg width=22 height=22 viewBox='0 0 22 22'><circle cx='11' cy='11' r='9' fill='none' stroke='var(--{'utama' if on else 'garis'})' stroke-width='{6 if on else 2.5}'/></svg><span class={'b' if on else ''}>{n}</span></div>"
-    return studio() + "<div class=tutup></div>" + (
-        "<div class=lembar><div class=gagang></div><div class='j j2'>Naskah baru</div><div class=b style='font-size:14px;margin-top:14px'>Program</div>" + pilih("Dapur Nusa", 1) + pilih("Saji Cepat", 0) + pilih("Kulit Teduh", 0)
+    return detail() + "<div class=tutup></div>" + (
+        "<div class=lembar><div class=gagang></div><div class='j j2'>Naskah untuk Dapur Nusa</div><div class=k style='margin-top:4px'>Agent menulis per adegan, lalu memeriksa kalimat yang berisiko melanggar aturan.</div>"
         + "<div class=baris style='margin-top:10px'><span class='b tumbuh' style='font-size:14px'>Lama video</span><span class='j j2' style='color:var(--utama)'>30 detik</span></div>"
         "<div style='position:relative;height:44px'><div style='position:absolute;left:0;right:0;top:19px;height:6px;border-radius:3px;background:var(--utamaLembut)'></div><div style='position:absolute;left:0;width:70px;top:19px;height:6px;border-radius:3px;background:var(--utama)'></div><div style='position:absolute;left:60px;top:10px;width:24px;height:24px;border-radius:12px;background:var(--utama)'></div></div>"
         "<div class=tb style='margin-top:8px' data-ke='Naskah|push|left'>Tulis naskah</div></div>")
@@ -302,9 +301,9 @@ def naskah():
 
 
 def mode_baca():
-    return (f"<div style='position:absolute;inset:0;background:#07100C;color:#FFF6E9'>{status('#FFF6E9')}<div class=baris style='padding:0 8px;height:56px'><div class=baris style='width:48px;height:48px;justify-content:center' data-ke='Naskah|push|right'>{ik('close', 24)}</div><span class='tumbuh b' style='text-align:center'>Adegan 2 dari 4</span><span style='width:48px'></span></div>"
+    return (f"<div style='position:absolute;inset:0;background:#07100C;color:#FFF6E9'>{status('#FFF6E9')}<div class=baris style='padding:0 8px;height:56px'><div class=baris style='width:48px;height:48px;justify-content:center' data-ke='Naskah|push|right'>{ik('close', 24)}</div><span class='tumbuh b' style='text-align:center'>Dapur Nusa</span><span style='width:48px'></span></div>"
             "<div style='padding:40px 24px 0;font-family:\"Bricolage Grotesque\";font-weight:700;font-size:34px;line-height:46px'><div style='opacity:.35'>Tiap masak telur, wajanmu begini?</div><div style='margin-top:32px'>Ini wajan Dapur Nusa. Lebih mudah dibersihkan.</div><div style='margin-top:32px;opacity:.55'>Aku coba masak telur tanpa minyak, lihat sendiri.</div></div>"
-            f"<div style='position:absolute;left:20px;right:20px;bottom:36px;display:flex;align-items:center;gap:14px'><div style='width:64px;height:64px;border-radius:20px;background:#FF8E58;color:#2A1206;display:flex;align-items:center;justify-content:center'>{ik('pause', 32)}</div><div class=tumbuh><div style='font-size:14px'>Kecepatan sesuai 30 detik</div><div style='height:6px;border-radius:3px;background:#24332C;margin-top:10px'><div style='width:45%;height:6px;border-radius:3px;background:#5CC79A'></div></div></div></div></div>")
+            f"<div style='position:absolute;left:20px;right:20px;bottom:36px;display:flex;align-items:center;gap:14px'><div style='width:64px;height:64px;border-radius:20px;background:#5CC79A;color:#06281B;display:flex;align-items:center;justify-content:center'>{ik('pause', 32)}</div><div class=tumbuh><div style='font-size:14px'>Pas 30 detik</div><div style='height:6px;border-radius:3px;background:#24332C;margin-top:10px'><div style='width:45%;height:6px;border-radius:3px;background:#5CC79A'></div></div></div></div></div>")
 
 
 # --- Lainnya ---
