@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { scriptUpdateSchema } from '../../contract/schemas';
+import { scheduleRequestSchema, scriptUpdateSchema } from '../../contract/schemas';
 import { sendData } from '../../lib/apiResponse';
 import { parse } from '../../lib/parse';
 import { currentUser } from '../../middleware/currentUser';
@@ -20,6 +20,13 @@ export function scriptRoutes(scripts: ScriptRepository, service: ScriptService):
   });
   router.post('/:id/check', async (req, res) => {
     sendData(res, await service.check(currentUser(res).id, req.params.id));
+  });
+  router.post('/:id/caption', async (req, res) => {
+    sendData(res, await service.caption(currentUser(res).id, req.params.id));
+  });
+  router.patch('/:id/schedule', async (req, res) => {
+    const input = parse(scheduleRequestSchema, req.body);
+    sendData(res, await scripts.schedule(currentUser(res).id, req.params.id, input));
   });
   return router;
 }

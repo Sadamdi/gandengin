@@ -100,6 +100,15 @@ describe('kontrak API', () => {
     expect(edited.checkedAt).toBeNull();
     const checked: { findings: object[] } = await call('post', '/scripts/{id}/check', { id: result.scriptId });
     expect(checked.findings).toHaveLength(0);
+    const captioned: { caption: object | null } = await call('post', '/scripts/{id}/caption', { id: result.scriptId });
+    expect(captioned.caption).not.toBeNull();
+    const publishAt = '2027-01-02T12:00:00.000Z';
+    const planned: { publishAt: string; publishedAt: null } = await call('patch', '/scripts/{id}/schedule', {
+      id: result.scriptId,
+      body: { publishAt },
+    });
+    expect(planned).toMatchObject({ publishAt, publishedAt: null });
+    expect((await fails('patch', `/scripts/${result.scriptId}/schedule`, { publishAt: 'besok' })).status).toBe(400);
 
     const product: { id: string; commission: { label: string } } = await call('post', '/my-programs', {
       body: { name: 'Sepatu etalaseku', category: 'Olahraga', commissionPercent: 7.5 },
@@ -129,6 +138,11 @@ describe('kontrak API', () => {
     const ledger: { items: object[] } = await call('get', '/commissions');
     expect(ledger.items).toMatchObject([{ deducted: 600, status: 'paid' }]);
     expect((await fails('post', '/commissions', { ...entry, deducted: 120_001 })).status).toBe(400);
+    const appeal = { notice: 'Konten dianggap tidak asli.', explanation: 'Videonya kurekam sendiri.' };
+    expect((await fails('post', `/commissions/${commission.id}/appeal`, appeal)).status).toBe(409);
+    await call('patch', '/commissions/{id}', { id: commission.id, body: { ...entry, status: 'held' } });
+    await call('post', '/commissions/{id}/appeal', { id: commission.id, body: appeal });
+    expect((await fails('post', `/commissions/${commission.id}/appeal`, { notice: 'x' })).status).toBe(400);
     await call('delete', '/commissions/{id}', { id: commission.id });
 
     await call('get', '/connections');

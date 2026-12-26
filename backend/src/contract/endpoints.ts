@@ -53,6 +53,8 @@ export const endpoints: Endpoint[] = [
   { method: 'get', path: '/scripts/{id}', summary: 'Detail naskah', auth: true, status: 200, data: s.scriptSchema, errors: own },
   { method: 'patch', path: '/scripts/{id}', summary: 'Ubah naskah', auth: true, status: 200, body: s.scriptUpdateSchema, data: s.scriptSchema, errors: ['VALIDATION', ...own, 'CONFLICT'] },
   { method: 'post', path: '/scripts/{id}/check', summary: 'Periksa klaim berisiko', auth: true, status: 200, data: s.scriptSchema, errors: [...own, 'CONFLICT', 'RATE_LIMITED'] },
+  { method: 'post', path: '/scripts/{id}/caption', summary: 'Buat caption dan tagar, lalu periksa klaimnya', auth: true, status: 200, data: s.scriptSchema, errors: [...own, 'CONFLICT', 'RATE_LIMITED'] },
+  { method: 'patch', path: '/scripts/{id}/schedule', summary: 'Atur rencana tayang', auth: true, status: 200, body: s.scheduleRequestSchema, data: s.scriptSchema, errors: ['VALIDATION', ...own] },
 
   { method: 'post', path: '/claims/check', summary: 'Periksa caption atau kalimat bebas', auth: true, status: 200, body: s.claimCheckRequestSchema, data: s.claimCheckSchema, errors: ['VALIDATION', ...own, 'RATE_LIMITED'] },
 
@@ -60,6 +62,7 @@ export const endpoints: Endpoint[] = [
   { method: 'post', path: '/commissions', summary: 'Catat komisi', auth: true, status: 201, body: s.commissionRequestSchema, data: s.commissionSchema, errors: ['VALIDATION', 'UNAUTHORIZED', 'CONFLICT'] },
   { method: 'patch', path: '/commissions/{id}', summary: 'Ganti isi catatan komisi', auth: true, status: 200, body: s.commissionRequestSchema, data: s.commissionSchema, errors: ['VALIDATION', ...own] },
   { method: 'delete', path: '/commissions/{id}', summary: 'Hapus catatan komisi', auth: true, status: 200, data: z.object({}), errors: own },
+  { method: 'post', path: '/commissions/{id}/appeal', summary: 'Susun surat banding untuk komisi yang ditahan', auth: true, status: 200, body: s.appealRequestSchema, data: s.commissionSchema, errors: ['VALIDATION', ...own, 'CONFLICT', 'RATE_LIMITED'] },
 
   { method: 'get', path: '/connections', summary: 'Akun terhubung', auth: true, status: 200, data: list(s.connectionSchema), errors: ['UNAUTHORIZED'] },
   { method: 'post', path: '/connections/email/authorize', summary: 'Mulai izin email', auth: true, status: 200, data: s.authorizeSchema, errors: ['UNAUTHORIZED', 'CONFLICT'] },

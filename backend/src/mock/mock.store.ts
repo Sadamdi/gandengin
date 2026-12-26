@@ -13,6 +13,7 @@ import type {
   Run,
   RunRequest,
   RunResult,
+  ScheduleRequest,
   Script,
   ScriptUpdate,
 } from '../contract/schemas';
@@ -204,6 +205,7 @@ export class MockStore {
       scenes,
       findings: [],
       checkedAt: null,
+      caption: null,
       version: version + 1,
       updatedAt: now(),
     };
@@ -216,6 +218,20 @@ export class MockStore {
     const current = this.getScript(id);
     const findings = current.scenes.flatMap((scene) => exampleFindings(scene.id, scene.narration));
     const next = { ...current, findings, checkedAt: now() };
+    this.scripts.set(id, next);
+    return next;
+  }
+
+  captionScript(id: string): Script {
+    const caption = { text: 'Dapur sempit tetap bisa rapi.', hashtags: ['#dapurkecil', '#anakkos', '#racundapur'], findings: [] };
+    const next = { ...this.getScript(id), caption };
+    this.scripts.set(id, next);
+    return next;
+  }
+
+  scheduleScript(id: string, { publishAt, published }: ScheduleRequest): Script {
+    const current = this.getScript(id);
+    const next = { ...current, publishAt, publishedAt: published ? (current.publishedAt ?? now()) : null };
     this.scripts.set(id, next);
     return next;
   }
@@ -243,9 +259,26 @@ export class MockStore {
   getCommission = (id: string) => need(this.commissions, id, 'Catatan komisi');
 
   saveCommission(input: CommissionRequest, id = newId('kms')): Commission {
-    const commission = { ...input, id, updatedAt: now() };
+    const appeal = this.commissions.get(id)?.appeal ?? null;
+    const commission = { ...input, id, appeal, updatedAt: now() };
     this.commissions.set(id, commission);
     return commission;
+  }
+
+  appealCommission(id: string): Commission {
+    const current = this.getCommission(id);
+    if (current.status !== 'held') {
+      throw new AppError('CONFLICT', 'Surat banding hanya untuk komisi yang ditahan.');
+    }
+    const appeal = {
+      body: 'Ini surat banding tiruan untuk menguji tampilan.',
+      evidence: ['Tangkapan layar video'],
+      weakness: null,
+      createdAt: now(),
+    };
+    const next = { ...current, appeal };
+    this.commissions.set(id, next);
+    return next;
   }
 
   removeCommission(id: string) {
@@ -313,6 +346,9 @@ export class MockStore {
         ],
         findings: [],
         checkedAt: null,
+        caption: null,
+        publishAt: null,
+        publishedAt: null,
         updatedAt: now(),
       };
       this.scripts.set(script.id, script);

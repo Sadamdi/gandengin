@@ -7,7 +7,7 @@ const MAX_ENTRIES = 1000;
 
 // Tanggal diambil sebagai teks supaya tidak bergeser karena zona waktu server.
 const columns = `id, program_name as "programName", amount::float8 as amount, deducted::float8 as deducted,
-  status, to_char(earned_on, 'YYYY-MM-DD') as "earnedOn", note, updated_at as "updatedAt"`;
+  status, to_char(earned_on, 'YYYY-MM-DD') as "earnedOn", note, appeal, updated_at as "updatedAt"`;
 
 type Row = Omit<Commission, 'updatedAt'> & { updatedAt: Date };
 const toCommission = (row: Row): Commission => ({ ...row, updatedAt: row.updatedAt.toISOString() });
@@ -30,6 +30,24 @@ export class CommissionRepository {
       [userId],
     );
     return rows.map(toCommission);
+  }
+
+  async get(userId: string, id: string): Promise<Commission> {
+    const { rows } = await this.pool.query<Row>(
+      `select ${columns} from commissions where id = $1 and user_id = $2`,
+      [id, userId],
+    );
+    if (!rows[0]) throw missing();
+    return toCommission(rows[0]);
+  }
+
+  async saveAppeal(userId: string, id: string, appeal: Commission['appeal']): Promise<Commission> {
+    const { rows } = await this.pool.query<Row>(
+      `update commissions set appeal = $3 where id = $1 and user_id = $2 returning ${columns}`,
+      [id, userId, JSON.stringify(appeal)],
+    );
+    if (!rows[0]) throw missing();
+    return toCommission(rows[0]);
   }
 
   async create(userId: string, input: CommissionRequest): Promise<Commission> {

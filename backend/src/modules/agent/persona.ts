@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-const sections = ['umum', 'find_programs', 'draft_proposal', 'draft_script', 'check_claims'] as const;
+const sections = ['umum', 'find_programs', 'draft_proposal', 'draft_script', 'check_claims', 'draft_caption', 'draft_appeal'] as const;
 export type Task = Exclude<(typeof sections)[number], 'umum'>;
 export type Persona = Record<Task, string>;
 
@@ -19,6 +19,8 @@ export function parsePersona(text: string): Persona {
     draft_proposal: build('draft_proposal'),
     draft_script: build('draft_script'),
     check_claims: build('check_claims'),
+    draft_caption: build('draft_caption'),
+    draft_appeal: build('draft_appeal'),
   };
 }
 
