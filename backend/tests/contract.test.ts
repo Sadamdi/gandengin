@@ -100,6 +100,36 @@ describe('kontrak API', () => {
     const checked: { findings: object[] } = await call('post', '/scripts/{id}/check', { id: result.scriptId });
     expect(checked.findings).toHaveLength(0);
 
+    const product: { id: string; commission: { label: string } } = await call('post', '/my-programs', {
+      body: { name: 'Sepatu etalaseku', category: 'Olahraga', commissionPercent: 7.5 },
+    });
+    expect(product.commission.label).toBe('7,5%');
+    await call('get', '/my-programs');
+    await call('get', '/my-programs/{id}', { id: product.id });
+    await call('patch', '/my-programs/{id}', {
+      id: product.id,
+      body: { name: 'Sepatu lari', category: 'Olahraga', commissionPercent: null },
+    });
+    await finishRun({ kind: 'draft_script', programId: product.id, durationSeconds: 30 });
+    await call('delete', '/my-programs/{id}', { id: product.id });
+    expect((await fails('get', `/my-programs/${product.id}`)).status).toBe(404);
+
+    const caption: { findings: object[] } = await call('post', '/claims/check', {
+      body: { text: 'Beli sekarang, gratis ongkir!' },
+    });
+    expect(caption.findings).toHaveLength(1);
+
+    const entry = { programName: 'Dapur Nusa', amount: 120_000, status: 'waiting', earnedOn: '2026-12-20' };
+    const commission: { id: string } = await call('post', '/commissions', { body: entry });
+    await call('patch', '/commissions/{id}', {
+      id: commission.id,
+      body: { ...entry, status: 'paid', deducted: 600 },
+    });
+    const ledger: { items: object[] } = await call('get', '/commissions');
+    expect(ledger.items).toMatchObject([{ deducted: 600, status: 'paid' }]);
+    expect((await fails('post', '/commissions', { ...entry, deducted: 120_001 })).status).toBe(400);
+    await call('delete', '/commissions/{id}', { id: commission.id });
+
     await call('get', '/connections');
     await call('post', '/connections/email/authorize');
     await call('delete', '/connections/email');

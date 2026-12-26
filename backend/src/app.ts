@@ -17,8 +17,13 @@ import { approvalRoutes } from './modules/approvals/approvals.routes';
 import { PostgresAuthRepository } from './modules/auth/auth.repository';
 import { authRoutes, requireAuth } from './modules/auth/auth.routes';
 import { AuthService } from './modules/auth/auth.service';
+import { claimRoutes } from './modules/claims/claims.routes';
+import { CommissionRepository } from './modules/commissions/commissions.repository';
+import { commissionRoutes } from './modules/commissions/commissions.routes';
 import { connectionRoutes } from './modules/connections/connections.routes';
 import { healthRoutes } from './modules/health/health.routes';
+import { OwnProgramRepository } from './modules/programs/ownPrograms.repository';
+import { ownProgramRoutes } from './modules/programs/ownPrograms.routes';
 import {
   CombinedProgramRepository,
   RegistryProgramRepository,
@@ -69,7 +74,7 @@ export function createApp(env: Env, { logger, pool, agent }: Services) {
     app.use('/api/v1', authRoutes(auth));
     // Data asli dan tiruan tidak dicampur, karena hasil agent merujuk ke proposal dan naskah.
     if (pool && agent) {
-      app.use('/api/v1', requireAuth(auth), userRoutes(env, { logger, pool, agent }, programSource, programs));
+      app.use('/api/v1', requireAuth(auth), userRoutes(env, { logger, pool, agent }, programSource));
     } else if (env.MOCK_API) {
       app.use('/api/v1', requireAuth(auth), mockRoutes(new MockStore(samplePrograms)));
     }
@@ -93,9 +98,10 @@ function userRoutes(
   env: Env,
   { logger, pool, agent: { ai, persona } }: Required<Services>,
   programSource: ProgramRepository,
-  programs: ProgramService,
 ): Router {
   const router = express.Router();
+  const ownPrograms = new OwnProgramRepository(pool);
+  const programs = new ProgramService(programSource, ownPrograms);
   const proposals = new ProposalRepository(pool);
   const approvals = new ApprovalRepository(pool, env.EMAIL_FROM);
   const scripts = new ScriptRepository(pool);
@@ -117,6 +123,9 @@ function userRoutes(
   router.use('/proposals', proposalRoutes(proposals, approvals));
   router.use('/approvals', approvalRoutes(approvals));
   router.use('/scripts', scriptRoutes(scripts, scriptService));
+  router.use('/my-programs', ownProgramRoutes(ownPrograms));
+  router.use('/claims', claimRoutes(scriptService));
+  router.use('/commissions', commissionRoutes(new CommissionRepository(pool)));
   router.use('/connections', connectionRoutes());
   return router;
 }

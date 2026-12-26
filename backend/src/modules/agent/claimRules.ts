@@ -84,14 +84,14 @@ const rules: PatternRule[] = [
 ];
 
 /** Aturan umum ditambah larangan dari pemilik program. */
-export function rulesFor(program: Program): ClaimRule[] {
+export function rulesFor(program: Program | null): ClaimRule[] {
   return [
     ...rules.map(({ id, meaning, title, url }) => ({ id, meaning, title, url })),
-    ...program.restrictions.map((text, index) => ({
+    ...(program?.restrictions ?? []).map((text, index) => ({
       id: `program_${index + 1}`,
       meaning: text,
-      title: `Syarat ${program.name}: ${text}`,
-      url: program.signupUrl,
+      title: `Syarat ${program!.name}: ${text}`,
+      url: program!.signupUrl,
     })),
   ];
 }

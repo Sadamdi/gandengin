@@ -9,7 +9,7 @@ Afiliator mengurus banyak pekerjaan sendiri dari HP: mencari produk, menawarkan 
 Bukti yang sudah ada:
 
 - Komisi beberapa afiliator ditangguhkan sampai 30 hari setelah dinilai melanggar ([CNBC Indonesia, 7 Juli 2026](https://www.cnbcindonesia.com/tech/20260707152842-37-748834/nasib-afiliator-tiktok-shop-komisi-dibekukan-perkara-gratis-ongkir)). Seorang afiliator menaksir potensi kerugian sekitar Rp12 juta ([Qoo Media](https://tech.qoo10.co.id/492464/komisi-afiliator-tiktok-shop-dibekukan-30-hari-cuma-gara-gara-soal-gratis-ongkir/)).
-- Komisi afiliasi TikTok Shop dipotong PPh Pasal 22 sebesar 0,5 persen mulai 1 Januari 2027 ([CNN Indonesia, 22 Desember 2026](https://www.cnnindonesia.com/ekonomi/20261222154949-532-1441903/komisi-afiliasi-kreator-tiktok-dipotong-pajak-05-persen-mulai-2027)).
+- Aturan potongannya membingungkan. TikTok mengumumkan pungutan PPh Pasal 22 sebesar 0,5 persen mulai 1 Januari 2027 ([CNN Indonesia, 22 Desember 2026](https://www.cnnindonesia.com/ekonomi/20261222154949-532-1441903/komisi-afiliasi-kreator-tiktok-dipotong-pajak-05-persen-mulai-2027)), sedangkan DJP menyatakan komisi afiliator bukan objek pungutan itu ([DDTC News](https://news.ddtc.co.id/berita/nasional/1825105/djp-komisi-afiliasi-marketplace-bukan-objek-pph-pasal-22)). Karena itu aplikasi mencatat potongan yang benar-benar terjadi dan tidak menghitung pajak sendiri.
 
 Beban mencari produk, membuat proposal, dan mengedit masih dugaan. Butuh wawancara.
 
