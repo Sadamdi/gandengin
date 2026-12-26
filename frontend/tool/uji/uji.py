@@ -106,6 +106,13 @@ def cari_program() -> None:
     time.sleep(2)
 
 
+def masuk_coba(nama: str) -> None:
+    ketuk("Coba tanpa daftar")
+    isi(nama)
+    ketuk("Mulai mencoba")
+    cari("Mau promosi apa hari ini?", detik=60)
+
+
 def main() -> None:
     HASIL.mkdir(parents=True, exist_ok=True)
     adb("shell", "settings put secure show_ime_with_hard_keyboard 0")
@@ -117,12 +124,19 @@ def main() -> None:
     print("Memperbarui dari versi lama")
     assert "Success" in adb("install", LAMA, batas=240)
     buka()
-    cari("Coba tanpa daftar", detik=90)
+    cari("Lewati", detik=90)
+    time.sleep(3)
+    ketuk("Lewati")
+    masuk_coba("Rani Lama")
     lihat("versi-lama")
     pasang = adb("install", "-r", BARU, batas=240)
     assert "Success" in pasang, pasang
     assert versi() == VERSI, versi()
     adb("logcat", "-c")
+    buka()
+    cari("Mau promosi apa hari ini?", detik=90)
+    lihat("diperbarui-tetap-masuk")
+    adb("shell", f"pm clear {PAKET}")
 
     print("Perkenalan")
     buka()
@@ -139,10 +153,7 @@ def main() -> None:
     ketuk("Mulai pakai")
 
     print("Akun coba")
-    ketuk("Coba tanpa daftar")
-    isi("Rani Uji")
-    ketuk("Mulai mencoba")
-    cari("Mau promosi apa hari ini?", detik=60)
+    masuk_coba("Rani Uji")
     lihat("beranda")
 
     print("Mencari program")
