@@ -141,7 +141,7 @@ Kode berlisensi [MIT](LICENSE). Sumber pihak ketiga dicatat di [ATTRIBUTIONS](do
 ## Dokumen
 
 - [Brainstorming](docs/product/BRAINSTORMING.md) dan [ringkasan produk](docs/product/BRIEF.md)
-- [Arsitektur](docs/ARCHITECTURE.md), [rancangan agent](docs/AGENT.md), [pilihan teknologi](docs/TECH_STACK.md), [database](docs/DATABASE.md), [sambungan MCP](docs/MCP_CONNECTORS.md), [AI lokal](docs/AI_LOKAL.md)
+- [Arsitektur](docs/ARCHITECTURE.md), [rancangan agent](docs/AGENT.md), [pilihan teknologi](docs/TECH_STACK.md), [database](docs/DATABASE.md), [sambungan MCP](docs/MCP_CONNECTORS.md), [AI lokal](docs/AI_LOKAL.md), [uji keamanan](docs/KEAMANAN.md)
 - [Pasang di server](docs/DEPLOY.md) dan [rilis APK](docs/RELEASE.md)
 - [Kontrak API](docs/API_CONTRACT.md) dan [template fitur](docs/TEMPLATE_FITUR.md)
 - [Arah desain](docs/design/ARAH_DESAIN.md), [berkas desain](design/README.md), [brief](docs/design/DESIGN_BRIEF.md), dan [referensi UI/UX](docs/design/UI_UX_REFERENCES.md)
