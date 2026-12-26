@@ -50,7 +50,7 @@ class AccountPage extends StatelessWidget {
           return services.session.user;
         },
         builder: (context, user, _) => ListView(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+          padding: pagePadding(context),
           children: [
             if (user != null) _Profile(user),
             const SizedBox(height: 24),

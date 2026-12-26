@@ -135,6 +135,10 @@ class BottomActions extends StatelessWidget {
   );
 }
 
+/// Jarak isi halaman tanpa tab. Ujungnya tidak tertutup tombol navigasi HP.
+EdgeInsets pagePadding(BuildContext context) =>
+    EdgeInsets.fromLTRB(20, 4, 20, 32 + MediaQuery.paddingOf(context).bottom);
+
 /// Lembar bawah yang naik mengikuti papan ketik.
 Future<T?> showSheet<T>(BuildContext context, WidgetBuilder builder) =>
     showModalBottomSheet<T>(
@@ -147,7 +151,12 @@ Future<T?> showSheet<T>(BuildContext context, WidgetBuilder builder) =>
           bottom: MediaQuery.viewInsetsOf(context).bottom,
         ),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            0,
+            20,
+            24 + MediaQuery.paddingOf(context).bottom,
+          ),
           child: builder(context),
         ),
       ),

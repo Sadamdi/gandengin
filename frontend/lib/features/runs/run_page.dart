@@ -106,7 +106,7 @@ class _RunPageState extends State<RunPage> {
         }),
         (null, _) => const LoadingView(),
         (final run?, _) => ListView(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+          padding: pagePadding(context),
           children: run.isRunning || run.recommendations.isEmpty
               ? _progress(run)
               : _results(run),

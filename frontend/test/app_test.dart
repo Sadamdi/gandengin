@@ -357,6 +357,22 @@ void main() {
     expect(find.text('Pas 30 detik'), findsOneWidget);
   });
 
+  testWidgets('tombol di lembar bawah tidak tertimpa navigasi HP', (
+    tester,
+  ) async {
+    await open(tester, server());
+    tester.view
+      ..padding = const FakeViewPadding(bottom: 48)
+      ..viewPadding = const FakeViewPadding(bottom: 48);
+    await openTab(tester, 'Cari');
+    await tapText(tester, 'Dapur Nusa');
+    await tapText(tester, 'Buat naskah video');
+    expect(
+      tester.getBottomRight(find.text('Tulis naskah')).dy,
+      lessThan(844 - 48 - 16),
+    );
+  });
+
   testWidgets('tetap rapi di layar kecil dengan huruf besar', (tester) async {
     final fake = await open(
       tester,
