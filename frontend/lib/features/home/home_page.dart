@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/app_scope.dart';
@@ -8,6 +7,7 @@ import '../../core/widgets/appear.dart';
 import '../../core/widgets/brand_mark.dart';
 import '../../core/widgets/live_query.dart';
 import '../../core/widgets/mascot.dart';
+import '../../core/widgets/status_bar.dart';
 import '../account/avatar.dart';
 import '../approvals/data/approval.dart';
 import '../approvals/waiting_card.dart';
@@ -30,38 +30,33 @@ class HomePage extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => AnnotatedRegion(
-    value: SystemUiOverlayStyle.light.copyWith(
-      statusBarColor: Colors.transparent,
-    ),
-    child: LiveQuery<_HomeData>(
-      load: _load,
-      builder: (context, data, query) => RefreshIndicator(
-        onRefresh: query.refresh,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: EdgeInsets.zero,
-          children: [
-            _Board(waiting: data.waiting, runs: data.runs),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 32, 20, 32),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Mau promosi apa hari ini?',
-                    style: context.text.titleLarge,
-                  ),
-                  const SizedBox(height: 12),
-                  const SearchTask(),
-                  const SizedBox(height: 32),
-                  _Recent(data.runs),
-                ],
-              ),
+  Widget build(BuildContext context) => LiveQuery<_HomeData>(
+    load: _load,
+    builder: (context, data, query) => RefreshIndicator(
+      onRefresh: query.refresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: EdgeInsets.zero,
+        children: [
+          _Board(waiting: data.waiting, runs: data.runs),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 32, 20, 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Mau promosi apa hari ini?',
+                  style: context.text.titleLarge,
+                ),
+                const SizedBox(height: 12),
+                const SearchTask(),
+                const SizedBox(height: 32),
+                _Recent(data.runs),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     ),
   );
@@ -95,11 +90,14 @@ class _Board extends StatelessWidget {
         // Kartu keputusan menggantung keluar dari papan.
         Positioned.fill(
           bottom: waiting.isEmpty ? 0 : 40,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: c.board,
-              borderRadius: const BorderRadius.vertical(
-                bottom: Radius.circular(28),
+          child: StatusBarStyle(
+            onDark: true,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: c.board,
+                borderRadius: const BorderRadius.vertical(
+                  bottom: Radius.circular(28),
+                ),
               ),
             ),
           ),

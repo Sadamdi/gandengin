@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/live_query.dart';
+import '../../core/widgets/status_bar.dart';
 import 'data/script.dart';
 
 /// Naskah berjalan selama merekam. Lajunya mengikuti lama video yang dipilih,
@@ -17,8 +17,8 @@ class PrompterPage extends StatelessWidget {
   final String id;
 
   @override
-  Widget build(BuildContext context) => AnnotatedRegion(
-    value: SystemUiOverlayStyle.light,
+  Widget build(BuildContext context) => StatusBarStyle(
+    onDark: true,
     // Selalu gelap supaya layar tidak memantul di wajah atau produk.
     child: Theme(
       data: buildTheme(Brightness.dark),

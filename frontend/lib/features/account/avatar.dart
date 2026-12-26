@@ -17,6 +17,7 @@ class AccountButton extends StatelessWidget {
     final c = context.colors;
     final session = AppScope.of(context).session;
     return Semantics(
+      container: true,
       button: true,
       label: 'Akun',
       child: Tooltip(

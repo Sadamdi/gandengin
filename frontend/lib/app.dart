@@ -6,6 +6,7 @@ import 'core/api/api_client.dart';
 import 'core/app_scope.dart';
 import 'core/router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/status_bar.dart';
 
 class GandenginApp extends StatefulWidget {
   const GandenginApp({this.services, this.animateSplash = true, super.key});
@@ -55,6 +56,7 @@ class _GandenginAppState extends State<GandenginApp> {
         supportedLocales: const [Locale('id')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         routerConfig: _router,
+        builder: (_, child) => StatusBarStyle(child: child!),
       ),
     ),
   );
