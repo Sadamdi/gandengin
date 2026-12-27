@@ -50,7 +50,7 @@ Bukti bahwa aplikasinya jalan. Satu rekaman dari awal sampai akhir, kecepatan as
    python design/video/demo/ambil.py rekam
    ```
 
-   Skrip menunggu warna layar berikutnya, bukan jeda tetap. Kalau gagal, ulangi seluruh rekaman.
+   Skrip menunggu warna layar berikutnya, bukan jeda tetap. Kalau berhenti, lihat `gagal.png` dulu: bisa jadi aplikasinya yang salah. Setelah itu ulangi seluruh rekaman. Tutup pekerjaan berat lain, karena rekaman dibatasi 190 detik.
 4. **Betulkan waktu teks.** Susun rekamannya satu gambar per detik, lalu isi `waktu.json` dari yang terlihat. Waktu dari skrip bisa meleset beberapa detik.
 
    ```bash

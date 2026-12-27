@@ -29,3 +29,15 @@ Warna mirip bisa menipu penunggu layar. Hijau muda dan merah muda di aplikasi ha
 ## [server] Batas laju masuk mengunci satu jaringan 15 menit
 Batas laju masuk mengunci satu jaringan 15 menit. Jalankan uji serangan paling akhir, setelah uji fungsi.
 (dicatat 2026-12-27)
+
+## [flutter] SnackBar tidak terlihat dari dalam lembar bawah
+SnackBar tidak terlihat dari dalam lembar bawah. Pesannya muncul di halaman yang tertutup lembar, jadi galat harus ditampilkan di dalam lembarnya.
+(dicatat 2026-12-27)
+
+## [flutter] Jawaban server bisa hilang padahal datanya sudah tersimpan
+Jawaban server bisa hilang padahal datanya sudah tersimpan. Setelah itu versi di HP basi dan setiap percobaan ulang dijawab 409, jadi bandingkan isinya sebelum menyebutnya bentrok.
+(dicatat 2026-12-27)
+
+## [uji] Latihan alur penuh di emulator menemukan yang tidak tertangkap tes
+Latihan alur penuh di emulator menemukan yang tidak tertangkap tes. Kalau skrip berhenti, lihat gambar layarnya dan log server sebelum menyalahkan skripnya.
+(dicatat 2026-12-27)
