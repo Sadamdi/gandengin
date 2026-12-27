@@ -4,9 +4,10 @@
     python agents/tools/cek_repo.py --riwayat  ditambah pesan commit cabang ini
 
 Yang dicari: kunci dan sandi, alamat IP, atribusi AI, tanda pisah panjang di dokumen,
-nama yang dilarang, dan tautan dokumen yang putus.
+nama yang dilarang, dan tautan dokumen yang putus. Isi DOCX dan PDF ikut dibaca
+(PDF perlu `pip install pymupdf`).
 
-Daftar nama yang dilarang (penyedia, model, klien, orang) tidak ditulis di sini, karena
+Daftar nama yang dilarang (penyedia, model, klien, orang, NIM, nomor HP) tidak ditulis di sini, karena
 menuliskannya sudah berarti membocorkannya. Simpan satu pola per baris di
 agents/knowledge/larangan.local.txt. Berkas itu tidak masuk git.
 """
@@ -14,11 +15,13 @@ agents/knowledge/larangan.local.txt. Berkas itu tidak masuk git.
 import re
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 AKAR = Path(__file__).resolve().parents[2]
 LARANGAN = AKAR / "agents/knowledge/larangan.local.txt"
 BUKAN_TEKS = {".png", ".webp", ".jpg", ".ttf", ".woff2", ".jar", ".figcraft", ".ico", ".mp4"}
+DOKUMEN = {".docx", ".pdf"}
 POLA = {
     "kunci rahasia": r"-----BEGIN [A-Z ]*PRIVATE KEY|\b(?:sk|pk|ghp|gho|github_pat|glpat|xox[bp])[-_][A-Za-z0-9_-]{20,}|\bAKIA[0-9A-Z]{16}|\bAIza[\w-]{30,}",
     "sandi di alamat": r"\b\w+://[^\s:/@\"'`<>]+:(?!sandi\b|password\b|\$)[^\s@\"'`<>]{4,}@",
@@ -30,6 +33,23 @@ POLA = {
 
 def git(*perintah: str) -> str:
     return subprocess.run(["git", "-C", str(AKAR), *perintah], capture_output=True, text=True, encoding="utf8", errors="ignore").stdout
+
+
+def baca(berkas: Path) -> str:
+    if berkas.suffix == ".docx":
+        with zipfile.ZipFile(berkas) as z:
+            bagian = [z.read(n).decode("utf8", "ignore") for n in z.namelist() if n.endswith((".xml", ".rels"))]
+        # Satu kata bisa terpecah di beberapa tag, jadi tagnya dibuang tanpa diganti spasi.
+        return "\n".join(re.sub(r"<[^>]+>", "", b.replace("</w:p>", "\n")) for b in bagian)
+    if berkas.suffix == ".pdf":
+        try:
+            import pymupdf
+        except ImportError:
+            print(f"Catatan: {berkas.name} tidak diperiksa, pymupdf belum terpasang.")
+            return ""
+        with pymupdf.open(berkas) as d:
+            return "\n".join([str(v) for v in d.metadata.values()] + [h.get_text() for h in d])
+    return berkas.read_text(encoding="utf8", errors="ignore")
 
 
 def main() -> None:
@@ -50,9 +70,9 @@ def main() -> None:
             temuan.append((letak, 0, "berkas ini tidak boleh dilacak", ""))
         if berkas.suffix in BUKAN_TEKS or berkas.name in ("pnpm-lock.yaml", "pubspec.lock"):
             continue
-        for nomor, baris in enumerate(berkas.read_text(encoding="utf8", errors="ignore").splitlines(), 1):
+        for nomor, baris in enumerate(baca(berkas).splitlines(), 1):
             for jenis, p in pola.items():
-                if (jenis == "alamat IP" and berkas.suffix == ".svg") or (jenis == "nama dilarang" and letak == ".gitignore"):
+                if (jenis == "alamat IP" and berkas.suffix in {".svg", *DOKUMEN}) or (jenis == "nama dilarang" and letak == ".gitignore"):
                     continue
                 if m := p.search(baris):
                     temuan.append((letak, nomor, jenis, m.group()[:12] + "..."))
@@ -67,7 +87,8 @@ def main() -> None:
         for commit in git("log", "origin/main..HEAD", "--format=%h%x00%an <%ae>%n%B%x01").split("\x01"):
             sidik, _, isi = commit.strip().partition("\x00")
             for jenis, p in pola.items():
-                if p.search(isi):
+                # Nama pembuat commit memang nama orang. Yang diperiksa hanya pesannya.
+                if p.search(isi.partition("\n")[2] if jenis == "nama dilarang" else isi):
                     temuan.append((f"commit {sidik}", 0, jenis, ""))
 
     for letak, nomor, jenis, isi in temuan:

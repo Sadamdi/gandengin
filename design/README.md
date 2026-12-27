@@ -8,7 +8,7 @@ Alasan tiap pilihan ada di [arah desain](../docs/design/ARAH_DESAIN.md).
 | `render/` | Gambar tiap papan, untuk dilihat tanpa FigCraft |
 | `ilustrasi/` | Skrip Blender untuk 18 ilustrasi aplikasi |
 | `poster/` | Rancangan poster 1080 x 1350 dengan QR ke halaman unduhan |
-| `video/` | Penyusun film promo dan poster bergerak. Hasilnya ada di halaman rilis. Perekam video demo ada di `demo/` |
+| `video/` | Penyusun film promo dan poster bergerak. Hasilnya ada di halaman rilis. Perekam video demo ada di `demo/`, berikut catatan waktu rekaman terakhir di `demo/rekaman/` |
 | `aset/` | Logo, ikon, dan maskot dalam SVG |
 | `ikon/` | Ikon antarmuka (Material Icons, gaya rounded) |
 | `sumber/` | Skrip yang membangun semuanya |

@@ -1,0 +1,37 @@
+{
+ "tim": "PECUT EYAY",
+ "judul": "Gandengin: Asisten Agen AI untuk Afiliator",
+ "model": "Server memakai satu model utama dan dua cadangan. Nama modelnya diatur di server, tidak ditulis di sini.",
+ "anggota": [
+  {
+   "nama": "Ketua"
+  },
+  {
+   "nama": "Anggota 2"
+  },
+  {
+   "nama": "Anggota 3"
+  },
+  {
+   "nama": "Anggota 4"
+  }
+ ],
+ "kode_izin": [
+  "const same =",
+  "  approval.preview.to === proposal.recipientEmail &&",
+  "  approval.preview.subject === proposal.subject &&",
+  "  approval.preview.body === proposal.body;",
+  "if (approval.hash !== contentHash || hashPreview(approval.preview) !== contentHash || !same) {",
+  "  throw new AppError('CONFLICT', 'Isi yang disetujui berbeda dari isi terbaru.');",
+  "}"
+ ],
+ "kode_angka": [
+  "const program = opened.get(programId);",
+  "if (!program) throw new ToolRejection(`Buka detail ${programId} dulu.`);",
+  "const invented = inventedNumbers(reason, [program, input]);",
+  "if (invented.length) {",
+  "  throw new ToolRejection(`Angka ini tidak ada di data: ${invented.join(', ')}.`);",
+  "}",
+  "return { program, reason };"
+ ]
+}

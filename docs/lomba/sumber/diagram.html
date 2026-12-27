@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><style>
+@font-face{font-family:F;src:url('../../../frontend/assets/fonts/Figtree-500.ttf');font-weight:500}
+@font-face{font-family:F;src:url('../../../frontend/assets/fonts/Figtree-700.ttf');font-weight:700}
+*{box-sizing:border-box;margin:0}body{font:500 19px/1.3 F;color:#0d2a1f;background:#fff;width:1120px}
+svg{display:block}text{font-family:F}
+</style></head><body>
+<svg id="arsitektur" width="1120" height="600" viewBox="0 0 1120 600">
+<defs>
+<marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0d2a1f"/></marker>
+<style>
+.k{fill:#eef4ef;stroke:#0f6b4b;stroke-width:2}.g{fill:#fff;stroke:#0f6b4b;stroke-width:2}.o{fill:#ffe9dc;stroke:#e2622a;stroke-width:2.5}.t{font-weight:700;font-size:19px}.s{font-size:16px}.l{font-size:15px}.a{fill:none;stroke:#0d2a1f;stroke-width:2;marker-end:url(#p)}.b{marker-start:url(#p)}.m{text-anchor:middle}
+</style></defs>
+<!-- aplikasi -->
+<rect class="k" x="10" y="70" width="250" height="330" rx="12"/><text class="t" x="28" y="102">Aplikasi Android</text><text class="s" x="28" y="126">Flutter 3.47.8</text>
+<g class="s"><rect class="g" x="28" y="146" width="214" height="40" rx="8"/><text x="42" y="172">Cari dan produk sendiri</text>
+<rect class="g" x="28" y="194" width="214" height="40" rx="8"/><text x="42" y="220">Naskah dan cek klaim</text>
+<rect class="g" x="28" y="242" width="214" height="40" rx="8"/><text x="42" y="268">Rekam video (di HP)</text>
+<rect class="g" x="28" y="290" width="214" height="40" rx="8"/><text x="42" y="316">Catatan komisi</text>
+<rect class="o" x="28" y="338" width="214" height="46" rx="8"/><text x="42" y="367" font-weight="700">Geser untuk mengizinkan</text></g>
+<!-- gerbang -->
+<rect class="g" x="330" y="170" width="130" height="96" rx="12"/><text class="t m" x="395" y="205">Gerbang</text><text class="s m" x="395" y="230">alamat tetap,</text><text class="s m" x="395" y="250">HTTPS</text>
+<path class="a b" d="M262 218H328"/>
+<!-- server -->
+<rect class="k" x="530" y="20" width="330" height="450" rx="12"/><text class="t" x="550" y="52">Server</text><text class="s" x="612" y="52">Node.js 22, Express 5</text>
+<path class="a b" d="M462 218H528"/>
+<g><rect class="g" x="550" y="72" width="290" height="58" rx="8"/><text class="s" x="566" y="96" font-weight="700">Login, validasi, batas laju</text><text class="l" x="566" y="118">Zod, helmet, token ter-hash</text>
+<rect class="g" x="550" y="150" width="290" height="84" rx="8"/><text class="s" x="566" y="175" font-weight="700">Agen: pilih alat, maksimal 8 putaran</text><text class="l" x="566" y="198">search_programs, get_program,</text><text class="l" x="566" y="218">save_script, report_findings, lainnya</text>
+<rect class="g" x="550" y="262" width="290" height="76" rx="8"/><text class="s" x="566" y="287" font-weight="700">Penjaga hasil</text><text class="l" x="566" y="309">angka harus ada di data,</text><text class="l" x="566" y="328">kutipan harus ada di naskah</text>
+<rect class="o" x="550" y="358" width="290" height="92" rx="8"/><text class="s" x="566" y="384" font-weight="700">Gerbang persetujuan</text><text class="l" x="566" y="407">mengikat isi dengan SHA-256,</text><text class="l" x="566" y="427">satu izin untuk satu pengiriman</text></g>
+<path class="a" d="M695 130V148"/><path class="a b" d="M695 235V261"/>
+<path class="a" d="M242 362H548" stroke="#e2622a" style="stroke:#e2622a"/><text class="l m" x="395" y="350" fill="#b5430f">keputusan, lewat gerbang</text>
+<!-- kanan -->
+<rect class="g" x="930" y="60" width="180" height="82" rx="12"/><text class="t m" x="1020" y="95">Model AI</text><text class="s m" x="1020" y="120">{{MODEL}}</text>
+<rect class="g" x="930" y="172" width="180" height="82" rx="12"/><text class="t m" x="1020" y="207">Registri program</text><text class="s m" x="1020" y="232">lewat MCP, hanya baca</text>
+<rect class="g" x="930" y="284" width="180" height="82" rx="12"/><text class="t m" x="1020" y="319">PostgreSQL</text><text class="s m" x="1020" y="344">12 tabel</text>
+<rect class="o" x="930" y="396" width="180" height="82" rx="12"/><text class="t m" x="1020" y="431">Email</text><text class="s m" x="1020" y="456">saat ini simulasi</text>
+<path class="a b" d="M842 178H886V101H928"/><path class="a b" d="M842 205H928"/><path class="a b" d="M842 292H886V325H928"/><path class="a" d="M842 420H928" style="stroke:#e2622a"/>
+<!-- keterangan -->
+<rect class="o" x="10" y="520" width="26" height="26" rx="6"/><text class="s" x="48" y="539">Butuh keputusan manusia</text>
+<rect class="k" x="290" y="520" width="26" height="26" rx="6"/><text class="s" x="328" y="539">Bagian Gandengin</text><rect class="g" x="490" y="520" width="26" height="26" rx="6"/><text class="s" x="528" y="539">Komponen atau layanan yang dipanggil</text>
+</svg>
+<svg id="alur" width="1120" height="500" viewBox="0 0 1120 500">
+<g><rect x="10" y="8" width="1100" height="128" rx="12" fill="#fff" stroke="#0f6b4b" stroke-width="2"/><text class="t" x="28" y="40">Pengguna</text>
+<rect x="10" y="150" width="1100" height="150" rx="12" fill="#eef4ef" stroke="#0f6b4b" stroke-width="2"/><text class="t" x="28" y="182">Agen AI</text>
+<rect x="10" y="314" width="1100" height="128" rx="12" fill="#fff" stroke="#0f6b4b" stroke-width="2"/><text class="t" x="28" y="346">Server</text></g>
+<g class="s m">
+<rect class="g" x="130" y="36" width="150" height="72" rx="8"/><text x="205" y="67">Sebut produk</text><text x="205" y="89">atau niche</text>
+<rect class="g" x="130" y="190" width="150" height="82" rx="8"/><text x="205" y="217">Mencari dan</text><text x="205" y="238">membuka detail</text><text x="205" y="259">program</text>
+<rect class="g" x="130" y="344" width="150" height="72" rx="8"/><text x="205" y="375">Tolak angka</text><text x="205" y="397">di luar data</text>
+<rect class="o" x="330" y="36" width="150" height="72" rx="8"/><text x="405" y="67">Pilih satu</text><text x="405" y="89">program</text>
+<rect class="g" x="330" y="190" width="150" height="82" rx="8"/><text x="405" y="217">Menulis naskah</text><text x="405" y="238">dan memeriksa</text><text x="405" y="259">klaim</text>
+<rect class="g" x="330" y="344" width="150" height="72" rx="8"/><text x="405" y="375">Cocokkan kutipan</text><text x="405" y="397">dan aturan</text>
+<rect class="o" x="530" y="36" width="150" height="72" rx="8"/><text x="605" y="67">Ubah kalimat,</text><text x="605" y="89">lalu merekam</text>
+<rect class="g" x="530" y="190" width="150" height="82" rx="8"/><text x="605" y="227">Menulis draf</text><text x="605" y="249">proposal</text>
+<rect class="g" x="530" y="344" width="150" height="72" rx="8"/><text x="605" y="375">Kunci isi email</text><text x="605" y="397">dengan sidik jari</text>
+<rect class="o" x="730" y="36" width="170" height="72" rx="8"/><text x="815" y="67" font-weight="700">Geser kait untuk</text><text x="815" y="89" font-weight="700">mengizinkan</text>
+<rect class="g" x="730" y="344" width="170" height="72" rx="8"/><text x="815" y="375">Catat satu</text><text x="815" y="397">pengiriman</text>
+<rect class="o" x="950" y="36" width="140" height="72" rx="8"/><text x="1020" y="67">Catat komisi</text><text x="1020" y="89">yang cair</text>
+</g>
+<path class="a" d="M205 108V188"/><path class="a b" d="M205 274V342"/><path class="a" d="M280 230H305V72H328"/>
+<path class="a" d="M405 108V188"/><path class="a b" d="M405 274V342"/><path class="a" d="M480 230H505V72H528"/>
+<path class="a" d="M605 108V188"/><path class="a" d="M605 272V342"/><path class="a" d="M680 380H705V72H728"/>
+<path class="a" d="M815 108V342" style="stroke:#e2622a"/><path class="a" d="M900 72H948"/>
+<text class="l" x="828" y="232" fill="#b5430f">Isi berubah?</text><text class="l" x="828" y="252" fill="#b5430f">Izin lama batal.</text>
+<rect class="o" x="10" y="462" width="26" height="26" rx="6"/><text class="s" x="48" y="481">Keputusan di tangan pengguna</text>
+</svg>
+</body></html>

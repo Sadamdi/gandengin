@@ -146,5 +146,6 @@ Kode berlisensi [MIT](LICENSE). Sumber pihak ketiga dicatat di [ATTRIBUTIONS](do
 - [Kontrak API](docs/API_CONTRACT.md) dan [template fitur](docs/TEMPLATE_FITUR.md)
 - [Arah desain](docs/design/ARAH_DESAIN.md), [berkas desain](design/README.md), [brief](docs/design/DESIGN_BRIEF.md), dan [referensi UI/UX](docs/design/UI_UX_REFERENCES.md)
 - [Rencana versi 0.2](docs/product/RENCANA_APLIKASI.md)
+- [Berkas lomba](docs/lomba/README.md): proposal, hasil uji, poster, dan video demo
 - [Pembagian tugas](docs/lomba/PEMBAGIAN_TUGAS.md) dan [jadwal serta syarat lomba](docs/lomba/CHECKLIST.md)
 - [Aturan kerja](AGENTS.md) dan [repo referensi](agents/references/REPOS.md)
