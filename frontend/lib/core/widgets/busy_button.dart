@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../api/api_client.dart';
 import '../theme/app_colors.dart';
 import 'live_query.dart';
+import 'pieces.dart';
 
 enum ButtonLook { filled, soft, outlined }
 
@@ -38,6 +39,7 @@ class BusyButtonState extends State<BusyButton> {
 
   Future<void> _run() async {
     setState(() => _busy = true);
+    SheetMessages.maybeOf(context)?.clear();
     try {
       await widget.onPressed!();
     } catch (error) {

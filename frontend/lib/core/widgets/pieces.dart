@@ -158,7 +158,61 @@ Future<T?> showSheet<T>(BuildContext context, WidgetBuilder builder) =>
             20,
             24 + MediaQuery.paddingOf(context).bottom,
           ),
-          child: builder(context),
+          child: SheetMessages(child: Builder(builder: builder)),
         ),
       ),
     );
+
+/// Tempat pesan di lembar bawah. Pesan singkat milik halaman muncul di balik
+/// lembarnya, jadi tidak akan terbaca.
+class SheetMessages extends StatefulWidget {
+  const SheetMessages({required this.child, super.key});
+
+  final Widget child;
+
+  static SheetMessagesState? maybeOf(BuildContext context) =>
+      context.findAncestorStateOfType<SheetMessagesState>();
+
+  @override
+  State<SheetMessages> createState() => SheetMessagesState();
+}
+
+class SheetMessagesState extends State<SheetMessages> {
+  final _note = GlobalKey();
+  String? _message;
+
+  void show(String message) {
+    setState(() => _message = message);
+    // Di layar kecil pesannya bisa berada di bawah papan ketik.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_note.currentContext case final note?) {
+        Scrollable.ensureVisible(
+          note,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        );
+      }
+    });
+  }
+
+  void clear() {
+    if (_message != null) setState(() => _message = null);
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      widget.child,
+      if (_message case final message?)
+        Padding(
+          key: _note,
+          padding: const EdgeInsets.only(top: 12),
+          child: Semantics(
+            liveRegion: true,
+            child: Note(message, tone: TagTone.bad, icon: Icons.error_rounded),
+          ),
+        ),
+    ],
+  );
+}
