@@ -90,7 +90,9 @@ def geser(teks: str) -> None:
 
 
 def buka() -> None:
-    adb("shell", f"am start -W -n {PAKET}/.MainActivity")
+    """Tanpa -W: di Android 14 perintahnya bisa menunggu selamanya setelah data
+    aplikasi dihapus. Yang memastikan aplikasinya terbuka adalah cari() sesudahnya."""
+    adb("shell", f"am start -n {PAKET}/.MainActivity")
 
 
 def versi() -> str:
@@ -137,6 +139,7 @@ def main() -> None:
     cari("Mau promosi apa hari ini?", detik=90)
     lihat("diperbarui-tetap-masuk")
     adb("shell", f"pm clear {PAKET}")
+    time.sleep(3)
 
     print("Perkenalan")
     buka()
@@ -309,8 +312,10 @@ def main() -> None:
 
     rusak = [b for b in adb("logcat", "-b", "crash", "-d").splitlines() if PAKET in b]
     galat = [b for b in adb("logcat", "-d", "-s", "flutter:E", "AndroidRuntime:E").splitlines() if "E " in b]
-    # Mesin grafis emulator mencatat ini saat memilih mode gambar, padahal berhasil.
-    galat = [b for b in galat if "EGL Error: Success" not in b]
+    # Dua catatan dari emulator, bukan dari aplikasi: pemilihan mode gambar yang
+    # berhasil, dan jam layar yang mundur beberapa milidetik lalu dibetulkan mesinnya.
+    wajar = ("EGL Error: Success", "Reported frame time is older than the last one; clamping")
+    galat = [b for b in galat if not any(w in b for w in wajar)]
     galat += [b for b in adb("logcat", "-d", "-s", "ActivityManager:E").splitlines() if f"ANR in {PAKET}" in b]
     if rusak or galat:
         gagal("\n".join(rusak + galat))
