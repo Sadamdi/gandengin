@@ -2,4 +2,6 @@
 *.bat text eol=crlf
 docs/openapi.json linguist-generated=true
 *.png binary
+*.docx binary
+*.pdf binary
 *.jar binary

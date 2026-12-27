@@ -72,6 +72,8 @@ Tempat mencari sesuatu. Aturan susunannya ada di [AGENTS.md](../../AGENTS.md).
 | Cara merilis | `docs/RELEASE.md` |
 | Apa yang sudah dan belum aman | `docs/KEAMANAN.md` |
 | Jadwal dan syarat lomba | `docs/lomba/CHECKLIST.md` |
+| Teks proposal dan laporan uji | `docs/lomba/sumber/isi.py`, `docs/lomba/sumber/hasil_uji.py` |
+| Video demo dan rekaman mentahnya | Halaman rilis, tautannya di `docs/lomba/README.md` |
 
 ## Penamaan
 

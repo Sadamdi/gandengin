@@ -65,5 +65,6 @@ Bukti bahwa aplikasinya jalan. Satu rekaman dari awal sampai akhir, kecepatan as
    ```
 7. **Periksa per bingkai:** layar hitam, teks terpotong, data pribadi, durasi, dan jumlah bingkai.
 8. **Versi kecil** untuk layanan yang membatasi ukuran berkas: ulangi dengan `-crf 26 -tune animation`, lalu bandingkan mutunya.
+9. **Terbitkan** `demo.mp4` dan `mentah.mkv` di rilis versi yang sama, lalu simpan `acara.json` dan `waktu.json` ke `design/video/demo/rekaman/`. Dengan tiga berkas itu video bisa dirangkai ulang tanpa merekam lagi.
 
-Error yang ikut terekam tidak boleh ditutupi. Perbaiki aplikasinya, lalu rekam ulang.
+Naskah lengkapnya di [VIDEO_DEMO.md](../../../docs/lomba/VIDEO_DEMO.md). Error yang ikut terekam tidak boleh ditutupi. Perbaiki aplikasinya, lalu rekam ulang.
