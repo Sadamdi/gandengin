@@ -9,7 +9,7 @@ Dibaca 24 Desember 2026 dari README dan data GitHub. Kodenya belum dijalankan, k
 | [affiliate-skills](https://github.com/Affitor/affiliate-skills) | MIT | Lebih dari 50 skill afiliasi, dari riset sampai analitik | Susunan tugas agent dan panduan kepatuhan. Paling dekat dengan produk kita |
 | [open-affiliate](https://github.com/Affitor/open-affiliate) | Tidak terdeteksi | Registri program dengan MCP dan REST | Pakai layanannya. Jangan salin kodenya |
 | [content-lab](https://github.com/Affitor/content-lab) | MIT | Pilih program lalu buat konten dengan 10 formula | Alur dari program ke naskah |
-| [AffilAIte](https://github.com/srikargg/AffilAIte) | Tidak ada | Penilaian produk dengan Gemini | Ide saja. Jangan salin kodenya |
+| [AffilAIte](https://github.com/srikargg/AffilAIte) | Tidak ada | Penilaian produk dengan model AI | Ide saja. Jangan salin kodenya |
 | [MakeMoneyWithAI](https://github.com/garylab/MakeMoneyWithAI) | MIT | Daftar proyek AI | Mencari pembanding |
 | [awesome-ad-video-prompts](https://github.com/LichAmnesia/awesome-ad-video-prompts) | CC BY 4.0 | Contoh prompt video iklan | Boleh dipakai dengan mencantumkan sumber |
 | [OpenAdKit](https://github.com/IamRamgarhia/OpenAdKit-Open-Source-AI-Marketing-Tool) | MIT | Pembuat dan penilai iklan | Profil brand dan penilaian naskah |
@@ -22,7 +22,7 @@ Dibaca 24 Desember 2026 dari README dan data GitHub. Kodenya belum dijalankan, k
 | Sumber | Lisensi | Cara kerja | Penilaian |
 |---|---|---|---|
 | [hao-cyber/phone-mcp](https://github.com/hao-cyber/phone-mcp) | Apache-2.0 | Komputer mengendalikan HP lewat ADB: telepon, SMS, kontak, layar, aplikasi | Bisa untuk alat uji atau pengembangan nanti. Belum cocok untuk pengguna akhir karena butuh USB debugging dan komputer |
-| [PhoneMCP](https://www.phone-mcp.com/) | Produk tertutup | Mengirim SMS dari nomor sendiri lewat ChatGPT atau Claude | Referensi pola saja. SMS massal berisiko menjadi spam |
+| [PhoneMCP](https://www.phone-mcp.com/) | Produk tertutup | Mengirim SMS dari nomor sendiri lewat asisten AI | Referensi pola saja. SMS massal berisiko menjadi spam |
 | [android-phone-mcp](https://github.com/droiddesk-cloudphone/android-phone-mcp) | MIT | Aksesibilitas Android lewat Wi-Fi | Prototipe awal dan belum diaudit. Pakai HP uji |
 | [phone-harness/mcp](https://github.com/phone-harness/mcp) | MIT | HP dan emulator di cloud | Bisa untuk pengujian, butuh akun |
 

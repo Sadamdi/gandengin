@@ -31,7 +31,7 @@ Arti status: **Terbuka** berarti halamannya berhasil dibuka. **Dari pencarian** 
 |---|---|---|
 | [Material 3 Design Kit](https://www.figma.com/community/file/1517133033733239325/material-3-design-kit) | Komponen yang tersedia di Flutter | Terbuka |
 | [Material 3 & Android 15](https://www.figma.com/community/file/809865700885504168/material-3-android-15) | Komponen dan ukuran layar Android | Terbuka |
-| [Gemini dengan Material 3](https://www.figma.com/community/file/1346359039607478680/google-gemini-built-with-material-3-design-kit) | Asisten AI bergaya Material (tiruan tidak resmi) | Terbuka |
+| [Kit asisten AI dengan Material 3](https://www.figma.com/community/file/1346359039607478680) | Asisten AI bergaya Material (tiruan tidak resmi) | Terbuka |
 | [AI Chat UI Kit](https://www.figma.com/community/file/1659629147479070192/ai-chat-ui-kit-free-chatbot-agent-interface-templates-dark-light) | Keadaan memuat dan jawaban agent | Terbuka |
 
 Baca lisensi di halaman tiap berkas sebelum memakai asetnya, lalu catat di `docs/ATTRIBUTIONS.md`.

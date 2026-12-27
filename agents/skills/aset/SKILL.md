@@ -1,6 +1,6 @@
 ---
 name: aset
-description: Membuat atau mengubah logo, maskot, ikon, ilustrasi, layar desain, dan poster Gandengin.
+description: Pintu masuk semua pekerjaan gambar. Menunjukkan sumber, perintah, dan panduan untuk tiap jenis aset.
 ---
 
 # Aset
@@ -9,32 +9,26 @@ Semua gambar punya sumber di `design/`. Ubah sumbernya, lalu bangun ulang. Janga
 
 Baca `docs/design/ARAH_DESAIN.md` dulu. Satu ide mengikat semuanya: cincin adalah agent, kait adalah pengguna.
 
-| Yang dibuat | Sumber | Perintah |
-|---|---|---|
-| Logo, maskot, ikon aplikasi | `design/sumber/gambar.py` | `python design/sumber/aset.py` |
-| 18 ilustrasi | `design/ilustrasi/benda.py` dan `bangun.py` | Lihat di bawah |
-| Layar desain dan prototipe | `design/sumber/layar.py` | `python design/sumber/bangun.py`, lalu `render.py` |
-| Poster produk | `design/sumber/poster.py` | `python design/sumber/poster.py layar.png` |
-| Film dan poster bergerak | `design/video/` | Lihat [video](../video/SKILL.md) |
+| Yang dibuat | Sumber | Perintah | Panduan |
+|---|---|---|---|
+| Logo, maskot, ikon aplikasi | `design/sumber/gambar.py` | `python design/sumber/aset.py` | [maskot](../maskot/SKILL.md) |
+| Ilustrasi 3D | `design/ilustrasi/` | `blender ... bangun.py` | [ilustrasi](../ilustrasi/SKILL.md) |
+| Gerak di aplikasi | `frontend/lib/core/widgets/` | `flutter test tool/rekam` | [animasi](../animasi/SKILL.md) |
+| Layar desain dan prototipe | `design/sumber/layar.py` | `python design/sumber/bangun.py` | [layar](../layar/SKILL.md) |
+| Poster produk | `design/sumber/poster.py` | `python design/sumber/poster.py layar.png` | Di bawah |
+| Film dan video demo | `design/video/` | `python design/video/rangkai.py` | [video](../video/SKILL.md) |
+| Musik dan bunyi | `design/video/musik.py` | Dipanggil oleh film | [video](../video/SKILL.md) |
+| Gambar di halaman web | `deploy/gateway/gambar/` | Disalin dari hasil di atas | [web](../web/SKILL.md) |
 
-## Ilustrasi
+Daftar lengkap aset dan tempat pakainya ada di [katalog aset](../../knowledge/aset.md).
 
-```bash
-blender --factory-startup --background --python design/ilustrasi/bangun.py -- hasil dapur surat
-python design/ilustrasi/pasang.py hasil
-```
+## Poster
 
-Tanpa nama, semua gambar dirender. Coba satu dulu.
-
-1. Bentuk dasar dan bahan dua nada ada di `alat.py`, benda di `benda.py`, susunan dan kamera di `bangun.py`.
-2. Cahaya satu, dari kiri atas. Tanpa pantulan mengilap, supaya terlihat seperti cetak sablon.
-3. Jangan memakai jingga. Kuning kunyit, merah bata, biru kaleng, dan hijau boleh.
-4. Lihat hasil rendernya, lalu lihat lagi pada ukuran di aplikasi, terang dan gelap.
-5. Gambar baru dimuat lewat `core/widgets/art.dart`.
+Ukuran 1080 x 1350, dirender lewat Chrome. Satu kalimat besar, satu gambar layar asli, dan QR ke halaman unduhan. Coba QR-nya dengan HP dari jarak baca poster, karena QR yang terlalu rapat sulit dipindai.
 
 ## Ikon antarmuka
 
-Pakai Material Icons gaya rounded dari Flutter. Untuk desain, SVG-nya ada di `design/ikon`.
+Pakai Material Icons gaya rounded dari Flutter. Untuk desain, SVG-nya ada di `design/ikon`. Ikon tanpa teks harus punya `tooltip` atau label untuk pembaca layar.
 
 ## Supaya tidak terlihat generik
 
