@@ -282,6 +282,35 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('izin yang jawabannya hilang bisa digeser lagi', (
+      tester,
+    ) async {
+      var status = 'pending';
+      await open(
+        tester,
+        pending({
+          'GET /approvals/apv_1': (_) => samples.approval(status),
+          decide: (_) {
+            if (status == 'approved') {
+              return const ApiFailure(409, 'CONFLICT', 'Sudah tidak berlaku.');
+            }
+            status = 'approved';
+            return const ApiFailure(502, 'NETWORK', 'Sambungan putus.');
+          },
+        }),
+      );
+      await tapText(tester, 'Tawaran ulasan');
+      final start = tester.getTopLeft(find.byType(HookSlider));
+      for (final text in ['Sambungan putus.', 'Izinmu tercatat']) {
+        await tester.dragFrom(
+          start + const Offset(30, 34),
+          const Offset(330, 0),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(text), findsOneWidget);
+      }
+    });
+
     testWidgets('kait kembali kalau server menolak isi yang berubah', (
       tester,
     ) async {

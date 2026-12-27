@@ -12,7 +12,7 @@ def tautan(teks: str) -> str:
     return f"<li class='tautan'>{teks}</li>"
 
 
-VERSI = "0.5.1"
+VERSI = "0.5.2"
 TAHAP = ["Tujuan", "Agen", "Aturan", "Klaim", "Draf", "Izin"]
 
 # (langkah, geser detik, nomor tahap, judul, penjelasan, daftar)
