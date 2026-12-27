@@ -1,11 +1,13 @@
 # Status dan keputusan
 
-Diperbarui 26 Desember 2026.
+Diperbarui 27 Desember 2026. Versi terakhir: lihat halaman rilis.
 
 ## Status
 
-- Selesai: server dan agent, registri program lewat MCP, persetujuan, cek klaim naskah dan caption, produk sendiri, catatan komisi, rekam video di aplikasi, akun, desain, ilustrasi, semua layar aplikasi, dan halaman web produk.
+- Selesai: server dan agent, registri program lewat MCP, persetujuan, cek klaim naskah dan caption, produk sendiri, catatan komisi, rekam video di aplikasi, surat banding, caption dan tagar, jadwal tayang dengan pengingat, akun, desain, ilustrasi, semua layar aplikasi, dan halaman web produk.
 - Belum dibuat: akun email asli (server masih simulasi, aplikasi bisa membuka aplikasi email HP), penyuntingan video, dan AI lokal.
+- Belum diuji: kamera, pengingat, dan geser kait di HP sungguhan. Wawancara afiliator juga belum ada.
+- Fitur baru berhenti 3 Januari 2027. Karya dikunci 6 Januari 2027.
 
 ## Keputusan
 
@@ -22,5 +24,6 @@ Diperbarui 26 Desember 2026.
 | 26 Des 2026 | Seluruh layar dikerjakan lebih dulu, lalu dipoles anggota lain | Waktu mepet, permintaan ketua |
 | 26 Des 2026 | Aplikasi tidak menghitung pajak komisi sendiri, pengguna menulis potongan yang memang terjadi | TikTok dan DJP berbeda pendapat soal potongan 0,5% mulai 1 Januari 2027 |
 | 26 Des 2026 | Warna jingga hanya untuk hal yang menunggu keputusan pengguna | Supaya kendali manusia terlihat di setiap layar |
+| 27 Des 2026 | Panduan kerja untuk AI ada di `agents/skills/`, satu berkas per jenis pekerjaan | Permintaan ketua, supaya AI mana pun bisa melanjutkan |
 
 Batas fitur masih usulan. Pindahkan ke tabel ini setelah tim setuju.
