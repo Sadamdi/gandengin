@@ -184,6 +184,7 @@ void main() {
     });
 
     expect(find.text('Alasan retur belum dijawab.'), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isFalse);
     expect(find.text('Berkas video mentah'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'Surat yang sudah kuubah');
     await tapText(tester, 'Salin');
