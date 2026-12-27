@@ -140,9 +140,18 @@ class Swap extends StatelessWidget {
       alignment: alignment,
       fit: StackFit.passthrough,
       children: [
+        // Bungkusnya sama untuk isi lama dan baru, jadi keadaan isi lama tidak
+        // hilang saat ia berpindah ke belakang.
         for (final old in previous)
-          Positioned.fill(child: IgnorePointer(child: old)),
-        ?current,
+          Positioned.fill(
+            key: old.key,
+            child: IgnorePointer(child: old),
+          ),
+        if (current != null)
+          Positioned(
+            key: current.key,
+            child: IgnorePointer(ignoring: false, child: current),
+          ),
       ],
     ),
     child: child,
