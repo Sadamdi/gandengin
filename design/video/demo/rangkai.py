@@ -4,7 +4,7 @@
     python design/video/demo/rangkai.py                       seluruhnya, menjadi demo.mp4
 
 Membaca frontend/build/demo: mentah.mkv, acara.json, dan waktu.json (hasil ambil.py).
-Isi waktu.json: "geser" (jam mulai rekaman) dan detik tiap langkah di rekamannya, dengan "mulai"
+Isi waktu.json: "jam_rekaman" (jam mulai rekaman) dan detik tiap langkah di rekamannya, dengan "mulai"
 dan "akhir" sebagai batas yang dipakai. Betulkan detiknya dari gambar:
     python agents/tools/lembar.py frontend/build/demo/mentah.mkv --tiap 1
 
@@ -46,7 +46,7 @@ def detik(langkah: str, geser: float) -> float:
 
 awal_panel = [detik(p[0], p[1]) for p in panel.PANEL]
 kamera_kunci = [(detik(n, g), besar, pusat) for n, g, besar, pusat in panel.KAMERA]
-sentuhan = [(s[0] - waktu["geser"] - MULAI, *s[1:]) for s in json.loads((KERJA / "acara.json").read_text())["sentuh"]]
+sentuhan = [(s[0] - waktu["jam_rekaman"] - MULAI, *s[1:]) for s in json.loads((KERJA / "acara.json").read_text())["sentuh"]]
 
 
 def buat_panel() -> list[np.ndarray]:

@@ -201,7 +201,7 @@ def rekam() -> None:
     (HASIL / "acara.json").write_text(json.dumps({"acara": acara, "sentuh": hp.catatan}, indent=1))
     # Rekaman mulai sekitar satu detik setelah scrcpy dijalankan. Betulkan dari gambarnya.
     waktu = {nama: round(t - awal - 1, 1) for t, nama in acara}
-    (HASIL / "waktu.json").write_text(json.dumps({"geser": awal + 1, **waktu}, indent=1))
+    (HASIL / "waktu.json").write_text(json.dumps({"jam_rekaman": awal + 1, **waktu}, indent=1))
     print("Rekaman selesai. Cocokkan waktu.json dengan gambarnya sebelum merangkai.")
 
 
