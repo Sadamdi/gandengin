@@ -282,7 +282,7 @@ def main() -> None:
     isi("Konten terindikasi tidak asli")
     isi("Videonya saya rekam sendiri di dapur kos", ke=1)
     ketuk("Susun surat")
-    cari("Suratnya, masih bisa diubah", detik=60)
+    cari("Susun ulang", detik=60)
     time.sleep(1)
     lihat("surat-banding")
     adb("shell", "input keyevent 4")
