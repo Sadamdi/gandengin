@@ -65,6 +65,7 @@ class _AppealViewState extends State<_AppealView> {
     };
     setState(() => _problems = problems);
     if (problems.isNotEmpty) return;
+    FocusScope.of(context).unfocus();
     setState(() => _writing = true);
     try {
       final saved = await AppScope.of(context).commissions.writeAppeal(
