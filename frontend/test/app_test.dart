@@ -354,6 +354,97 @@ void main() {
     expect(find.text('Pas 30 detik'), findsOneWidget);
   });
 
+  testWidgets('pesan gagal di lembar bawah tampil di lembarnya', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      server({
+        'GET /scripts/scr_1': (_) => samples.script(),
+        'GET /scripts': (_) => {
+          'items': [samples.script()],
+        },
+        'PATCH /scripts/scr_1': (_) =>
+            const ApiFailure(500, 'INTERNAL', 'Server sedang sibuk.'),
+      }),
+    );
+    await openTab(tester, 'Studio');
+    await tapText(tester, '1 temuan perlu dilihat');
+    await tapText(tester, 'Ubah kalimat');
+    await tester.enterText(find.byType(TextField).at(0), 'Mudah dibersihkan.');
+    await tapText(tester, 'Simpan adegan');
+
+    final message = find.text('Server sedang sibuk.');
+    expect(message.hitTestable(), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(BottomSheet), matching: message),
+      findsOneWidget,
+    );
+    expect(find.text('Mudah dibersihkan.'), findsOneWidget);
+  });
+
+  group('jawaban penyimpanan hilang di jalan', () {
+    /// Penyimpanan pertama sampai di server, tetapi jawabannya tidak kembali.
+    Future<List<Map<String, Object?>>> saveTwice(
+      WidgetTester tester, {
+      required String onServer,
+    }) async {
+      final saves = <Map<String, Object?>>[];
+      Map<String, Object?> version(int number, String narration) {
+        final script = samples.script(checked: false, version: number);
+        final scenes = script['scenes']! as List<Object?>;
+        return {
+          ...script,
+          'scenes': [
+            {...scenes.first! as Map<String, Object?>, 'narration': narration},
+          ],
+        };
+      }
+
+      var current = samples.script();
+      await open(
+        tester,
+        server({
+          'GET /scripts/scr_1': (_) => current,
+          'GET /scripts': (_) => {
+            'items': [current],
+          },
+          'PATCH /scripts/scr_1': (body) {
+            saves.add(body);
+            if (saves.length == 1) {
+              current = version(2, onServer);
+              return const ApiFailure(502, 'NETWORK', 'Sambungan putus.');
+            }
+            if (body['version'] != current['version']) {
+              return const ApiFailure(409, 'CONFLICT', 'Naskah sudah berubah.');
+            }
+            return current;
+          },
+        }),
+      );
+      await openTab(tester, 'Studio');
+      await tapText(tester, '1 temuan perlu dilihat');
+      await tapText(tester, 'Ubah kalimat');
+      await tester.enterText(find.byType(TextField).at(0), 'Mudah dicuci.');
+      await tapText(tester, 'Simpan adegan');
+      expect(find.text('Sambungan putus.'), findsOneWidget);
+      await tapText(tester, 'Simpan adegan');
+      return saves;
+    }
+
+    testWidgets('menekan simpan lagi dianggap berhasil', (tester) async {
+      await saveTwice(tester, onServer: 'Mudah dicuci.');
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.textContaining('Mudah dicuci.'), findsOneWidget);
+    });
+
+    testWidgets('perubahan dari tempat lain tidak ditimpa', (tester) async {
+      final saves = await saveTwice(tester, onServer: 'Tulisan lain.');
+      expect(find.text('Naskah sudah berubah.'), findsOneWidget);
+      expect(saves, hasLength(2));
+    });
+  });
+
   testWidgets('pesan singkat tidak menutupi tombol di bawah', (tester) async {
     await open(
       tester,

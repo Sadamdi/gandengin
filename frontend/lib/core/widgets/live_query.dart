@@ -130,6 +130,9 @@ void showMessage(
   SnackBarAction? action,
   bool leaving = false,
 }) {
+  if (SheetMessages.maybeOf(context) case final sheet? when !leaving) {
+    return sheet.show(message);
+  }
   final lift = leaving ? 0.0 : _actionsHeight(context);
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()

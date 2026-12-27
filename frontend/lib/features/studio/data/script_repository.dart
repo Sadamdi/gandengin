@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
@@ -50,7 +51,31 @@ class ScriptRepository {
   Future<Script> get(String id) async =>
       Script.fromJson(await _api.get('/scripts/$id') as Json);
 
+  /// Jawaban server bisa hilang di jalan padahal adegannya sudah tersimpan.
+  /// Kalau begitu, menyimpan lagi ditolak karena versinya lama. Isinya dibanding
+  /// dulu supaya hanya perubahan dari tempat lain yang dianggap bentrok.
   Future<Script> saveScene(Script script, Scene changed) async {
+    try {
+      return await _putScene(script, changed);
+    } on ApiException catch (error) {
+      if (error.code != 'CONFLICT') rethrow;
+      final latest = await get(script.id);
+      _changes.announce();
+      final stored = _sceneText(latest, changed.id);
+      if (stored == jsonEncode(changed.toJson())) return latest;
+      if (stored != _sceneText(script, changed.id)) rethrow;
+      return _putScene(latest, changed);
+    }
+  }
+
+  static String? _sceneText(Script script, String id) {
+    for (final scene in script.scenes) {
+      if (scene.id == id) return jsonEncode(scene.toJson());
+    }
+    return null;
+  }
+
+  Future<Script> _putScene(Script script, Scene changed) async {
     final data = await _api.patch('/scripts/${script.id}', {
       'version': script.version,
       'scenes': [

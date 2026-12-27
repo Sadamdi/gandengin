@@ -13,12 +13,35 @@ class ProposalRepository {
   Future<Proposal> get(String id) async =>
       Proposal.fromJson(await _api.get('/proposals/$id') as Json);
 
+  /// Jawaban server bisa hilang di jalan padahal drafnya sudah tersimpan. Kalau
+  /// isi di server sama dengan yang dikirim, bentroknya bukan bentrok.
   Future<Proposal> save(
     Proposal current, {
     required String recipientEmail,
     required String subject,
     required String body,
   }) async {
+    try {
+      return await _put(current, recipientEmail, subject, body);
+    } on ApiException catch (error) {
+      if (error.code != 'CONFLICT') rethrow;
+      final latest = await get(current.id);
+      final same =
+          (latest.recipientEmail ?? '') == recipientEmail &&
+          latest.subject == subject &&
+          latest.body == body;
+      if (!same) rethrow;
+      _changes.announce();
+      return latest;
+    }
+  }
+
+  Future<Proposal> _put(
+    Proposal current,
+    String recipientEmail,
+    String subject,
+    String body,
+  ) async {
     final data = await _api.patch('/proposals/${current.id}', {
       'version': current.version,
       if (recipientEmail.isNotEmpty) 'recipientEmail': recipientEmail,
