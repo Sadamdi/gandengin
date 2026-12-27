@@ -13,6 +13,7 @@ Guidebook mengizinkan AI sebagai alat bantu untuk brainstorming, dokumentasi, de
 | 26 Des 2026 | Asisten AI | Arah desain, logo, maskot, 23 layar desain, seluruh layar Flutter dan animasinya, daftar akun, akun coba, skrip rilis, rancangan poster, film promo beserta musiknya, dan tesnya | Belum diperiksa tim |
 | 26 Des 2026 | Asisten AI | Versi 0.4.0: ilustrasi Blender, tampilan baru, produk sendiri, cek caption, rekam video, catatan komisi, hapus akun, halaman web produk, dan tesnya | Belum diperiksa tim |
 | 27 Des 2026 | Asisten AI | Versi 0.5.0: surat banding, caption dan tagar, jadwal tayang, perbaikan keamanan, uji keamanan, draf dokumen lomba, dan tesnya | Belum diperiksa tim |
+| 27 Des 2026 | Asisten AI | Versi 0.5.1: perbaikan kedipan di layar izin dan tesnya, video demo lomba | Belum diperiksa tim |
 
 ## Asal struktur
 

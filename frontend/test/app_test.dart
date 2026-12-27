@@ -239,6 +239,49 @@ void main() {
       expect(find.textContaining('Ini simulasi'), findsOneWidget);
     });
 
+    testWidgets('surat tetap di belakang selama halaman izin memudar masuk', (
+      tester,
+    ) async {
+      final fake = await open(
+        tester,
+        pending({decide: (_) => samples.approval('approved')}),
+      );
+      // Kedipannya hanya ada kalau animasinya menyala sejak halaman dibuka.
+      final features = tester.platformDispatcher;
+      features.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures();
+      await tester.pump();
+      await tester.tap(find.text('Tawaran ulasan'));
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      final letter = find.text('Halo tim Dapur Nusa.');
+      final loads = fake.requests.where((r) => r == 'GET /approvals/apv_1');
+      expect(letter, findsOneWidget);
+      expect(loads, hasLength(1));
+
+      final start = tester.getTopLeft(find.byType(HookSlider));
+      await tester.dragFrom(start + const Offset(30, 34), const Offset(330, 0));
+      final done = find.text('Izinmu tercatat');
+      for (var i = 0; i < 150 && done.evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(done, findsOneWidget);
+      expect(letter, findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(letter, findsNothing);
+      // Sekali saat dibuka, sekali karena izinnya berubah. Lebih dari itu
+      // berarti halaman lama dibuat ulang saat berganti.
+      expect(loads, hasLength(2));
+
+      features.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+        disableAnimations: true,
+      );
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('kait kembali kalau server menolak isi yang berubah', (
       tester,
     ) async {

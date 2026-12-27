@@ -97,8 +97,11 @@ class _ApprovalPageState extends State<ApprovalPage> {
     duration: Motion.slow,
     covers: true,
     child: switch (_justApproved) {
-      final approval? => _ApprovedView(approval),
-      null => _review(context),
+      final approval? => _ApprovedView(approval, key: const ValueKey('izin')),
+      null => KeyedSubtree(
+        key: const ValueKey('periksa'),
+        child: _review(context),
+      ),
     },
   );
 
@@ -272,7 +275,7 @@ class _MailButton extends StatelessWidget {
 }
 
 class _ApprovedView extends StatelessWidget {
-  const _ApprovedView(this.approval);
+  const _ApprovedView(this.approval, {super.key});
 
   final Approval approval;
 
