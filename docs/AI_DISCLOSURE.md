@@ -14,6 +14,7 @@ Guidebook mengizinkan AI sebagai alat bantu untuk brainstorming, dokumentasi, de
 | 26 Des 2026 | Asisten AI | Versi 0.4.0: ilustrasi Blender, tampilan baru, produk sendiri, cek caption, rekam video, catatan komisi, hapus akun, halaman web produk, dan tesnya | Belum diperiksa tim |
 | 27 Des 2026 | Asisten AI | Versi 0.5.0: surat banding, caption dan tagar, jadwal tayang, perbaikan keamanan, uji keamanan, draf dokumen lomba, dan tesnya | Belum diperiksa tim |
 | 27 Des 2026 | Asisten AI | Versi 0.5.1: perbaikan kedipan di layar izin dan tesnya, video demo lomba | Belum diperiksa tim |
+| 27 Des 2026 | Asisten AI | Versi 0.5.2: pesan gagal di lembar bawah, pemulihan setelah sambungan putus, dan tesnya; panduan kerja dan alat di `agents/` | Belum diperiksa tim |
 
 ## Asal struktur
 
