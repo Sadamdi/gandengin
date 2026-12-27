@@ -25,12 +25,13 @@ adb -s emulator-5580 install -r gandengin-<versi>-arm32.apk
 ```
 
 - Pakai emulator khusus proyek, jangan milik orang lain di komputer itu. Matikan dengan `adb -s emulator-5580 emu kill`.
-- Kendalikan lewat `uiautomator dump`, `input tap`, `input text`, dan `screencap`. Contohnya di `frontend/tool/uji/uji.py`.
+- Kendalikan lewat `uiautomator dump`, `input tap`, `input text`, dan `screencap`. Semuanya sudah dibungkus di `agents/tools/hp.py`, dan contoh alur penuh ada di `frontend/tool/uji/uji.py`.
 - Buka aplikasi dengan `am start` tanpa `-W`, lalu tunggu isi layarnya.
 - `uiautomator dump` menunggu layar diam, jadi lambat saat ada animasi. Kursor yang berkedip pun menahannya.
 
 ## Server produksi
 
+- Mulai dengan `node agents/tools/uji_server.mjs <alamat>/api/v1 --agent`. Lanjutannya ada di [keamanan](../keamanan/SKILL.md).
 - Pakai akun coba, lalu hapus akunnya sesudahnya.
 - Uji juga jalur gagal: tanpa token, milik akun lain, masukan rusak, dan permintaan serentak.
 - Uji penyusupan perintah ke agent lewat isi program, naskah, dan pesan pengguna.

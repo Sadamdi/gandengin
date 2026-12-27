@@ -1,9 +1,9 @@
 # agents/
 
 - `skills/<nama>/SKILL.md`: panduan langkah per pekerjaan. Mulai dari tabel di [AGENTS.md](../AGENTS.md).
-- `knowledge/`: status, keputusan, daftar alat, dan pelajaran.
+- `knowledge/`: [status dan keputusan](knowledge/proyek.md), [pelajaran](knowledge/lessons.md), [peta kode](knowledge/peta.md), [katalog aset](knowledge/aset.md), dan [program yang dipakai](knowledge/alat.md).
 - `references/`: katalog repo luar beserta lisensinya.
-- `tools/`: alat yang bisa dipakai ulang. Tulis cara pakai di baris atasnya.
+- `tools/`: [alat bantu](tools/README.md) yang bisa dipakai ulang.
 - `work/<YYYY-MM-DD>-<topik>/`: kerja sekali pakai. Isi `source/` dan `outputs/` tidak masuk git.
 
 Berkas `*.local.*` tidak masuk git. Di situ letak hal yang hanya ada di satu komputer.

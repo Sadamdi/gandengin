@@ -1,4 +1,6 @@
-# Alat yang dipakai
+# Program yang dipakai
+
+Untuk memeriksa semuanya sekaligus: `python agents/tools/periksa_alat.py`.
 
 Versi terakhir diperiksa 27 Desember 2026. Yang bertanda * cukup untuk mengubah kode; sisanya hanya untuk pekerjaan tertentu.
 
@@ -16,6 +18,7 @@ Versi terakhir diperiksa 27 Desember 2026. Yang bertanda * cukup untuk mengubah 
 | resvg-py | terbaru | SVG menjadi ikon aplikasi | `pip install resvg-py` |
 | segno | terbaru | QR di poster dan film | `pip install segno` |
 | Pillow, numpy | terbaru | Mengecilkan gambar dan membuat musik | `pip install pillow numpy` |
+| opencv-python | terbaru | Merangkai video demo | `pip install opencv-python` |
 | ffmpeg | 6 ke atas | Merangkai dan memeriksa video | `ffmpeg -version` |
 | scrcpy | 5 ke atas | Merekam layar untuk video demo | `scrcpy --version` |
 
@@ -35,8 +38,8 @@ Jalankan dengan `gh workflow run <berkas>.yml --ref <cabang>`, lalu ambil hasiln
 
 ## Memeriksa gambar dan video
 
-AI bisa melihat gambar, jadi lihat hasilnya, jangan menebak dari kode. Untuk video, susun satu bingkai per detik menjadi lembar periksa:
+AI bisa melihat gambar, jadi lihat hasilnya, jangan menebak dari kode. Untuk video, susun bingkainya menjadi lembar periksa:
 
 ```bash
-ffmpeg -i video.mp4 -vf "fps=1,scale=140:-2,tile=20x4" lembar-%d.png
+python agents/tools/lembar.py video.mp4 --tiap 1
 ```

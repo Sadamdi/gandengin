@@ -18,15 +18,23 @@ Buka panduannya sebelum mulai. Isinya langkah yang sudah pernah dijalankan sampa
 |---|---|
 | Menambah atau mengubah fitur | [fitur](agents/skills/fitur/SKILL.md) |
 | Mencari sebab bug | [perbaiki-bug](agents/skills/perbaiki-bug/SKILL.md) |
+| Tugas agent AI, tool, persona, cek klaim | [agent-ai](agents/skills/agent-ai/SKILL.md) |
+| Kontrak API, tabel, kueri | [kontrak-data](agents/skills/kontrak-data/SKILL.md) |
+| Merancang atau mengubah layar | [layar](agents/skills/layar/SKILL.md) |
+| Menambah atau memeriksa gerak | [animasi](agents/skills/animasi/SKILL.md) |
+| Logo dan maskot Kait | [maskot](agents/skills/maskot/SKILL.md) |
+| Ilustrasi 3D dengan Blender | [ilustrasi](agents/skills/ilustrasi/SKILL.md) |
+| Gambar lain, poster, ikon | [aset](agents/skills/aset/SKILL.md) |
+| Film promosi, video demo, musik | [video](agents/skills/video/SKILL.md) |
 | Menguji di tes, emulator, atau server | [uji](agents/skills/uji/SKILL.md) |
-| Logo, maskot, ikon, ilustrasi, layar desain, poster | [aset](agents/skills/aset/SKILL.md) |
-| Film promosi atau video demo | [video](agents/skills/video/SKILL.md) |
+| Memeriksa keamanan | [keamanan](agents/skills/keamanan/SKILL.md) |
 | Menerbitkan APK | [rilis](agents/skills/rilis/SKILL.md) |
-| Server, migrasi, halaman web | [server](agents/skills/server/SKILL.md) |
+| Memasang server | [server](agents/skills/server/SKILL.md) |
+| Halaman produk dan gerbang API | [web](agents/skills/web/SKILL.md) |
 | Teks di aplikasi, dokumen, catatan rilis | [tulisan](agents/skills/tulisan/SKILL.md) |
 | Proposal, surat, poster, dan video lomba | [lomba](agents/skills/lomba/SKILL.md) |
 
-Daftar alat, versi, dan cara memeriksanya ada di [alat](agents/knowledge/alat.md).
+Penunjuk lain: [peta kode](agents/knowledge/peta.md), [katalog aset](agents/knowledge/aset.md), [program yang dipakai](agents/knowledge/alat.md), dan [alat bantu siap pakai](agents/tools/README.md).
 
 ## Aturan utama
 
@@ -72,7 +80,7 @@ Kalau pemeriksaan gagal, cari sebabnya. Jangan melonggarkan tes, memotong rekama
 - [ ] Sudah dicoba sungguhan, dan yang belum diuji ditulis
 - [ ] Layar baru dilihat di tema terang, gelap, layar 320 px, dan huruf besar
 - [ ] Dokumen, `docs/ATTRIBUTIONS.md`, dan `docs/AI_DISCLOSURE.md` sesuai perubahannya
-- [ ] Diff diperiksa: tidak ada rahasia, nama penyedia, atau data pribadi
+- [ ] `python agents/tools/cek_repo.py --riwayat` bersih, dan diff dibaca: tidak ada rahasia, nama penyedia, atau data pribadi
 
 ## Git
 
